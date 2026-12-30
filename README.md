@@ -20,7 +20,34 @@ version of each is pinned.
 
 ## Status
 
-Nothing is written yet. It comes after the base ([Libsystem](https://github.com/OpenGalapagOS/Libsystem)). CFNetwork comes later than the other three, with the first apps that have windows.
+- **CoreFoundation** is built for x86_64 and arm64, with ICU 76 as `libicucore`. Its functions for strings,
+  collections, numbers, dates, languages and property lists give the right answers on both, called in
+  Libsystem's bench on Linux (`tests/`). Run loops and streams are built and have not been tried: they need a
+  kernel. `missing.txt` has the 199 names its headers have and nothing defines yet.
+- Its values are **not objects of Objective-C yet**, so a `CFString` is no `NSString`. That comes next.
+- **Foundation, CFNetwork and Combine** are not written yet. CFNetwork comes last, with the first apps that have
+  windows.
+
+## Building
+
+```sh
+uv run --no-project python build.py check    # FOUNDATION_PROCESSORS=arm64 builds for that one alone
+```
+
+It needs what [Libsystem](https://github.com/OpenGalapagOS/Libsystem#building) needs, fetches Libsystem at the
+commit in `revision` and builds that first. The first lines of `build.py` say what each stage does, where the
+files go, and how to use a Libsystem that is there already.
+
+| Path | What it is |
+|---|---|
+| `build.py` | fetches, builds and checks |
+| `revision` | the commits of GalapagOS, whose pins are used, and of Libsystem |
+| `tools/frameworks.py` | the files and the settings of each library. The tools that compile, link and check are Libsystem's |
+| `patches/` | the changes to the sources, one folder for each |
+| `corefoundation/` | our own files of CoreFoundation |
+| `missing.txt` | what the headers name and nothing defines yet |
+| `tests/programs/` | programs for macOS that call the built files |
+| `licences/` | the text of ICU's licence, which its source does not have |
 
 ## What it holds
 
@@ -35,7 +62,8 @@ Nothing is written yet. It comes after the base ([Libsystem](https://github.com/
 
 | Part | Source |
 |---|---|
-| CoreFoundation, Foundation | [swift-corelibs-foundation](https://github.com/swiftlang/swift-corelibs-foundation) and [swift-foundation](https://github.com/swiftlang/swift-foundation) (Apache-2.0), at pinned versions with small patches. The Objective-C classes they do not have are written here |
+| CoreFoundation, Foundation | [swift-corelibs-foundation](https://github.com/swiftlang/swift-corelibs-foundation) and [swift-foundation](https://github.com/swiftlang/swift-foundation) (Apache-2.0), at pinned versions with small patches. The Objective-C classes they do not have are written here. `CFMachPort` is from the last CoreFoundation Apple published, CF-1153.18 (APSL-2.0) |
+| ICU | [swift-foundation-icu](https://github.com/swiftlang/swift-foundation-icu), which is Apple's ICU with its data |
 | CFNetwork | not decided. The `FoundationNetworking` of the same source, which has a `URLSession`, is one candidate. Darling's CFNetwork has mixed licences and is not used |
 | Combine | [OpenCombine](https://github.com/OpenCombine/OpenCombine) (MIT) |
 

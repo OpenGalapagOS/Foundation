@@ -17,7 +17,22 @@
 
 ## 상태
 
-아직 쓴 것이 없습니다. 바탕([Libsystem](https://github.com/OpenGalapagOS/Libsystem)) 다음에 씁니다. CFNetwork는 나머지 셋보다 늦게, 창이 있는 첫 앱과 함께 씁니다.
+- **CoreFoundation**을 x86_64와 arm64용으로 짓습니다. ICU 76도 `libicucore` 로 함께 짓습니다. 문자열, 컬렉션,
+  숫자, 날짜, 언어, 속성 목록의 함수를 Linux에 있는 Libsystem의 시험대에서 불러 보면 두 프로세서에서 맞는 답을
+  냅니다(`tests/`). 실행 루프와 스트림은 지어지지만 커널이 있어야 해서 아직 돌려 보지 못했습니다. 헤더에는
+  있고 아직 만들지 않은 이름 199개는 `missing.txt` 에 있습니다.
+- 값은 **아직 Objective-C의 객체가 아닙니다.** `CFString` 을 `NSString` 으로 쓸 수 없습니다. 다음에 할 일입니다.
+- **Foundation, CFNetwork, Combine**은 아직 쓰지 않았습니다. CFNetwork는 창이 있는 첫 앱과 함께 마지막에 씁니다.
+
+## 짓는 법
+
+```sh
+uv run --no-project python build.py check    # FOUNDATION_PROCESSORS=arm64면 그것만 짓습니다
+```
+
+[Libsystem](https://github.com/OpenGalapagOS/Libsystem)에 필요한 것이 여기에도 필요합니다. `revision` 에 적힌
+Libsystem을 받아 먼저 짓습니다. 단계마다 하는 일과, 이미 지어 둔 Libsystem을 쓰는 법은 `build.py` 의 첫머리에
+있습니다. 파일마다 하는 일은 영어 README의 표에 있습니다.
 
 ## 담는 것
 
@@ -32,7 +47,8 @@
 
 | 부분 | 소스 |
 |---|---|
-| CoreFoundation, Foundation | [swift-corelibs-foundation](https://github.com/swiftlang/swift-corelibs-foundation)과 [swift-foundation](https://github.com/swiftlang/swift-foundation)(Apache-2.0)을 고정한 판으로 받아 작은 패치를 댑니다. 거기에 없는 Objective-C 클래스는 여기서 씁니다 |
+| CoreFoundation, Foundation | [swift-corelibs-foundation](https://github.com/swiftlang/swift-corelibs-foundation)과 [swift-foundation](https://github.com/swiftlang/swift-foundation)(Apache-2.0)을 고정한 판으로 받아 작은 패치를 댑니다. 거기에 없는 Objective-C 클래스는 여기서 씁니다. `CFMachPort` 는 Apple이 마지막으로 공개한 CoreFoundation인 CF-1153.18(APSL-2.0)의 것입니다 |
+| ICU | Apple의 ICU와 그 자료가 든 [swift-foundation-icu](https://github.com/swiftlang/swift-foundation-icu)입니다 |
 | CFNetwork | 정하지 않았습니다. `URLSession` 이 있는 같은 소스의 `FoundationNetworking` 이 후보의 하나입니다. Darling의 CFNetwork는 여러 라이선스가 섞여 있어 쓰지 않습니다 |
 | Combine | [OpenCombine](https://github.com/OpenCombine/OpenCombine)(MIT)입니다 |
 

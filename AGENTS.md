@@ -34,6 +34,9 @@ pull request.
   an app loads data over HTTPS and refuses a wrong certificate.
 - **Not a fork.** The sources are fetched at a pinned version and patched here. Offer a patch upstream when it
   is of use there.
+- **`build.py check` before every pull request.** It builds, compares what is missing with `missing.txt`, and runs
+  `tests/programs/`. The bench, the compiler's settings and the checks of the files are Libsystem's, so a change to
+  them is made there first and its commit is taken into `revision`.
 - **An app is bound to the names and the class layouts**, not only to the interface. A test compares them.
 - **Foundation passes on CoreAutoLayout's names**, and CoreAutoLayout uses Foundation. So the two
   repositories cannot be built one whole after the other: the order is by library.
