@@ -36,12 +36,12 @@ Nothing is written yet. It comes after the base ([Libsystem](https://github.com/
 | Part | Source |
 |---|---|
 | CoreFoundation, Foundation | [swift-corelibs-foundation](https://github.com/swiftlang/swift-corelibs-foundation) and [swift-foundation](https://github.com/swiftlang/swift-foundation) (Apache-2.0), at pinned versions with small patches. The Objective-C classes they do not have are written here |
-| CFNetwork | `URLSession` from the same source's `FoundationNetworking`. What the C interface starts from is not decided. Darling's CFNetwork has mixed licences and is not used |
+| CFNetwork | not decided. The `FoundationNetworking` of the same source, which has a `URLSession`, is one candidate. Darling's CFNetwork has mixed licences and is not used |
 | Combine | [OpenCombine](https://github.com/OpenCombine/OpenCombine) (MIT) |
 
 ## Where it ends
 
-- **CFNetwork is here** because on macOS `URLSession` is part of it, and here `URLSession` starts from the same source as Foundation.
+- **CFNetwork is here** because the classes of `URLSession` are part of it, and Foundation hands them on. Foundation's source has them too.
 - **The Swift and Objective-C runtimes are in Libsystem.** They use private functions of `dyld` and of each other.
 - **CoreData and CoreAutoLayout are in AppKit's repository**, because the project it is a fork of has them. Foundation only passes on the names of CoreAutoLayout, as on macOS.
 - **The settings service** (`cfprefsd`) and the library that talks to it are in launchd's repository. CoreFoundation calls the library.

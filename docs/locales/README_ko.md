@@ -33,12 +33,12 @@
 | 부분 | 소스 |
 |---|---|
 | CoreFoundation, Foundation | [swift-corelibs-foundation](https://github.com/swiftlang/swift-corelibs-foundation)과 [swift-foundation](https://github.com/swiftlang/swift-foundation)(Apache-2.0)을 고정한 판으로 받아 작은 패치를 댑니다. 거기에 없는 Objective-C 클래스는 여기서 씁니다 |
-| CFNetwork | `URLSession` 은 같은 소스의 `FoundationNetworking` 에서 시작합니다. C로 부르는 쪽을 무엇에서 시작할지는 정하지 않았습니다. Darling의 CFNetwork는 여러 라이선스가 섞여 있어 쓰지 않습니다 |
+| CFNetwork | 정하지 않았습니다. `URLSession` 이 있는 같은 소스의 `FoundationNetworking` 이 후보의 하나입니다. Darling의 CFNetwork는 여러 라이선스가 섞여 있어 쓰지 않습니다 |
 | Combine | [OpenCombine](https://github.com/OpenCombine/OpenCombine)(MIT)입니다 |
 
 ## 경계
 
-- **CFNetwork는 여기에 있습니다.** macOS에서는 `URLSession` 이 CFNetwork의 일부이고, 여기서는 `URLSession` 이 Foundation과 같은 소스에서 시작하기 때문입니다.
+- **CFNetwork는 여기에 있습니다.** `URLSession` 의 클래스가 CFNetwork의 일부이고 Foundation이 그것을 넘겨주기 때문입니다. Foundation의 소스에도 함께 들어 있습니다.
 - **Swift와 Objective-C의 런타임은 Libsystem에 있습니다.** `dyld` 의 비공개 함수와 서로의 비공개 함수를 씁니다.
 - **CoreData와 CoreAutoLayout은 AppKit 레포에 있습니다.** 그 레포가 fork한 원본에 들어 있기 때문입니다. Foundation은 macOS에서처럼 CoreAutoLayout의 이름을 넘겨주기만 합니다.
 - **설정 서비스**(`cfprefsd`)와 거기에 말하는 라이브러리는 launchd 레포에 있습니다. CoreFoundation은 그 라이브러리를 부릅니다.
