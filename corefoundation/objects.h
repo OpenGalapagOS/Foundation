@@ -298,6 +298,8 @@ CF_EXPORT NSString *const NSInternalInconsistencyException;
 @end
 
 @interface NSCharacterSet : NSObject
+- (BOOL)characterIsMember:(unichar)character;
+- (NSData *)bitmapRepresentation;
 - (BOOL)hasMemberInPlane:(uint8_t)plane;
 - (BOOL)longCharacterIsMember:(UTF32Char)character;
 - (NSCharacterSet *)invertedSet;
@@ -341,7 +343,13 @@ CF_EXPORT NSString *const NSInternalInconsistencyException;
 - (void)_setGregorianStartDate:(NSDate *)date;
 @end
 
-@interface NSError : NSObject
+@interface NSError : NSObject {
+    void *_reserved;
+    NSInteger _code;
+    NSString *_domain;
+    NSDictionary *_userInfo;
+}
+- (instancetype)initWithDomain:(NSString *)domain code:(NSInteger)code userInfo:(NSDictionary *)userInfo;
 - (NSInteger)code;
 - (NSString *)domain;
 - (NSDictionary *)userInfo;
@@ -353,6 +361,7 @@ CF_EXPORT NSString *const NSInternalInconsistencyException;
 @interface NSLocale : NSObject
 - (NSString *)localeIdentifier;
 - (id)objectForKey:(id)key;
+- (CFLocaleRef)_copied;
 - (Boolean)_doesNotRequireSpecialCaseHandling;
 - (void)_setDoesNotRequireSpecialCaseHandling;
 - (CFDictionaryRef)_prefs;
@@ -363,6 +372,9 @@ CF_EXPORT NSString *const NSInternalInconsistencyException;
 - (NSString *)name;
 - (NSData *)data;
 - (NSString *)localizedName:(NSTimeZoneNameStyle)style locale:(NSLocale *)locale;
+- (CFTimeInterval)_secondsFromGMTForAbsoluteTime:(CFAbsoluteTime)time;
+- (CFStringRef)_copyAbbreviationForAbsoluteTime:(CFAbsoluteTime)time;
+- (Boolean)_isDaylightSavingTimeForAbsoluteTime:(CFAbsoluteTime)time;
 - (CFTimeInterval)_daylightSavingTimeOffsetForAbsoluteTime:(CFAbsoluteTime)time;
 - (CFTimeInterval)_nextDaylightSavingTimeTransitionAfterAbsoluteTime:(CFAbsoluteTime)time;
 @end

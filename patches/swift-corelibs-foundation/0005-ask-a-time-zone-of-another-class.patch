@@ -1,0 +1,32 @@
+Ask a time zone of another class for its times
+
+Licence: Apache License 2.0 with the Runtime Library Exception, as the files it changes.
+
+diff --git a/Sources/CoreFoundation/CFTimeZone.c b/Sources/CoreFoundation/CFTimeZone.c
+index 29f59b3..b521335 100644
+--- a/Sources/CoreFoundation/CFTimeZone.c
++++ b/Sources/CoreFoundation/CFTimeZone.c
+@@ -1539,6 +1539,7 @@ BOOL __CFTimeZoneGetWin32SystemTime(SYSTEMTIME * sys_time, CFAbsoluteTime time)
+ #endif
+ 
+ CFTimeInterval CFTimeZoneGetSecondsFromGMT(CFTimeZoneRef tz, CFAbsoluteTime at) {
++    CF_OBJC_FUNCDISPATCHV(CFTimeZoneGetTypeID(), CFTimeInterval, (NSTimeZone *)tz, _secondsFromGMTForAbsoluteTime:at);
+     CFIndex idx;
+     __CFGenericValidateType(tz, CFTimeZoneGetTypeID());
+     idx = __CFBSearchTZPeriods(tz, at);
+@@ -1548,6 +1549,7 @@ CFTimeInterval CFTimeZoneGetSecondsFromGMT(CFTimeZoneRef tz, CFAbsoluteTime at)
+ extern UCalendar *__CFCalendarCreateUCalendar(CFStringRef calendarID, CFStringRef localeID, CFTimeZoneRef tz);
+ 
+ CFStringRef CFTimeZoneCopyAbbreviation(CFTimeZoneRef tz, CFAbsoluteTime at) {
++    CF_OBJC_FUNCDISPATCHV(CFTimeZoneGetTypeID(), CFStringRef, (NSTimeZone *)tz, _copyAbbreviationForAbsoluteTime:at);
+     CFStringRef result;
+     CFIndex idx;
+     __CFGenericValidateType(tz, CFTimeZoneGetTypeID());
+@@ -1575,6 +1577,7 @@ CFStringRef CFTimeZoneCopyAbbreviation(CFTimeZoneRef tz, CFAbsoluteTime at) {
+ }
+ 
+ Boolean CFTimeZoneIsDaylightSavingTime(CFTimeZoneRef tz, CFAbsoluteTime at) {
++    CF_OBJC_FUNCDISPATCHV(CFTimeZoneGetTypeID(), Boolean, (NSTimeZone *)tz, _isDaylightSavingTimeForAbsoluteTime:at);
+     __CFGenericValidateType(tz, CFTimeZoneGetTypeID());
+ #if TARGET_OS_WIN32
+     UErrorCode status = U_ZERO_ERROR;

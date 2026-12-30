@@ -10,6 +10,9 @@
         if ([object isEqual:[self objectForKey:key]]) [keys addObject:key];
     return keys;
 }
+- (CFStringRef)_copyDescription {
+    return (CFStringRef)[[self description] retain];
+}
 - (NSString *)description {
     return [self descriptionWithLocale:nil indent:0];
 }

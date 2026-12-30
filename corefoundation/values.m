@@ -21,11 +21,12 @@ CF_PRIVATE Boolean __CFDataCanChange(CFDataRef value);
 // Each kind of number: the C type, its name in the messages, and CoreFoundation's name for what keeps all its values.
 #define KINDS(KIND) \
     KIND(char, char, Char, SInt8) \
-    KIND(unsigned char, unsignedChar, UnsignedChar, SInt16) KIND(short, short, Short, SInt16) \
-        KIND(unsigned short, unsignedShort, UnsignedShort, SInt32) KIND(int, int, Int, SInt32) \
-            KIND(unsigned int, unsignedInt, UnsignedInt, SInt64) KIND(long, long, Long, SInt64) \
-                KIND(long long, longLong, LongLong, SInt64) KIND(NSInteger, integer, Integer, SInt64) \
-                    KIND(float, float, Float, Float32) KIND(double, double, Double, Float64)
+    KIND(unsigned char, unsignedChar, UnsignedChar, SInt16) \
+    KIND(short, short, Short, SInt16) \
+    KIND(unsigned short, unsignedShort, UnsignedShort, SInt32) KIND(int, int, Int, SInt32) \
+        KIND(unsigned int, unsignedInt, UnsignedInt, SInt64) KIND(long, long, Long, SInt64) \
+            KIND(long long, longLong, LongLong, SInt64) KIND(NSInteger, integer, Integer, SInt64) \
+                KIND(float, float, Float, Float32) KIND(double, double, Double, Float64)
 // A number without a sign that has 64 bits may need more than a signed one of 64 bits has.
 #define WIDE(KIND) \
     KIND(unsigned long, unsignedLong, UnsignedLong) \

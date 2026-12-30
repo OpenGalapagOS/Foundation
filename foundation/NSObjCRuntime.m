@@ -68,11 +68,13 @@ static const char *measured(const char *type, NSUInteger *size, NSUInteger *alig
         *size = sizeof(kind); \
         *alignment = _Alignof(kind); \
         return type + 1;
-    KIND('c', char)
-    KIND('C', unsigned char) KIND('B', bool) KIND('s', short) KIND('S', unsigned short) KIND('i', int)
-        KIND('I', unsigned int) KIND('l', int) KIND('L', unsigned int) KIND('q', long long)
-            KIND('Q', unsigned long long) KIND('t', __int128) KIND('T', unsigned __int128) KIND('f', float)
-                KIND('d', double) KIND('D', long double) KIND('#', Class) KIND(':', SEL) KIND('*', char *) case 'v':
+        KIND('c', char)
+        KIND('C', unsigned char)
+    KIND('B', bool)
+    KIND('s', short) KIND('S', unsigned short) KIND('i', int) KIND('I', unsigned int) KIND('l', int)
+        KIND('L', unsigned int) KIND('q', long long) KIND('Q', unsigned long long) KIND('t', __int128)
+            KIND('T', unsigned __int128) KIND('f', float) KIND('d', double) KIND('D', long double) KIND('#', Class)
+                KIND(':', SEL) KIND('*', char *) case 'v':
         *size = 0;
         *alignment = 1;
         return type + 1;

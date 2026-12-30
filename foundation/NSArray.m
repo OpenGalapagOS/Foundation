@@ -69,6 +69,9 @@ static void visit(NSUInteger count, NSEnumerationOptions options, NSIndexSet *in
     }
     return text;
 }
+- (CFStringRef)_copyDescription {
+    return (CFStringRef)[[self description] retain];
+}
 - (NSString *)description {
     return [self descriptionWithLocale:nil indent:0];
 }
