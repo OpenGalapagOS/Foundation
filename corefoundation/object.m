@@ -281,6 +281,7 @@ CF_PRIVATE void __CFBridgeClasses(void) {
         {_kCFRuntimeIDCFBoolean, "__NSCFBoolean"},
         {_kCFRuntimeIDCFNull, "NSNull"},
         {_kCFRuntimeIDCFCharacterSet, "__NSCFCharacterSet"},
+        {_kCFRuntimeIDCFCalendar, "__NSCFCalendar"},
         {_kCFRuntimeIDCFError, "__NSCFError"},
         {_kCFRuntimeIDCFLocale, "__NSCFLocale"},
         {_kCFRuntimeIDCFTimeZone, "__NSCFTimeZone"},

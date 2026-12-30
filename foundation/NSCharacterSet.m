@@ -2,6 +2,7 @@
 // The messages of sets of characters that CoreFoundation does not send. CoreFoundation has the classes.
 #import "common.h"
 
+// clang-format off
 #define KNOWN_SETS \
     ONE(controlCharacterSet, kCFCharacterSetControl) \
     ONE(whitespaceCharacterSet, kCFCharacterSetWhitespace) \
@@ -18,6 +19,7 @@
     ONE(capitalizedLetterCharacterSet, kCFCharacterSetCapitalizedLetter) \
     ONE(symbolCharacterSet, kCFCharacterSetSymbol) \
     ONE(newlineCharacterSet, kCFCharacterSetNewline)
+// clang-format on
 
 @implementation NSCharacterSet (NSExtendedCharacterSet)
 #define ONE(name, which) \

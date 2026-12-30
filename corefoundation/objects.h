@@ -318,6 +318,8 @@ CF_EXPORT NSString *const NSInternalInconsistencyException;
 @end
 
 @interface NSCalendar : NSObject
+- (NSLocale *)locale;
+- (NSTimeZone *)timeZone;
 - (NSString *)calendarIdentifier;
 - (NSUInteger)firstWeekday;
 - (NSUInteger)minimumDaysInFirstWeek;
