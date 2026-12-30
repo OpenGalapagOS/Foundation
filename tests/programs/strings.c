@@ -66,7 +66,8 @@ int bench_main(void)
 	CHECK(CFStringTransform(text, NULL, kCFStringTransformToLatin, false));
 	IS(text, "gallapagoseu");
 
-	IS(CFStringCreateWithFormat(NULL, NULL, CFSTR("%d|%5.2f|%@|%s|%lx|%c|%%"), -42, 3.14159, CFSTR("텍스트"), "C", 255L, 'z'),
+	IS(CFStringCreateWithFormat(NULL, NULL, CFSTR("%d|%5.2f|%@|%s|%lx|%c|%%"), -42, 3.14159, CFSTR("텍스트"), "C",
+	       255L, 'z'),
 	    "-42| 3.14|텍스트|C|ff|z|%");
 	IS(CFStringCreateWithFormat(NULL, NULL, CFSTR("%2$@ %1$@"), CFSTR("one"), CFSTR("two")), "two one");
 	CHECK(CFStringGetIntValue(CFSTR(" 123x")) == 123 && CFStringGetDoubleValue(CFSTR("-2.5e3")) == -2500);

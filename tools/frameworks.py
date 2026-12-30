@@ -20,8 +20,8 @@ ICU = "/usr/lib/libicucore.A.dylib"
 FRAMEWORKS = "/System/Library/Frameworks"
 # The headers a program gets with <CoreFoundation/CoreFoundation.h>. The others are for the system's own
 # parts, as on macOS.
-PUBLIC = """CoreFoundation CFBase CFAvailability CFTargetConditionals CFArray CFBag CFBinaryHeap CFBitVector CFByteOrder
-    CFCalendar CFCharacterSet CFData CFDate CFDateFormatter CFDictionary CFError CFLocale CFNumber
+PUBLIC = """CoreFoundation CFBase CFAvailability CFTargetConditionals CFArray CFBag CFBinaryHeap CFBitVector
+    CFByteOrder CFCalendar CFCharacterSet CFData CFDate CFDateFormatter CFDictionary CFError CFLocale CFNumber
     CFNumberFormatter CFPreferences CFPropertyList CFSet CFString CFStringEncodingExt CFTimeZone CFTree CFURL
     CFURLAccess CFUUID CFUtilities CFBundle CFMessagePort CFPlugIn CFPlugInCOM CFRunLoop CFStream CFSocket
     CFMachPort CFAttributedString CFNotificationCenter CFUserNotification""".split()
@@ -32,8 +32,8 @@ ICU_FLAGS = """-Os -std=c++17 -fvisibility=hidden -DU_ATTRIBUTE_DEPRECATED= -DU_
     -DU_COMBINED_IMPLEMENTATION -DU_COMMON_IMPLEMENTATION -DU_I18N_IMPLEMENTATION -DU_IO_IMPLEMENTATION
     -DICU_DATA_DIR="/usr/share/icu/" -DUSE_PACKAGE_DATA=1 -DAPPLE_ICU_CHANGES=1 -DUCHAR_TYPE=char16_t""".split()
 # Those of swift-corelibs-foundation's, without the Swift runtime under the objects.
-CF_FLAGS = """-Os -std=gnu11 -fno-strict-aliasing -fblocks -fno-common -fexceptions -fconstant-cfstrings -fdollars-in-identifiers
-    -DCF_BUILDING_CF=1 -DDEPLOYMENT_RUNTIME_OBJC=1 -DDEPLOYMENT_ENABLE_LIBDISPATCH=1 -DHAVE_STRUCT_TIMESPEC
+CF_FLAGS = """-Os -std=gnu11 -fno-strict-aliasing -fblocks -fno-common -fexceptions -fconstant-cfstrings
+    -fdollars-in-identifiers -DCF_BUILDING_CF=1 -DDEPLOYMENT_RUNTIME_OBJC=1 -DDEPLOYMENT_ENABLE_LIBDISPATCH=1 -DHAVE_STRUCT_TIMESPEC
     -DSWIFT_CORELIBS_FOUNDATION_HAS_THREADS -DINCLUDE_OBJC=1""".split()
 
 
@@ -87,16 +87,15 @@ class Frameworks:
         units = [Unit(path, ["-x", "c++"] if path.suffix == ".c" else [])
                  for folder in ("common", "i18n", "io")
                  for path in sorted((self.icu / folder).rglob("*")) if path.suffix in (".c", ".cpp")]
-        flags = [flag.replace('"', '\\"') if flag.endswith('"') else flag for flag in ICU_FLAGS]
-        flags = [flag.replace('\\"', '"') for flag in flags]
         objects = self.b.compile("icucore", units, [
-            *flags, *(part for folder in ("include", "common", "i18n", "io") for part in ("-I", str(self.icu / folder)))])
+            *ICU_FLAGS, *(f"-I{self.icu / folder}" for folder in ("include", "common", "i18n", "io"))])
         self.b.dylib("icucore", objects, self.b.root, ICU, [
-            "-Wl,-undefined,error", *self.system, str(self.b.root / "usr/lib/libc++.1.dylib")], "74.1")
+            "-Wl,-undefined,error", *self.system, str(self.b.root / "usr/lib/libc++.1.dylib")], "76.1")
 
     def corefoundation(self):
         own = self.here / "corefoundation"
-        units = [Unit(path, []) for path in (
+        # libSystem has the functions of uuid.c too, and a program is to get those.
+        units = [Unit(path, ["-fvisibility=hidden"] if path.name == "uuid.c" else []) for path in (
             *sorted(self.cf.glob("*.c")), self.src / "CF/CFMachPort.c", *sorted(own.glob("*.c")))]
         # Inside, the headers are found by the framework's name in the source's own folder.
         named = self.b.obj / "named"
@@ -111,7 +110,8 @@ class Frameworks:
         again = [line.split() for line in (self.cf / "SymbolAliases").read_text().splitlines()]
         self.b.dylib("CoreFoundation", objects, self.b.root,
                      f"{FRAMEWORKS}/CoreFoundation.framework/Versions/A/CoreFoundation", [
-                         "-Wl,-undefined,error", *(f"-Wl,-alias,{pair[0]},{pair[1]}" for pair in again if len(pair) == 2),
+                         "-Wl,-undefined,error",
+                         *(f"-Wl,-alias,{pair[0]},{pair[1]}" for pair in again if len(pair) == 2),
                          *self.system, str(self.b.root / "usr/lib/libobjc.A.dylib"), str(self.b.root / ICU[1:])],
                      "4400", "150")
         resources = into / "Resources"
@@ -139,7 +139,32 @@ class Frameworks:
                 looked.library(install, looked.files[install])
                 if left := looked.undefined(install, looked.files[install], self.b.root / install[1:]):
                     looked.say(install, f"needs names nobody has: {' '.join(left)}")
+        self.declared(looked, made[1])
         return looked.wrong
+
+
+    def declared(self, looked, install):
+        """The names the headers give a program and the library does not have are those of missing.txt."""
+        done = subprocess.run([self.b.tool("clang"), *self.b.target(), "-E", "-x", "c", "-"], text=True, check=True,
+                              input="#include <CoreFoundation/CoreFoundation.h>\n", stdout=subprocess.PIPE)
+        ours, inside = [], False
+        for line in done.stdout.splitlines():
+            if line.startswith("# "):
+                inside = "CoreFoundation.framework" in line
+            elif inside:
+                ours.append(line)
+        attribute = re.compile(r"__attribute__\s*\(\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)\)")
+        names = set()
+        for one in re.findall(r"^extern[^;{]*;", "\n".join(ours), flags=re.M):
+            one = attribute.sub("", one)
+            names.add((re.search(r"\b(\w+)\s*\(", one) or re.search(r"(\w+)\s*;", one))[1])
+        have = {name[1:] for name in looked.exports(install)}
+        known = {line for line in (self.here / "missing.txt").read_text().splitlines() if line and line[0] != "#"}
+        if more := names - have - known:
+            looked.say(install, "does not have what its headers name, and missing.txt does not say so: "
+                                f"{' '.join(sorted(more))}")
+        if less := known - (names - have):
+            looked.say(install, f"has now, or no header names, what missing.txt has: {' '.join(sorted(less))}")
 
 
 def build(here, processor, work, base, galapagos, look):
