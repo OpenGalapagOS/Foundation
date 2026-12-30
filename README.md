@@ -24,13 +24,15 @@ version of each is pinned.
   collections, numbers, dates, languages and property lists give the right answers on both, called in
   Libsystem's bench on Linux (`tests/`). Run loops and streams are built and have not been tried: they need a
   kernel. `missing.txt` has the 199 names its headers have and nothing defines yet.
-- Its **strings, arrays, dictionaries, sets, numbers, data, dates and null are objects of Objective-C too**, and an
-  object of a program's own class can be given to CoreFoundation's functions. A `CFString` takes `NSString`'s
-  messages, and so do `@"text"`, `@[ ]`, `@{ }` and `@1`. The classes have the messages that CoreFoundation sends and
-  the most common ones. Errors, locales, URLs, streams and the rest are still values without a class of their own.
+- Its **strings, collections, numbers, data, dates, character sets, errors, locales, time zones, calendars and
+  null are objects of Objective-C too**, and an object of a program's own class can be given to
+  CoreFoundation's functions. A `CFString` takes `NSString`'s messages, and so do `@"text"`, `@[ ]`, `@{ }`
+  and `@1`. The classes have the messages that CoreFoundation sends and the most common ones. URLs, attributed
+  strings, streams and the rest are still values without a class of their own.
 - **Foundation** has strings, arrays, dictionaries, sets, ordered sets, sets of indexes, numbers, values, data, dates,
-  exceptions, assertions and `NSLog`, with their headers. A test asks the classes for every message the headers name.
-  What needs a class that is not written yet is not in the headers: errors, URLs, locales, files, archives, threads.
+  calendars, time zones, locales, character sets, errors, exceptions, assertions and `NSLog`, with their headers. A
+  test asks the classes for every message the headers name. What needs a class that is not written yet is not in the
+  headers: URLs, files, formatters, archives, threads.
 - **CFNetwork and Combine** are not written yet. CFNetwork comes last, with the first apps that have
   windows.
 

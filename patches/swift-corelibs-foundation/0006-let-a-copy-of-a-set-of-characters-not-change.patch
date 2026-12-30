@@ -1,0 +1,16 @@
+Let a copy of a set of characters not change
+
+Licence: Apache License 2.0 with the Runtime Library Exception, as the files it changes.
+
+diff --git a/Sources/CoreFoundation/CFCharacterSet.c b/Sources/CoreFoundation/CFCharacterSet.c
+index b7e2fa1..2618fae 100644
+--- a/Sources/CoreFoundation/CFCharacterSet.c
++++ b/Sources/CoreFoundation/CFCharacterSet.c
+@@ -1701,6 +1701,7 @@ static CFMutableCharacterSetRef __CFCharacterSetCreateCopy(CFAllocatorRef alloc,
+     
+     cset = CFCharacterSetCreateMutable(alloc);
+     _CFCharacterSetInitCopyingSet(alloc, cset, theSet, isMutable, validateSubclasses);
++    __CFCSetPutIsMutable(cset, isMutable);
+     return cset;
+ }
+ 

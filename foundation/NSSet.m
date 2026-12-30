@@ -8,6 +8,9 @@ extern Boolean CFDictionaryGetKeyIfPresent(CFDictionaryRef dictionary, const voi
 - (id)anyObject {
     return [[self objectEnumerator] nextObject];
 }
+- (CFStringRef)_copyDescription {
+    return (CFStringRef)[[self description] retain];
+}
 - (NSString *)description {
     return [self descriptionWithLocale:nil];
 }

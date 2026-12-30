@@ -103,10 +103,12 @@ static NSData *bytes(NSValue *value) {
 
 #define KINDS(KIND) \
     KIND(char, Char) \
-    KIND(unsigned char, UnsignedChar) KIND(short, Short) KIND(unsigned short, UnsignedShort) KIND(int, Int) \
-        KIND(unsigned int, UnsignedInt) KIND(long, Long) KIND(unsigned long, UnsignedLong) KIND(long long, LongLong) \
-            KIND(unsigned long long, UnsignedLongLong) KIND(float, Float) KIND(double, Double) KIND(BOOL, Bool) \
-                KIND(NSInteger, Integer) KIND(NSUInteger, UnsignedInteger)
+    KIND(unsigned char, UnsignedChar) \
+    KIND(short, Short) \
+    KIND(unsigned short, UnsignedShort) KIND(int, Int) KIND(unsigned int, UnsignedInt) KIND(long, Long) \
+        KIND(unsigned long, UnsignedLong) KIND(long long, LongLong) KIND(unsigned long long, UnsignedLongLong) \
+            KIND(float, Float) KIND(double, Double) KIND(BOOL, Bool) KIND(NSInteger, Integer) \
+                KIND(NSUInteger, UnsignedInteger)
 
 @implementation NSNumber (NSNumberCreation)
 + (id)allocWithZone:(NSZone *)zone {
@@ -142,10 +144,12 @@ PLACEHOLDER
 #define MAKE(letter, type, Name) \
     case letter: return (id)[[NSNumber numberWith##Name:*(const type *)value] retain];
         MAKE('C', unsigned char, UnsignedChar)
-        MAKE('s', short, Short) MAKE('S', unsigned short, UnsignedShort) MAKE('i', int, Int)
-            MAKE('I', unsigned int, UnsignedInt) MAKE('l', int, Int) MAKE('L', unsigned int, UnsignedInt)
-                MAKE('q', long long, LongLong) MAKE('Q', unsigned long long, UnsignedLongLong) MAKE('f', float, Float)
-                    MAKE('d', double, Double) MAKE('B', bool, Bool) MAKE('c', char, Char) default
+        MAKE('s', short, Short)
+        MAKE('S', unsigned short, UnsignedShort)
+        MAKE('i', int, Int) MAKE('I', unsigned int, UnsignedInt) MAKE('l', int, Int)
+            MAKE('L', unsigned int, UnsignedInt) MAKE('q', long long, LongLong)
+                MAKE('Q', unsigned long long, UnsignedLongLong) MAKE('f', float, Float) MAKE('d', double, Double)
+                    MAKE('B', bool, Bool) MAKE('c', char, Char) default
             : CHECK(false, "the type is not that of a number");
     }
     return nil;

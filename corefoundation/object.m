@@ -280,6 +280,11 @@ CF_PRIVATE void __CFBridgeClasses(void) {
         {_kCFRuntimeIDCFNumber, "__NSCFNumber"},
         {_kCFRuntimeIDCFBoolean, "__NSCFBoolean"},
         {_kCFRuntimeIDCFNull, "NSNull"},
+        {_kCFRuntimeIDCFCharacterSet, "__NSCFCharacterSet"},
+        {_kCFRuntimeIDCFCalendar, "__NSCFCalendar"},
+        {_kCFRuntimeIDCFError, "__NSCFError"},
+        {_kCFRuntimeIDCFLocale, "__NSCFLocale"},
+        {_kCFRuntimeIDCFTimeZone, "__NSCFTimeZone"},
     };
     for (CFTypeID type = 1; type < __CFRuntimeClassTableSize; type++)
         _CFRuntimeBridgeTypeToClass(type, [__NSCFType class]);

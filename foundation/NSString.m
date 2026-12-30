@@ -591,15 +591,15 @@ NSExceptionName const NSParseErrorException = @"NSParseErrorException";
 // A transform's name, and CoreFoundation's or ICU's name for it.
 #define TRANSFORMS(TRANSFORM) \
     TRANSFORM(LatinToKatakana, "Latin-Katakana") \
-    TRANSFORM(LatinToHiragana, "Latin-Hiragana") TRANSFORM(LatinToHangul, "Latin-Hangul") \
-        TRANSFORM(LatinToArabic, "Latin-Arabic") TRANSFORM(LatinToHebrew, "Latin-Hebrew") \
-            TRANSFORM(LatinToThai, "Latin-Thai") TRANSFORM(LatinToCyrillic, "Latin-Cyrillic") \
-                TRANSFORM(LatinToGreek, "Latin-Greek") TRANSFORM(ToLatin, "Any-Latin") \
-                    TRANSFORM(MandarinToLatin, "Han-Latin") TRANSFORM(HiraganaToKatakana, "Hiragana-Katakana") \
-                        TRANSFORM(FullwidthToHalfwidth, "Fullwidth-Halfwidth") TRANSFORM(ToXMLHex, "Any-Hex/XML") \
-                            TRANSFORM(ToUnicodeName, "Any-Name") \
-                                TRANSFORM(StripCombiningMarks, "NFD; [:Mn:]Remove; NFC") \
-                                    TRANSFORM(StripDiacritics, "NFD; [:Diacritic:]Remove; NFC")
+    TRANSFORM(LatinToHiragana, "Latin-Hiragana") \
+    TRANSFORM(LatinToHangul, "Latin-Hangul") \
+    TRANSFORM(LatinToArabic, "Latin-Arabic") TRANSFORM(LatinToHebrew, "Latin-Hebrew") \
+        TRANSFORM(LatinToThai, "Latin-Thai") TRANSFORM(LatinToCyrillic, "Latin-Cyrillic") \
+            TRANSFORM(LatinToGreek, "Latin-Greek") TRANSFORM(ToLatin, "Any-Latin") \
+                TRANSFORM(MandarinToLatin, "Han-Latin") TRANSFORM(HiraganaToKatakana, "Hiragana-Katakana") \
+                    TRANSFORM(FullwidthToHalfwidth, "Fullwidth-Halfwidth") TRANSFORM(ToXMLHex, "Any-Hex/XML") \
+                        TRANSFORM(ToUnicodeName, "Any-Name") TRANSFORM(StripCombiningMarks, "NFD; [:Mn:]Remove; NFC") \
+                            TRANSFORM(StripDiacritics, "NFD; [:Diacritic:]Remove; NFC")
 #define NAMED(name, icu) NSStringTransform const NSStringTransform##name = @icu;
 TRANSFORMS(NAMED)
 
