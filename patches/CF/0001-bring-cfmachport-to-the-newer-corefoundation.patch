@@ -1,0 +1,153 @@
+Bring CFMachPort to the CoreFoundation of swift-corelibs-foundation
+
+Licence: Apple Public Source License 2.0, as the file it changes.
+
+diff --git a/CFMachPort.c b/CFMachPort.c
+index a29e9b4..03fbb5f 100644
+--- a/CFMachPort.c
++++ b/CFMachPort.c
+@@ -34,7 +34,9 @@
+ #include <mach/mach.h>
+ #include <dlfcn.h>
+ #include <stdio.h>
+-#include "CFInternal.h"
++#include <CFInternal.h>
++#include <CFRuntime_Internal.h>
++#include <CFMachPort_Internal.h>
+ 
+ 
+ #define AVOID_WEAK_COLLECTIONS 1
+@@ -81,28 +83,28 @@ struct __CFMachPort {
+ /* Bit 3 in the base reserved bits is used for has-send-ref2 state */
+ 
+ CF_INLINE Boolean __CFMachPortHasReceive(CFMachPortRef mp) {
+-    return (Boolean)__CFBitfieldGetValue(((const CFRuntimeBase *)mp)->_cfinfo[CF_INFO_BITS], 1, 1);
++    return __CFRuntimeGetFlag(mp, 1);
+ }
+ 
+ CF_INLINE void __CFMachPortSetHasReceive(CFMachPortRef mp) {
+-    __CFBitfieldSetValue(((CFRuntimeBase *)mp)->_cfinfo[CF_INFO_BITS], 1, 1, 1);
++    __CFRuntimeSetFlag(mp, 1, true);
+ }
+ 
+ CF_INLINE Boolean __CFMachPortHasSend(CFMachPortRef mp) {
+-    return (Boolean)__CFBitfieldGetValue(((const CFRuntimeBase *)mp)->_cfinfo[CF_INFO_BITS], 2, 2);
++    return __CFRuntimeGetFlag(mp, 2);
+ }
+ 
+ CF_INLINE void __CFMachPortSetHasSend(CFMachPortRef mp) {
+-    __CFBitfieldSetValue(((CFRuntimeBase *)mp)->_cfinfo[CF_INFO_BITS], 2, 2, 1);
++    __CFRuntimeSetFlag(mp, 2, true);
+ }
+ 
+ CF_INLINE Boolean __CFMachPortHasSend2(CFMachPortRef mp) {
+-    return (Boolean)__CFBitfieldGetValue(((const CFRuntimeBase *)mp)->_cfinfo[CF_INFO_BITS], 3, 3);
++    return __CFRuntimeGetFlag(mp, 3);
+ }
+ /*
+  //TODO we should either use this or delete the entire Send2 flag concept
+ CF_INLINE void __CFMachPortSetHasSend2(CFMachPortRef mp) {
+-    __CFBitfieldSetValue(((CFRuntimeBase *)mp)->_cfinfo[CF_INFO_BITS], 3, 3, 1);
++    __CFRuntimeSetFlag(mp, 3, true);
+ }
+ */
+ CF_INLINE Boolean __CFMachPortIsValid(CFMachPortRef mp) {
+@@ -166,7 +168,7 @@ CF_INLINE void __CFMachPortInvalidateLocked(CFRunLoopSourceRef source, CFMachPor
+         __CFLock(&mp->_lock);
+     }
+     mp->_state = kCFMachPortStateInvalid;
+-    OSMemoryBarrier();
++    atomic_thread_fence(memory_order_seq_cst);
+ }
+ 
+ static void __CFMachPortDeallocate(CFTypeRef cf) {
+@@ -179,7 +181,7 @@ static void __CFMachPortDeallocate(CFTypeRef cf) {
+     Boolean wasReady = (mp->_state == kCFMachPortStateReady);
+     if (wasReady) {
+         mp->_state = kCFMachPortStateInvalidating;
+-        OSMemoryBarrier();
++        atomic_thread_fence(memory_order_seq_cst);
+         if (mp->_dsrc) {
+             dispatch_source_cancel(mp->_dsrc);
+             mp->_dsrc = NULL;
+@@ -248,13 +250,13 @@ static void __CFMachPortChecker(Boolean fromTimer) {
+ #endif
+         if (!mp) continue;
+         // second clause cleans no-longer-wanted CFMachPorts out of our strong table
+-        if (!__CFMachPortCheck(mp->_port) || (!kCFUseCollectableAllocator && 1 == CFGetRetainCount(mp))) {
++        if (!__CFMachPortCheck(mp->_port) || (1 == CFGetRetainCount(mp))) {
+             CFRunLoopSourceRef source = NULL;
+             Boolean wasReady = (mp->_state == kCFMachPortStateReady);
+             if (wasReady) {
+                 __CFLock(&mp->_lock); // take this lock second
+                 mp->_state = kCFMachPortStateInvalidating;
+-                OSMemoryBarrier();
++                atomic_thread_fence(memory_order_seq_cst);
+                 if (mp->_dsrc) {
+                     dispatch_source_cancel(mp->_dsrc);
+                     mp->_dsrc = NULL;
+@@ -288,9 +290,7 @@ static void __CFMachPortChecker(Boolean fromTimer) {
+ };
+ 
+ 
+-static CFTypeID __kCFMachPortTypeID = _kCFRuntimeNotATypeID;
+-
+-static const CFRuntimeClass __CFMachPortClass = {
++CF_PRIVATE const CFRuntimeClass __CFMachPortClass = {
+     0,
+     "CFMachPort",
+     NULL,      // init
+@@ -303,9 +303,7 @@ static const CFRuntimeClass __CFMachPortClass = {
+ };
+ 
+ CFTypeID CFMachPortGetTypeID(void) {
+-    static dispatch_once_t initOnce;
+-    dispatch_once(&initOnce, ^{ __kCFMachPortTypeID = _CFRuntimeRegisterClass(&__CFMachPortClass); });
+-    return __kCFMachPortTypeID;
++    return _kCFRuntimeIDCFMachPort;
+ }
+ 
+ /* Note: any receive or send rights that the port contains coming in will
+@@ -380,7 +378,7 @@ CFMachPortRef _CFMachPortCreateWithPort2(CFAllocatorRef allocator, mach_port_t p
+         memory->_callout = callout;
+         memory->_lock = CFLockInit;
+         if (NULL != context) {
+-            objc_memmove_collectable(&memory->_context, context, sizeof(CFMachPortContext));
++            memmove(&memory->_context, context, sizeof(CFMachPortContext));
+             memory->_context.info = context->retain ? (void *)context->retain(context->info) : context->info;
+             memory->retain = context->retain;
+             memory->release = context->release;
+@@ -459,7 +457,7 @@ void CFMachPortInvalidate(CFMachPortRef mp) {
+     wasReady = (mp->_state == kCFMachPortStateReady);
+     if (wasReady) {
+         mp->_state = kCFMachPortStateInvalidating;
+-        OSMemoryBarrier();
++        atomic_thread_fence(memory_order_seq_cst);
+ #if AVOID_WEAK_COLLECTIONS
+         for (CFIndex idx = 0, cnt = __CFAllMachPorts ? CFArrayGetCount(__CFAllMachPorts) : 0; idx < cnt; idx++) {
+             CFMachPortRef p = (CFMachPortRef)CFArrayGetValueAtIndex(__CFAllMachPorts, idx);
+@@ -504,7 +502,7 @@ mach_port_t CFMachPortGetPort(CFMachPortRef mp) {
+ void CFMachPortGetContext(CFMachPortRef mp, CFMachPortContext *context) {
+     __CFGenericValidateType(mp, CFMachPortGetTypeID());
+     CFAssert1(0 == context->version, __kCFLogAssertion, "%s(): context version not initialized to 0", __PRETTY_FUNCTION__);
+-    objc_memmove_collectable(context, &mp->_context, sizeof(CFMachPortContext));
++    memmove(context, &mp->_context, sizeof(CFMachPortContext));
+ }
+ 
+ Boolean CFMachPortIsValid(CFMachPortRef mp) {
+@@ -627,3 +625,15 @@ CFRunLoopSourceRef CFMachPortCreateRunLoopSource(CFAllocatorRef allocator, CFMac
+     return result;
+ }
+ 
++/* A message that was not sent keeps what was put into it: the rights and the memory go here. */
++void __CFMachMessageCheckForAndDestroyUnsentMessage(kern_return_t const kr, mach_msg_header_t *const msg) {
++    switch (kr) {
++    case MACH_SEND_INVALID_DEST:
++    case MACH_SEND_TIMED_OUT:
++    case MACH_SEND_INTERRUPTED:
++        mach_msg_destroy(msg);
++        break;
++    default:
++        break;
++    }
++}

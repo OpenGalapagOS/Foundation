@@ -1,0 +1,185 @@
+Build CoreFoundation as C for a macOS with its own Objective-C runtime
+
+Licence: Apache License 2.0 with the Runtime Library Exception, as the files it changes.
+
+diff --git a/Sources/CoreFoundation/CFAttributedString.c b/Sources/CoreFoundation/CFAttributedString.c
+index 3ee9737..988adc4 100644
+--- a/Sources/CoreFoundation/CFAttributedString.c
++++ b/Sources/CoreFoundation/CFAttributedString.c
+@@ -16,7 +16,7 @@
+ #include "CFInternal.h"
+ #include "CFRuntime_Internal.h"
+ 
+-#if (TARGET_OS_MAC || TARGET_OS_WIN32) && DEPLOYMENT_RUNTIME_OBJC
++#if (TARGET_OS_MAC || TARGET_OS_WIN32) && DEPLOYMENT_RUNTIME_OBJC && __OBJC__
+ #include <Foundation/NSAttributedString.h>
+ @interface NSAttributedString (NSPrivate)
+ - (NSAttributedString *)_createAttributedSubstringWithRange:(NSRange)range NS_RETURNS_RETAINED;
+diff --git a/Sources/CoreFoundation/CFNumber.c b/Sources/CoreFoundation/CFNumber.c
+index fca8f61..5ec521b 100644
+--- a/Sources/CoreFoundation/CFNumber.c
++++ b/Sources/CoreFoundation/CFNumber.c
+@@ -1177,14 +1177,14 @@ CFNumberRef CFNumberCreate(CFAllocatorRef allocator, CFNumberType type, const vo
+ CFNumberType CFNumberGetType(CFNumberRef number) {
+     CF_SWIFT_FUNCDISPATCHV(_kCFRuntimeIDCFNumber, CFNumberType, (CFSwiftRef)number, NSNumber._cfNumberGetType);
+     CFNumberType type;
+-#if DEPLOYMENT_RUNTIME_OBJC
++#if DEPLOYMENT_RUNTIME_OBJC && __OBJC__
+     if (CF_IS_OBJC(_kCFRuntimeIDCFNumber, (const void *)number)) {
+         type = (CFNumberType)[(NSNumber *)number _cfNumberType];
+     } else {
+ #endif
+          __CFAssertIsNumber(number);
+         type = __CFNumberGetType(number);
+-#if DEPLOYMENT_RUNTIME_OBJC
++#if DEPLOYMENT_RUNTIME_OBJC && __OBJC__
+     }
+ #endif
+     if (kCFNumberSInt128Type == type) type = kCFNumberSInt64Type; // must hide this type, since it is not public
+diff --git a/Sources/CoreFoundation/CFRunLoop.c b/Sources/CoreFoundation/CFRunLoop.c
+index 3a6a0aa..399395f 100644
+--- a/Sources/CoreFoundation/CFRunLoop.c
++++ b/Sources/CoreFoundation/CFRunLoop.c
+@@ -978,6 +978,11 @@ struct __CFRunLoop {
+ /* Bit 1 of the base reserved bits is used for sleeping state */
+ /* Bit 2 of the base reserved bits is used for deallocating state */
+ 
++#if DEPLOYMENT_RUNTIME_OBJC
++CF_EXPORT uintptr_t _CFAutoreleasePoolPush(void);
++CF_EXPORT void _CFAutoreleasePoolPop(uintptr_t pool);
++#endif
++
+ // When `rl` is 0, will push an ARP unconditionally. A hack to facilitate places where we had ARPs before.
+ static inline uintptr_t __CFRunLoopPerCalloutARPBegin(CFRunLoopRef rl) {
+ #if DEPLOYMENT_RUNTIME_OBJC
+@@ -989,6 +994,7 @@ static inline uintptr_t __CFRunLoopPerCalloutARPBegin(CFRunLoopRef rl) {
+ 
+ static inline void __CFRunLoopPerCalloutARPEnd(const uintptr_t pool) {
+ #if DEPLOYMENT_RUNTIME_OBJC
++#if __OBJC__
+     if (pool) {
+         @try {
+             _CFAutoreleasePoolPop(pool);
+@@ -999,6 +1005,9 @@ static inline void __CFRunLoopPerCalloutARPEnd(const uintptr_t pool) {
+             objc_terminate();
+         }
+     }
++#else
++    if (pool) _CFAutoreleasePoolPop(pool);
++#endif
+ #endif
+ }
+ 
+diff --git a/Sources/CoreFoundation/CFRuntime.c b/Sources/CoreFoundation/CFRuntime.c
+index 3336852..ba9c446 100644
+--- a/Sources/CoreFoundation/CFRuntime.c
++++ b/Sources/CoreFoundation/CFRuntime.c
+@@ -219,7 +219,7 @@ _CFClassTables __CFRuntimeClassTables __attribute__((aligned)) = {
+     [_kCFRuntimeIDCFTimeZone] = &__CFTimeZoneClass,
+     [_kCFRuntimeIDCFKeyedArchiverUID] = &__CFKeyedArchiverUIDClass,
+     
+-#if TARGET_OS_OSX && DEPLOYMENT_RUNTIME_OBJC
++#if TARGET_OS_OSX && DEPLOYMENT_RUNTIME_OBJC && 0 // CFXMLParser is not among these sources.
+     [_kCFRuntimeIDCFXMLParser] = &__CFXMLParserClass,
+     [_kCFRuntimeIDCFXMLNode] = &__CFXMLNodeClass,
+ #endif // TARGET_OS_OSX
+diff --git a/Sources/CoreFoundation/CFString.c b/Sources/CoreFoundation/CFString.c
+index b233293..9af2372 100644
+--- a/Sources/CoreFoundation/CFString.c
++++ b/Sources/CoreFoundation/CFString.c
+@@ -6526,11 +6526,11 @@ static Boolean __CFStringFormatLocalizedNumber(CFMutableStringRef output, CFLoca
+ }
+ #endif
+     
+-#if !DEPLOYMENT_RUNTIME_OBJC
++#if !DEPLOYMENT_RUNTIME_OBJC || !__OBJC__
+ // Open-source Core Foundation cannot rely on Foundation headers being present, so we redefine this here.
+ // This must match the code that is vended by FoundationErrors.h and swift-corelibs-foundation.
+ static const CFIndex NSFormattingError = 2048;
+-#endif // !DEPLOYMENT_RUNTIME_OBJC
++#endif // !DEPLOYMENT_RUNTIME_OBJC || !__OBJC__
+     
+ CF_INLINE CFErrorRef __CFCreateOverflowError(void) {
+     CFAllocatorRef tmpAlloc = __CFGetDefaultAllocator();
+diff --git a/Sources/CoreFoundation/CFUtilities.c b/Sources/CoreFoundation/CFUtilities.c
+index 6d0465d..33e5974 100644
+--- a/Sources/CoreFoundation/CFUtilities.c
++++ b/Sources/CoreFoundation/CFUtilities.c
+@@ -55,7 +55,6 @@
+ #include <mach-o/dyld.h>
+ #include <crt_externs.h>
+ #include <dlfcn.h>
+-#include <vproc.h>
+ #include <libproc.h>
+ #include <sys/sysctl.h>
+ #include <sys/stat.h>
+@@ -1025,23 +1024,10 @@ static void __CFLogCStringLegacy(int32_t lev, const char *message, size_t length
+     }
+     
+ #if TARGET_OS_MAC
+-#pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wdeprecated"
+-    uid_t euid;
+-    __CFGetUGIDs(&euid, NULL);
+-    asprintf(&uid, "%d", euid);
+-    aslclient asl = asl_open(NULL, (__CFBundleMainID && __CFBundleMainID[0]) ? __CFBundleMainID : "com.apple.console", ASL_OPT_NO_DELAY);
+-    aslmsg msg = asl_new(ASL_TYPE_MSG);
+-    asl_set(msg, "CFLog Local Time", time); // not to be documented, not public API
+-    asl_set(msg, "CFLog Thread", thread);   // not to be documented, not public API
+-    asl_set(msg, "ReadUID", uid);
+-    static const char * const levstr[] = {"0", "1", "2", "3", "4", "5", "6", "7"};
+-    asl_set(msg, ASL_KEY_LEVEL, levstr[lev]);
+-    asl_set(msg, ASL_KEY_MSG, message);
+-    asl_send(asl, msg);
+-    asl_free(msg);
+-    asl_close(asl);
+-#pragma GCC diagnostic pop
++    // The message and its level. The time, the thread and the user are what the log itself adds.
++    os_log_type_t type = lev <= ASL_LEVEL_ERR ? OS_LOG_TYPE_ERROR : lev == ASL_LEVEL_INFO ? OS_LOG_TYPE_INFO :
++        lev == ASL_LEVEL_DEBUG ? OS_LOG_TYPE_DEBUG : OS_LOG_TYPE_DEFAULT;
++    os_log_with_type(OS_LOG_DEFAULT, type, "%{public}s", message);
+ #endif // DEPLOYMENT_TARGET
+     
+     if (also_do_stderr(_cf_logging_style_legacy)) {
+diff --git a/Sources/CoreFoundation/include/CFAvailability.h b/Sources/CoreFoundation/include/CFAvailability.h
+index c74e8cb..b01196e 100644
+--- a/Sources/CoreFoundation/include/CFAvailability.h
++++ b/Sources/CoreFoundation/include/CFAvailability.h
+@@ -8,7 +8,7 @@
+ */
+ 
+ #ifndef DEPLOYMENT_RUNTIME_SWIFT
+-#define DEPLOYMENT_RUNTIME_SWIFT 1
++#define DEPLOYMENT_RUNTIME_SWIFT 0
+ #endif
+ 
+ #if !defined(__COREFOUNDATION_CFAVAILABILITY__)
+diff --git a/Sources/CoreFoundation/include/CoreFoundation.h b/Sources/CoreFoundation/include/CoreFoundation.h
+index 027f067..cf2b57d 100644
+--- a/Sources/CoreFoundation/include/CoreFoundation.h
++++ b/Sources/CoreFoundation/include/CoreFoundation.h
+@@ -70,9 +70,11 @@
+ #include "CFUUID.h"
+ #include "CFUtilities.h"
+ #include "CFBundle.h"
++#if DEPLOYMENT_RUNTIME_SWIFT
+ #include "CFConstantKeys.h"
+ 
+ #include "ForSwiftFoundationOnly.h"
++#endif
+ 
+ #if TARGET_OS_OSX || TARGET_OS_IPHONE || TARGET_OS_WIN32 || TARGET_OS_LINUX || TARGET_OS_WASI || TARGET_OS_BSD
+ #  if !TARGET_OS_WASI
+diff --git a/Sources/CoreFoundation/internalInclude/CoreFoundation_Prefix.h b/Sources/CoreFoundation/internalInclude/CoreFoundation_Prefix.h
+index 1cbefad..1205164 100644
+--- a/Sources/CoreFoundation/internalInclude/CoreFoundation_Prefix.h
++++ b/Sources/CoreFoundation/internalInclude/CoreFoundation_Prefix.h
+@@ -8,7 +8,7 @@
+ */
+ 
+ #ifndef DEPLOYMENT_RUNTIME_SWIFT
+-#define DEPLOYMENT_RUNTIME_SWIFT 1
++#define DEPLOYMENT_RUNTIME_SWIFT 0
+ #endif
+ 
+ #ifndef __COREFOUNDATION_PREFIX_H__
