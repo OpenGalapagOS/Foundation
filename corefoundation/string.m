@@ -9,7 +9,8 @@ CF_PRIVATE Boolean __CFStringCanChange(CFStringRef value);
 #define RANGE(range) CFRangeMake((CFIndex)(range).location, (CFIndex)(range).length)
 
 static CFStringCompareFlags flags(NSStringCompareOptions options) {
-    return (options & ~(NSStringCompareOptions)NSLiteralSearch) | (options & NSLiteralSearch ? 0 : kCFCompareNonliteral);
+    return (options & ~(NSStringCompareOptions)NSLiteralSearch) |
+           (options & NSLiteralSearch ? 0 : kCFCompareNonliteral);
 }
 
 // The same characters as a string of CoreFoundation's own.
@@ -28,17 +29,27 @@ static CFMutableStringRef copied(NSString *string, NSRange range) {
 static CFMutableStringRef copiedWhole(NSString *string) { return copied(string, NSMakeRange(0, [string length])); }
 
 @implementation NSString
-- (NSUInteger)length { ABSTRACT; }
-- (unichar)characterAtIndex:(NSUInteger)index { ABSTRACT; }
+- (NSUInteger)length {
+    ABSTRACT;
+}
+- (unichar)characterAtIndex:(NSUInteger)index {
+    ABSTRACT;
+}
 
 - (void)getCharacters:(unichar *)buffer range:(NSRange)range {
     for (NSUInteger index = 0; index < range.length; index++)
         buffer[index] = [self characterAtIndex:range.location + index];
 }
 
-- (CFTypeID)_cfTypeID { return CFStringGetTypeID(); }
-- (NSString *)description { return self; }
-- (NSUInteger)hash { return CFStringHashNSString(STRING(self)); }
+- (CFTypeID)_cfTypeID {
+    return CFStringGetTypeID();
+}
+- (NSString *)description {
+    return self;
+}
+- (NSUInteger)hash {
+    return CFStringHashNSString(STRING(self));
+}
 - (BOOL)isEqual:(id)object {
     return object == self || (is(object, CFStringGetTypeID()) && [self isEqualToString:object]);
 }
@@ -51,14 +62,20 @@ static CFMutableStringRef copiedWhole(NSString *string) { return copied(string, 
     return CFStringCompare(STRING(self), STRING(string), flags(0));
 }
 
-- (id)copyWithZone:(struct _NSZone *)zone { return (id)[self _createSubstringWithRange:NSMakeRange(0, [self length])]; }
-- (id)mutableCopyWithZone:(struct _NSZone *)zone { return (id)copiedWhole(self); }
+- (id)copyWithZone:(struct _NSZone *)zone {
+    return (id)[self _createSubstringWithRange:NSMakeRange(0, [self length])];
+}
+- (id)mutableCopyWithZone:(struct _NSZone *)zone {
+    return (id)copiedWhole(self);
+}
 
 - (NSString *)substringFromIndex:(NSUInteger)from {
     CHECK_RANGE(from <= [self length], "the index is beyond the end");
     return [self substringWithRange:NSMakeRange(from, [self length] - from)];
 }
-- (NSString *)substringToIndex:(NSUInteger)to { return [self substringWithRange:NSMakeRange(0, to)]; }
+- (NSString *)substringToIndex:(NSUInteger)to {
+    return [self substringWithRange:NSMakeRange(0, to)];
+}
 - (NSString *)substringWithRange:(NSRange)range {
     NSUInteger length = [self length];
     CHECK_RANGE(range.location <= length && range.length <= length - range.location, "the range is beyond the end");
@@ -73,8 +90,12 @@ static CFMutableStringRef copiedWhole(NSString *string) { return copied(string, 
     return result;
 }
 
-- (BOOL)hasPrefix:(NSString *)string { return CFStringHasPrefix(STRING(self), STRING(string)); }
-- (BOOL)hasSuffix:(NSString *)string { return CFStringHasSuffix(STRING(self), STRING(string)); }
+- (BOOL)hasPrefix:(NSString *)string {
+    return CFStringHasPrefix(STRING(self), STRING(string));
+}
+- (BOOL)hasSuffix:(NSString *)string {
+    return CFStringHasSuffix(STRING(self), STRING(string));
+}
 - (NSRange)rangeOfString:(NSString *)string {
     CFRange found = CFStringFind(STRING(self), STRING(string), flags(0));
     return found.location == kCFNotFound ? NSMakeRange(NSNotFound, 0)
@@ -101,30 +122,42 @@ static CFMutableStringRef copiedWhole(NSString *string) { return copied(string, 
     CFDataAppendBytes(bytes, (const UInt8 *)"", 1);
     return (const char *)CFDataGetBytePtr((CFDataRef)[(id)bytes autorelease]);
 }
-- (int)intValue { return CFStringGetIntValue(STRING(self)); }
-- (double)doubleValue { return CFStringGetDoubleValue(STRING(self)); }
+- (int)intValue {
+    return CFStringGetIntValue(STRING(self));
+}
+- (double)doubleValue {
+    return CFStringGetDoubleValue(STRING(self));
+}
 
-- (void)getLineStart:(NSUInteger *)start end:(NSUInteger *)end contentsEnd:(NSUInteger *)contents
+- (void)getLineStart:(NSUInteger *)start
+                 end:(NSUInteger *)end
+         contentsEnd:(NSUInteger *)contents
             forRange:(NSRange)range {
     CFStringRef copy = copiedWhole(self);
     CFStringGetLineBounds(copy, RANGE(range), (CFIndex *)start, (CFIndex *)end, (CFIndex *)contents);
     CFRelease(copy);
 }
-- (void)getParagraphStart:(NSUInteger *)start end:(NSUInteger *)end contentsEnd:(NSUInteger *)contents
+- (void)getParagraphStart:(NSUInteger *)start
+                      end:(NSUInteger *)end
+              contentsEnd:(NSUInteger *)contents
                  forRange:(NSRange)range {
     CFStringRef copy = copiedWhole(self);
     CFStringGetParagraphBounds(copy, RANGE(range), (CFIndex *)start, (CFIndex *)end, (CFIndex *)contents);
     CFRelease(copy);
 }
 
-- (Boolean)_encodingCantBeStoredInEightBitCFString { return true; }
+- (Boolean)_encodingCantBeStoredInEightBitCFString {
+    return true;
+}
 - (Boolean)_getCString:(char *)buffer maxLength:(NSUInteger)length encoding:(CFStringEncoding)encoding {
     CFStringRef copy = copiedWhole(self);
     Boolean fits = CFStringGetCString(copy, buffer, (CFIndex)length + 1, encoding);
     CFRelease(copy);
     return fits;
 }
-- (CFStringEncoding)_fastestEncodingInCFStringEncoding { return kCFStringEncodingUnicode; }
+- (CFStringEncoding)_fastestEncodingInCFStringEncoding {
+    return kCFStringEncodingUnicode;
+}
 - (CFStringEncoding)_smallestEncodingInCFStringEncoding {
     CFStringRef copy = copiedWhole(self);
     CFStringEncoding encoding = CFStringGetSmallestEncoding(copy);
@@ -137,14 +170,22 @@ static CFMutableStringRef copiedWhole(NSString *string) { return copied(string, 
     CFRelease(characters);
     return copy;
 }
-- (const unichar *)_fastCharacterContents { return NULL; }
-- (const char *)_fastCStringContents:(BOOL)terminated { return NULL; }
+- (const unichar *)_fastCharacterContents {
+    return NULL;
+}
+- (const char *)_fastCStringContents:(BOOL)terminated {
+    return NULL;
+}
 @end
 
 @implementation NSMutableString
-- (void)replaceCharactersInRange:(NSRange)range withString:(NSString *)string { ABSTRACT; }
+- (void)replaceCharactersInRange:(NSRange)range withString:(NSString *)string {
+    ABSTRACT;
+}
 
-- (void)appendString:(NSString *)string { [self insertString:string atIndex:[self length]]; }
+- (void)appendString:(NSString *)string {
+    [self insertString:string atIndex:[self length]];
+}
 - (void)insertString:(NSString *)string atIndex:(NSUInteger)index {
     [self replaceCharactersInRange:NSMakeRange(index, 0) withString:string];
 }
@@ -172,21 +213,35 @@ static CFMutableStringRef copiedWhole(NSString *string) { return copied(string, 
     [self setString:(NSString *)copy]; \
     CFRelease(copy)
 
-- (NSUInteger)replaceOccurrencesOfString:(NSString *)target withString:(NSString *)replacement
-                                 options:(NSStringCompareOptions)options range:(NSRange)range {
+- (NSUInteger)replaceOccurrencesOfString:(NSString *)target
+                              withString:(NSString *)replacement
+                                 options:(NSStringCompareOptions)options
+                                   range:(NSRange)range {
     CFIndex count;
     BY_COPY(count = CFStringFindAndReplace(copy, STRING(target), STRING(replacement), RANGE(range), flags(options)));
     return (NSUInteger)count;
 }
-- (void)_cfCapitalize:(const void *)locale { BY_COPY(CFStringCapitalize(copy, locale)); }
-- (void)_cfLowercase:(const void *)locale { BY_COPY(CFStringLowercase(copy, locale)); }
-- (void)_cfUppercase:(const void *)locale { BY_COPY(CFStringUppercase(copy, locale)); }
-- (void)_cfNormalize:(CFStringNormalizationForm)form { BY_COPY(CFStringNormalize(copy, form)); }
+- (void)_cfCapitalize:(const void *)locale {
+    BY_COPY(CFStringCapitalize(copy, locale));
+}
+- (void)_cfLowercase:(const void *)locale {
+    BY_COPY(CFStringLowercase(copy, locale));
+}
+- (void)_cfUppercase:(const void *)locale {
+    BY_COPY(CFStringUppercase(copy, locale));
+}
+- (void)_cfNormalize:(CFStringNormalizationForm)form {
+    BY_COPY(CFStringNormalize(copy, form));
+}
 - (void)_cfPad:(CFStringRef)string length:(uint32_t)length padIndex:(uint32_t)index {
     BY_COPY(CFStringPad(copy, string, length, index));
 }
-- (void)_cfTrim:(CFStringRef)string { BY_COPY(CFStringTrim(copy, string)); }
-- (void)_cfTrimWS { BY_COPY(CFStringTrimWhitespace(copy)); }
+- (void)_cfTrim:(CFStringRef)string {
+    BY_COPY(CFStringTrim(copy, string));
+}
+- (void)_cfTrimWS {
+    BY_COPY(CFStringTrimWhitespace(copy));
+}
 @end
 
 @interface __NSCFString : NSMutableString
@@ -200,11 +255,19 @@ static CFMutableStringRef copiedWhole(NSString *string) { return copied(string, 
 COUNTED_BY_COREFOUNDATION
 KNOWN_BY_COREFOUNDATION
 COMPARED_BY_COREFOUNDATION
-- (NSString *)description { return self; }
-- (id)copyWithZone:(struct _NSZone *)zone { return (id)CFStringCreateCopy(NULL, STRING(self)); }
-- (id)mutableCopyWithZone:(struct _NSZone *)zone { return (id)CFStringCreateMutableCopy(NULL, 0, STRING(self)); }
+- (NSString *)description {
+    return self;
+}
+- (id)copyWithZone:(struct _NSZone *)zone {
+    return (id)CFStringCreateCopy(NULL, STRING(self));
+}
+- (id)mutableCopyWithZone:(struct _NSZone *)zone {
+    return (id)CFStringCreateMutableCopy(NULL, 0, STRING(self));
+}
 
-- (NSUInteger)length { return (NSUInteger)CFStringGetLength(STRING(self)); }
+- (NSUInteger)length {
+    return (NSUInteger)CFStringGetLength(STRING(self));
+}
 - (unichar)characterAtIndex:(NSUInteger)index {
     CHECK_RANGE(index < [self length], "the index is beyond the end");
     return CFStringGetCharacterAtIndex(STRING(self), (CFIndex)index);
@@ -213,12 +276,18 @@ COMPARED_BY_COREFOUNDATION
     WITHIN(range);
     CFStringGetCharacters(STRING(self), RANGE(range), buffer);
 }
-- (BOOL)isEqualToString:(NSString *)string { return [self isEqual:string]; }
-- (void)getLineStart:(NSUInteger *)start end:(NSUInteger *)end contentsEnd:(NSUInteger *)contents
+- (BOOL)isEqualToString:(NSString *)string {
+    return [self isEqual:string];
+}
+- (void)getLineStart:(NSUInteger *)start
+                 end:(NSUInteger *)end
+         contentsEnd:(NSUInteger *)contents
             forRange:(NSRange)range {
     CFStringGetLineBounds(STRING(self), RANGE(range), (CFIndex *)start, (CFIndex *)end, (CFIndex *)contents);
 }
-- (void)getParagraphStart:(NSUInteger *)start end:(NSUInteger *)end contentsEnd:(NSUInteger *)contents
+- (void)getParagraphStart:(NSUInteger *)start
+                      end:(NSUInteger *)end
+              contentsEnd:(NSUInteger *)contents
                  forRange:(NSRange)range {
     CFStringGetParagraphBounds(STRING(self), RANGE(range), (CFIndex *)start, (CFIndex *)end, (CFIndex *)contents);
 }
@@ -228,12 +297,18 @@ COMPARED_BY_COREFOUNDATION
 - (Boolean)_getCString:(char *)buffer maxLength:(NSUInteger)length encoding:(CFStringEncoding)encoding {
     return CFStringGetCString(STRING(self), buffer, (CFIndex)length + 1, encoding);
 }
-- (CFStringEncoding)_fastestEncodingInCFStringEncoding { return CFStringGetFastestEncoding(STRING(self)); }
-- (CFStringEncoding)_smallestEncodingInCFStringEncoding { return CFStringGetSmallestEncoding(STRING(self)); }
+- (CFStringEncoding)_fastestEncodingInCFStringEncoding {
+    return CFStringGetFastestEncoding(STRING(self));
+}
+- (CFStringEncoding)_smallestEncodingInCFStringEncoding {
+    return CFStringGetSmallestEncoding(STRING(self));
+}
 - (CFStringRef)_createSubstringWithRange:(NSRange)range {
     return CFStringCreateWithSubstring(NULL, STRING(self), RANGE(range));
 }
-- (const unichar *)_fastCharacterContents { return CFStringGetCharactersPtr(STRING(self)); }
+- (const unichar *)_fastCharacterContents {
+    return CFStringGetCharactersPtr(STRING(self));
+}
 - (const char *)_fastCStringContents:(BOOL)terminated {
     return CFStringGetCStringPtr(STRING(self), CFStringGetFastestEncoding(STRING(self)));
 }
@@ -248,29 +323,51 @@ COMPARED_BY_COREFOUNDATION
     CHANGE;
     CFStringAppendCharacters(CHANGING(self), characters, (CFIndex)length);
 }
-- (NSUInteger)replaceOccurrencesOfString:(NSString *)target withString:(NSString *)replacement
-                                 options:(NSStringCompareOptions)options range:(NSRange)range {
+- (NSUInteger)replaceOccurrencesOfString:(NSString *)target
+                              withString:(NSString *)replacement
+                                 options:(NSStringCompareOptions)options
+                                   range:(NSRange)range {
     CHANGE;
     WITHIN(range);
     return (NSUInteger)CFStringFindAndReplace(CHANGING(self), STRING(target), STRING(replacement), RANGE(range),
                                               flags(options));
 }
-- (void)_cfCapitalize:(const void *)locale { CHANGE; CFStringCapitalize(CHANGING(self), locale); }
-- (void)_cfLowercase:(const void *)locale { CHANGE; CFStringLowercase(CHANGING(self), locale); }
-- (void)_cfUppercase:(const void *)locale { CHANGE; CFStringUppercase(CHANGING(self), locale); }
-- (void)_cfNormalize:(CFStringNormalizationForm)form { CHANGE; CFStringNormalize(CHANGING(self), form); }
+- (void)_cfCapitalize:(const void *)locale {
+    CHANGE;
+    CFStringCapitalize(CHANGING(self), locale);
+}
+- (void)_cfLowercase:(const void *)locale {
+    CHANGE;
+    CFStringLowercase(CHANGING(self), locale);
+}
+- (void)_cfUppercase:(const void *)locale {
+    CHANGE;
+    CFStringUppercase(CHANGING(self), locale);
+}
+- (void)_cfNormalize:(CFStringNormalizationForm)form {
+    CHANGE;
+    CFStringNormalize(CHANGING(self), form);
+}
 - (void)_cfPad:(CFStringRef)string length:(uint32_t)length padIndex:(uint32_t)index {
     CHANGE;
     CFStringPad(CHANGING(self), string, length, index);
 }
-- (void)_cfTrim:(CFStringRef)string { CHANGE; CFStringTrim(CHANGING(self), string); }
-- (void)_cfTrimWS { CHANGE; CFStringTrimWhitespace(CHANGING(self)); }
+- (void)_cfTrim:(CFStringRef)string {
+    CHANGE;
+    CFStringTrim(CHANGING(self), string);
+}
+- (void)_cfTrimWS {
+    CHANGE;
+    CFStringTrimWhitespace(CHANGING(self));
+}
 @end
 
 // The strings that the compiler makes. They are never made nor thrown away while a program runs.
 @interface __NSCFConstantString : __NSCFString
 @end
 @implementation __NSCFConstantString
-- (id)copyWithZone:(struct _NSZone *)zone { return self; }
+- (id)copyWithZone:(struct _NSZone *)zone {
+    return self;
+}
 NOT_COUNTED
 @end

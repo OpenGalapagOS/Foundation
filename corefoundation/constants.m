@@ -4,59 +4,83 @@
 #include "classes.h"
 
 @interface NSConstantIntegerNumber : NSNumber {
-@public
+  @public
     const char *type;
     long long value;
 }
 @end
 @implementation NSConstantIntegerNumber
 NOT_COUNTED
-- (id)copyWithZone:(struct _NSZone *)zone { return self; }
-- (const char *)objCType { return type; }
+- (id)copyWithZone:(struct _NSZone *)zone {
+    return self;
+}
+- (const char *)objCType {
+    return type;
+}
 - (void)getValue:(void *)room {
     switch (*type) {
-        case 'c': case 'C': case 'B': *(char *)room = (char)value; break;
-        case 's': case 'S': *(short *)room = (short)value; break;
-        case 'i': case 'I': *(int *)room = (int)value; break;
-        default: *(long long *)room = value;
+    case 'c':
+    case 'C':
+    case 'B': *(char *)room = (char)value; break;
+    case 's':
+    case 'S': *(short *)room = (short)value; break;
+    case 'i':
+    case 'I': *(int *)room = (int)value; break;
+    default: *(long long *)room = value;
     }
 }
 @end
 
 @interface NSConstantFloatNumber : NSNumber {
-@public
+  @public
     float value;
 }
 @end
 @implementation NSConstantFloatNumber
 NOT_COUNTED
-- (id)copyWithZone:(struct _NSZone *)zone { return self; }
-- (const char *)objCType { return @encode(float); }
-- (void)getValue:(void *)room { *(float *)room = value; }
+- (id)copyWithZone:(struct _NSZone *)zone {
+    return self;
+}
+- (const char *)objCType {
+    return @encode(float);
+}
+- (void)getValue:(void *)room {
+    *(float *)room = value;
+}
 @end
 
 @interface NSConstantDoubleNumber : NSNumber {
-@public
+  @public
     double value;
 }
 @end
 @implementation NSConstantDoubleNumber
 NOT_COUNTED
-- (id)copyWithZone:(struct _NSZone *)zone { return self; }
-- (const char *)objCType { return @encode(double); }
-- (void)getValue:(void *)room { *(double *)room = value; }
+- (id)copyWithZone:(struct _NSZone *)zone {
+    return self;
+}
+- (const char *)objCType {
+    return @encode(double);
+}
+- (void)getValue:(void *)room {
+    *(double *)room = value;
+}
 @end
 
 @interface NSConstantArray : NSArray {
-@public
+  @public
     NSUInteger count;
     const id *objects;
 }
 @end
 @implementation NSConstantArray
 NOT_COUNTED
-- (id)copyWithZone:(struct _NSZone *)zone { return self; }
-- (NSUInteger)count { return count; }
+- (id)copyWithZone:(struct _NSZone *)zone {
+    return self;
+}
+- (NSUInteger)count {
+    return count;
+}
 - (id)objectAtIndex:(NSUInteger)index {
     CHECK_RANGE(index < count, "the index is beyond the end");
     return objects[index];
@@ -64,7 +88,7 @@ NOT_COUNTED
 @end
 
 @interface NSConstantDictionary : NSDictionary {
-@public
+  @public
     NSUInteger options;
     NSUInteger count;
     const id *keys;
@@ -73,8 +97,12 @@ NOT_COUNTED
 @end
 @implementation NSConstantDictionary
 NOT_COUNTED
-- (id)copyWithZone:(struct _NSZone *)zone { return self; }
-- (NSUInteger)count { return count; }
+- (id)copyWithZone:(struct _NSZone *)zone {
+    return self;
+}
+- (NSUInteger)count {
+    return count;
+}
 - (id)objectForKey:(id)key {
     for (NSUInteger index = 0; index < count; index++)
         if ([key isEqual:keys[index]]) return objects[index];

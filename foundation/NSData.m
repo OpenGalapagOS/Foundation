@@ -51,7 +51,9 @@
 #pragma mark Making
 
 @implementation NSData (NSDataCreation)
-- (instancetype)initWithBytes:(const void *)bytes length:(NSUInteger)length { ABSTRACT; }
+- (instancetype)initWithBytes:(const void *)bytes length:(NSUInteger)length {
+    ABSTRACT;
+}
 
 - (instancetype)initWithBytesNoCopy:(void *)bytes
                              length:(NSUInteger)length
@@ -68,8 +70,12 @@
 - (instancetype)initWithBytesNoCopy:(void *)bytes length:(NSUInteger)length {
     return [self initWithBytesNoCopy:bytes length:length freeWhenDone:YES];
 }
-- (instancetype)initWithData:(NSData *)data { return [self initWithBytes:[data bytes] length:[data length]]; }
-+ (instancetype)data { return [[[self alloc] init] autorelease]; }
+- (instancetype)initWithData:(NSData *)data {
+    return [self initWithBytes:[data bytes] length:[data length]];
+}
++ (instancetype)data {
+    return [[[self alloc] init] autorelease];
+}
 + (instancetype)dataWithBytes:(const void *)bytes length:(NSUInteger)length {
     return [[[self alloc] initWithBytes:bytes length:length] autorelease];
 }
@@ -79,11 +85,13 @@
 + (instancetype)dataWithBytesNoCopy:(void *)bytes length:(NSUInteger)length freeWhenDone:(BOOL)done {
     return [[[self alloc] initWithBytesNoCopy:bytes length:length freeWhenDone:done] autorelease];
 }
-+ (instancetype)dataWithData:(NSData *)data { return [[[self alloc] initWithData:data] autorelease]; }
++ (instancetype)dataWithData:(NSData *)data {
+    return [[[self alloc] initWithData:data] autorelease];
+}
 @end
 
 @interface __NSPlaceholderData : NSMutableData {
-@public
+  @public
     BOOL changing;
 }
 @end
@@ -92,11 +100,15 @@ PLACEHOLDER
 - (instancetype)initWithBytes:(const void *)bytes length:(NSUInteger)length {
     if (!changing) return (id)CFDataCreate(NULL, bytes, (CFIndex)length);
     CFMutableDataRef data = CFDataCreateMutable(NULL, 0);
-    if (bytes) CFDataAppendBytes(data, bytes, (CFIndex)length);
-    else CFDataSetLength(data, (CFIndex)length);
+    if (bytes)
+        CFDataAppendBytes(data, bytes, (CFIndex)length);
+    else
+        CFDataSetLength(data, (CFIndex)length);
     return (id)data;
 }
-- (instancetype)init { return [self initWithBytes:"" length:0]; }
+- (instancetype)init {
+    return [self initWithBytes:"" length:0];
+}
 - (instancetype)initWithBytesNoCopy:(void *)bytes length:(NSUInteger)length freeWhenDone:(BOOL)done {
     if (changing) return [super initWithBytesNoCopy:bytes length:length freeWhenDone:done];
     return (id)CFDataCreateWithBytesNoCopy(NULL, bytes, (CFIndex)length, done ? kCFAllocatorMalloc : kCFAllocatorNull);
@@ -113,16 +125,19 @@ PLACEHOLDERS(NSData, NSMutableData, __NSPlaceholderData)
     static const char letters[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     NSUInteger length = [self length], used = 0, column = 0;
     NSUInteger line = options & NSDataBase64Encoding64CharacterLineLength   ? 64
-                      : options & NSDataBase64Encoding76CharacterLineLength ? 76 : 0;
+                      : options & NSDataBase64Encoding76CharacterLineLength ? 76
+                                                                            : 0;
     // Both ends where neither is asked for.
-    BOOL feed = options & NSDataBase64EncodingEndLineWithLineFeed, back = options & NSDataBase64EncodingEndLineWithCarriageReturn;
+    BOOL feed = options & NSDataBase64EncodingEndLineWithLineFeed,
+         back = options & NSDataBase64EncodingEndLineWithCarriageReturn;
     if (!feed && !back) feed = back = YES;
     const unsigned char *bytes = [self bytes];
     NSUInteger size = (length + 2) / 3 * 4;
     char *text = malloc(size + (line ? size / line * 2 : 0) + 1);
     for (NSUInteger index = 0; index < length; index += 3) {
         NSUInteger left = length - index;
-        unsigned bits = (unsigned)bytes[index] << 16 | (left > 1 ? bytes[index + 1] << 8 : 0) | (left > 2 ? bytes[index + 2] : 0);
+        unsigned bits =
+            (unsigned)bytes[index] << 16 | (left > 1 ? bytes[index + 1] << 8 : 0) | (left > 2 ? bytes[index + 2] : 0);
         if (line && column == line) {
             if (back) text[used++] = '\r';
             if (feed) text[used++] = '\n';
@@ -152,7 +167,8 @@ PLACEHOLDERS(NSData, NSMutableData, __NSPlaceholderData)
                     : one >= 'a' && one <= 'z' ? one - 'a' + 26
                     : one >= '0' && one <= '9' ? one - '0' + 52
                     : one == '+'               ? 62
-                    : one == '/'               ? 63 : -1;
+                    : one == '/'               ? 63
+                                               : -1;
         if (one == '=') {
             ends++;
         } else if (value < 0) {
@@ -187,7 +203,9 @@ PLACEHOLDERS(NSData, NSMutableData, __NSPlaceholderData)
 #pragma mark Data that changes
 
 @implementation NSMutableData (NSExtendedMutableData)
-- (void)appendData:(NSData *)data { [self appendBytes:[data bytes] length:[data length]]; }
+- (void)appendData:(NSData *)data {
+    [self appendBytes:[data bytes] length:[data length]];
+}
 - (void)replaceBytesInRange:(NSRange)range withBytes:(const void *)bytes {
     if (NSMaxRange(range) > [self length]) {
         CHECK_RANGE(NSMakeRange(range.location, 0), [self length]);
@@ -208,11 +226,17 @@ PLACEHOLDERS(NSData, NSMutableData, __NSPlaceholderData)
 @end
 
 @implementation NSMutableData (NSMutableDataCreation)
-- (instancetype)initWithCapacity:(NSUInteger)capacity { return [self init]; }
+- (instancetype)initWithCapacity:(NSUInteger)capacity {
+    return [self init];
+}
 - (instancetype)initWithLength:(NSUInteger)length {
     if ((self = [self init])) [self setLength:length];
     return self;
 }
-+ (instancetype)dataWithCapacity:(NSUInteger)capacity { return [[[self alloc] initWithCapacity:capacity] autorelease]; }
-+ (instancetype)dataWithLength:(NSUInteger)length { return [[[self alloc] initWithLength:length] autorelease]; }
++ (instancetype)dataWithCapacity:(NSUInteger)capacity {
+    return [[[self alloc] initWithCapacity:capacity] autorelease];
+}
++ (instancetype)dataWithLength:(NSUInteger)length {
+    return [[[self alloc] initWithLength:length] autorelease];
+}
 @end

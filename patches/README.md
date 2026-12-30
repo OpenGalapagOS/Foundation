@@ -39,6 +39,13 @@ A value gets its class when it is made, constant values have theirs from the lin
 value. Three checks of a changeable string looked into the object without asking whose it is. The messages and the
 classes are in `corefoundation/`, and are written here. This is about GalapagOS and is not to be offered upstream.
 
+## swift-corelibs-foundation/0004-make-the-key-of-a-threads-data-before-it-is-used.patch
+
+CoreFoundation keeps data for each thread under a key of pthread. On macOS the published source makes that key only
+after the first question for it, which goes to key 0. That one is the thread itself, so the data was written over it.
+The patch makes the key when CoreFoundation starts, as for Linux. This is about building it for macOS without the
+Swift runtime, and is not to be offered upstream.
+
 ## CF/0001-bring-cfmachport-to-the-newer-corefoundation.patch
 
 The Swift project leaves `CFMachPort.c` out, and the run loop on macOS stands on it. The patch replaces what the

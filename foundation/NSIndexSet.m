@@ -3,14 +3,21 @@
 #import "common.h"
 
 @implementation NSIndexSet
-+ (instancetype)indexSet { return [[[self alloc] init] autorelease]; }
-+ (instancetype)indexSetWithIndex:(NSUInteger)value { return [[[self alloc] initWithIndex:value] autorelease]; }
++ (instancetype)indexSet {
+    return [[[self alloc] init] autorelease];
+}
++ (instancetype)indexSetWithIndex:(NSUInteger)value {
+    return [[[self alloc] initWithIndex:value] autorelease];
+}
 + (instancetype)indexSetWithIndexesInRange:(NSRange)range {
     return [[[self alloc] initWithIndexesInRange:range] autorelease];
 }
-- (instancetype)init { return [super init]; }
+- (instancetype)init {
+    return [super init];
+}
 - (instancetype)initWithIndexesInRange:(NSRange)range {
-    CHECK(range.length <= NSNotFound && range.location <= NSNotFound - range.length, "the range is beyond the last index");
+    CHECK(range.length <= NSNotFound && range.location <= NSNotFound - range.length,
+          "the range is beyond the last index");
     if ((self = [super init]) && range.length) {
         _ranges = malloc(sizeof(NSRange));
         _ranges[0] = range;
@@ -29,15 +36,23 @@
     }
     return self;
 }
-- (instancetype)initWithIndex:(NSUInteger)value { return [self initWithIndexesInRange:NSMakeRange(value, 1)]; }
+- (instancetype)initWithIndex:(NSUInteger)value {
+    return [self initWithIndexesInRange:NSMakeRange(value, 1)];
+}
 - (void)dealloc {
     free(_ranges);
     [super dealloc];
 }
-- (id)copyWithZone:(NSZone *)zone { return [self retain]; }
-- (id)mutableCopyWithZone:(NSZone *)zone { return [[NSMutableIndexSet alloc] initWithIndexSet:self]; }
+- (id)copyWithZone:(NSZone *)zone {
+    return [self retain];
+}
+- (id)mutableCopyWithZone:(NSZone *)zone {
+    return [[NSMutableIndexSet alloc] initWithIndexSet:self];
+}
 
-- (NSUInteger)hash { return _count + (_rangeCount ? _ranges[0].location : 0); }
+- (NSUInteger)hash {
+    return _count + (_rangeCount ? _ranges[0].location : 0);
+}
 - (BOOL)isEqual:(id)object {
     return object == self || ([object isKindOfClass:[NSIndexSet class]] && [self isEqualToIndexSet:object]);
 }
@@ -67,15 +82,23 @@ static NSUInteger from(NSIndexSet *set, NSUInteger index) {
     NSUInteger start = 0, end = set->_rangeCount;
     while (start < end) {
         NSUInteger half = start + (end - start) / 2;
-        if (NSMaxRange(set->_ranges[half]) <= index) start = half + 1;
-        else end = half;
+        if (NSMaxRange(set->_ranges[half]) <= index)
+            start = half + 1;
+        else
+            end = half;
     }
     return start;
 }
 
-- (NSUInteger)count { return _count; }
-- (NSUInteger)firstIndex { return _rangeCount ? _ranges[0].location : NSNotFound; }
-- (NSUInteger)lastIndex { return _rangeCount ? NSMaxRange(_ranges[_rangeCount - 1]) - 1 : NSNotFound; }
+- (NSUInteger)count {
+    return _count;
+}
+- (NSUInteger)firstIndex {
+    return _rangeCount ? _ranges[0].location : NSNotFound;
+}
+- (NSUInteger)lastIndex {
+    return _rangeCount ? NSMaxRange(_ranges[_rangeCount - 1]) - 1 : NSNotFound;
+}
 - (NSUInteger)indexGreaterThanOrEqualToIndex:(NSUInteger)value {
     NSUInteger place = from(self, value);
     return place < _rangeCount ? MAX(_ranges[place].location, value) : NSNotFound;
@@ -93,8 +116,8 @@ static NSUInteger from(NSIndexSet *set, NSUInteger index) {
 }
 - (NSUInteger)countOfIndexesInRange:(NSRange)range {
     NSUInteger count = 0;
-    for (NSUInteger place = from(self, range.location); place < _rangeCount && _ranges[place].location < NSMaxRange(range);
-         place++)
+    for (NSUInteger place = from(self, range.location);
+         place < _rangeCount && _ranges[place].location < NSMaxRange(range); place++)
         count += NSIntersectionRange(_ranges[place], range).length;
     return count;
 }
@@ -112,7 +135,9 @@ static NSUInteger from(NSIndexSet *set, NSUInteger index) {
         if (![self containsIndexesInRange:set->_ranges[place]]) return NO;
     return YES;
 }
-- (BOOL)intersectsIndexesInRange:(NSRange)range { return [self countOfIndexesInRange:range] != 0; }
+- (BOOL)intersectsIndexesInRange:(NSRange)range {
+    return [self countOfIndexesInRange:range] != 0;
+}
 - (NSUInteger)getIndexes:(NSUInteger *)buffer maxCount:(NSUInteger)size inIndexRange:(NSRangePointer)range {
     NSUInteger count = 0, next = range ? range->location : 0, end = range ? NSMaxRange(*range) : NSNotFound;
     while (count < size) {
@@ -182,7 +207,9 @@ static NSUInteger from(NSIndexSet *set, NSUInteger index) {
 #pragma mark Changing
 
 @implementation NSMutableIndexSet
-- (id)copyWithZone:(NSZone *)zone { return [[NSIndexSet alloc] initWithIndexSet:self]; }
+- (id)copyWithZone:(NSZone *)zone {
+    return [[NSIndexSet alloc] initWithIndexSet:self];
+}
 
 // Puts ranges in the place of others.
 static void put(NSMutableIndexSet *set, NSUInteger place, NSUInteger gone, const NSRange *ranges, NSUInteger count) {
@@ -194,7 +221,8 @@ static void put(NSMutableIndexSet *set, NSUInteger place, NSUInteger gone, const
 }
 
 - (void)addIndexesInRange:(NSRange)range {
-    CHECK(range.length <= NSNotFound && range.location <= NSNotFound - range.length, "the range is beyond the last index");
+    CHECK(range.length <= NSNotFound && range.location <= NSNotFound - range.length,
+          "the range is beyond the last index");
     if (!range.length) return;
     // A range that ends where this one starts becomes one with it.
     NSUInteger place = range.location ? from(self, range.location - 1) : 0, gone = 0;
@@ -217,15 +245,21 @@ static void put(NSMutableIndexSet *set, NSUInteger place, NSUInteger gone, const
     }
     if (gone) put(self, place, gone, rest, left);
 }
-- (void)addIndex:(NSUInteger)value { [self addIndexesInRange:NSMakeRange(value, 1)]; }
-- (void)removeIndex:(NSUInteger)value { [self removeIndexesInRange:NSMakeRange(value, 1)]; }
+- (void)addIndex:(NSUInteger)value {
+    [self addIndexesInRange:NSMakeRange(value, 1)];
+}
+- (void)removeIndex:(NSUInteger)value {
+    [self removeIndexesInRange:NSMakeRange(value, 1)];
+}
 - (void)addIndexes:(NSIndexSet *)set {
     [set enumerateRangesUsingBlock:^(NSRange range, BOOL *stop) { [self addIndexesInRange:range]; }];
 }
 - (void)removeIndexes:(NSIndexSet *)set {
     [set enumerateRangesUsingBlock:^(NSRange range, BOOL *stop) { [self removeIndexesInRange:range]; }];
 }
-- (void)removeAllIndexes { _count = _rangeCount = 0; }
+- (void)removeAllIndexes {
+    _count = _rangeCount = 0;
+}
 - (void)shiftIndexesStartingAtIndex:(NSUInteger)index by:(NSInteger)delta {
     NSUInteger last = [self lastIndex];
     if (!delta || last == NSNotFound || last < index) return;

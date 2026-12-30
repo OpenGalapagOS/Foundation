@@ -19,7 +19,9 @@ extern CFStringRef _CFStringCreateWithFormatAndArgumentsAux2(
             _CFObjectThrow(NSRangeException, self, _cmd, "the range is beyond the end"); \
     } while (0)
 #define CHECK_INDEX(index, length) \
-    do { if ((index) >= (length)) _CFObjectThrow(NSRangeException, self, _cmd, "the index is beyond the end"); } while (0)
+    do { \
+        if ((index) >= (length)) _CFObjectThrow(NSRangeException, self, _cmd, "the index is beyond the end"); \
+    } while (0)
 #define CF_RANGE(range) CFRangeMake((CFIndex)(range).location, (CFIndex)(range).length)
 
 // What `alloc` gives for a class that only stands for others. The object that `init` gives takes its place.

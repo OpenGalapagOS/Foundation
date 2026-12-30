@@ -3,15 +3,27 @@
 #import "common.h"
 
 @implementation NSDate (NSExtendedDate)
-+ (NSTimeInterval)timeIntervalSinceReferenceDate { return CFAbsoluteTimeGetCurrent(); }
-- (NSTimeInterval)timeIntervalSinceNow { return [self timeIntervalSinceReferenceDate] - CFAbsoluteTimeGetCurrent(); }
-- (NSTimeInterval)timeIntervalSince1970 { return [self timeIntervalSinceReferenceDate] + NSTimeIntervalSince1970; }
++ (NSTimeInterval)timeIntervalSinceReferenceDate {
+    return CFAbsoluteTimeGetCurrent();
+}
+- (NSTimeInterval)timeIntervalSinceNow {
+    return [self timeIntervalSinceReferenceDate] - CFAbsoluteTimeGetCurrent();
+}
+- (NSTimeInterval)timeIntervalSince1970 {
+    return [self timeIntervalSinceReferenceDate] + NSTimeIntervalSince1970;
+}
 - (instancetype)dateByAddingTimeInterval:(NSTimeInterval)seconds {
     return [NSDate dateWithTimeIntervalSinceReferenceDate:[self timeIntervalSinceReferenceDate] + seconds];
 }
-- (id)addTimeInterval:(NSTimeInterval)seconds { return [self dateByAddingTimeInterval:seconds]; }
-- (NSDate *)earlierDate:(NSDate *)date { return !date || [self compare:date] != NSOrderedDescending ? self : date; }
-- (NSDate *)laterDate:(NSDate *)date { return !date || [self compare:date] != NSOrderedAscending ? self : date; }
+- (id)addTimeInterval:(NSTimeInterval)seconds {
+    return [self dateByAddingTimeInterval:seconds];
+}
+- (NSDate *)earlierDate:(NSDate *)date {
+    return !date || [self compare:date] != NSOrderedDescending ? self : date;
+}
+- (NSDate *)laterDate:(NSDate *)date {
+    return !date || [self compare:date] != NSOrderedAscending ? self : date;
+}
 - (BOOL)isEqualToDate:(NSDate *)date {
     return date && [self timeIntervalSinceReferenceDate] == [date timeIntervalSinceReferenceDate];
 }
@@ -38,16 +50,19 @@
 }
 - (NSString *)descriptionWithLocale:(id)locale {
     if (!locale) return [self description];
-    CFDateFormatterRef formatter = CFDateFormatterCreate(NULL, (CFLocaleRef)locale, kCFDateFormatterFullStyle,
-                                                         kCFDateFormatterFullStyle);
-    CFStringRef text = CFDateFormatterCreateStringWithAbsoluteTime(NULL, formatter, [self timeIntervalSinceReferenceDate]);
+    CFDateFormatterRef formatter =
+        CFDateFormatterCreate(NULL, (CFLocaleRef)locale, kCFDateFormatterFullStyle, kCFDateFormatterFullStyle);
+    CFStringRef text =
+        CFDateFormatterCreateStringWithAbsoluteTime(NULL, formatter, [self timeIntervalSinceReferenceDate]);
     CFRelease(formatter);
     return [(id)text autorelease];
 }
 @end
 
 @implementation NSDate (NSDateCreation)
-- (instancetype)initWithTimeIntervalSinceReferenceDate:(NSTimeInterval)seconds { ABSTRACT; }
+- (instancetype)initWithTimeIntervalSinceReferenceDate:(NSTimeInterval)seconds {
+    ABSTRACT;
+}
 - (instancetype)initWithTimeIntervalSinceNow:(NSTimeInterval)seconds {
     return [self initWithTimeIntervalSinceReferenceDate:CFAbsoluteTimeGetCurrent() + seconds];
 }
@@ -57,8 +72,12 @@
 - (instancetype)initWithTimeInterval:(NSTimeInterval)seconds sinceDate:(NSDate *)date {
     return [self initWithTimeIntervalSinceReferenceDate:[date timeIntervalSinceReferenceDate] + seconds];
 }
-+ (instancetype)date { return [[[self alloc] init] autorelease]; }
-+ (NSDate *)now { return [self date]; }
++ (instancetype)date {
+    return [[[self alloc] init] autorelease];
+}
++ (NSDate *)now {
+    return [self date];
+}
 + (instancetype)dateWithTimeIntervalSinceNow:(NSTimeInterval)seconds {
     return [[[self alloc] initWithTimeIntervalSinceNow:seconds] autorelease];
 }
@@ -72,19 +91,27 @@
     return [[[self alloc] initWithTimeInterval:seconds sinceDate:date] autorelease];
 }
 // The first days of the years 4001 and 1.
-+ (NSDate *)distantFuture { return [NSDate dateWithTimeIntervalSinceReferenceDate:63113904000.0]; }
-+ (NSDate *)distantPast { return [NSDate dateWithTimeIntervalSinceReferenceDate:-63114076800.0]; }
++ (NSDate *)distantFuture {
+    return [NSDate dateWithTimeIntervalSinceReferenceDate:63113904000.0];
+}
++ (NSDate *)distantPast {
+    return [NSDate dateWithTimeIntervalSinceReferenceDate:-63114076800.0];
+}
 @end
 
 @interface __NSPlaceholderDate : NSDate {
-@public
+  @public
     BOOL changing;
 }
 @end
 @implementation __NSPlaceholderDate
 PLACEHOLDER
-- (instancetype)initWithTimeIntervalSinceReferenceDate:(NSTimeInterval)seconds { return (id)CFDateCreate(NULL, seconds); }
-- (instancetype)init { return (id)CFDateCreate(NULL, CFAbsoluteTimeGetCurrent()); }
+- (instancetype)initWithTimeIntervalSinceReferenceDate:(NSTimeInterval)seconds {
+    return (id)CFDateCreate(NULL, seconds);
+}
+- (instancetype)init {
+    return (id)CFDateCreate(NULL, CFAbsoluteTimeGetCurrent());
+}
 @end
 @implementation NSDate (NSPlaceholder)
 PLACEHOLDERS(NSDate, NSDate, __NSPlaceholderDate)

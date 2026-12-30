@@ -10,8 +10,12 @@
         if ([object isEqual:[self objectForKey:key]]) [keys addObject:key];
     return keys;
 }
-- (NSString *)description { return [self descriptionWithLocale:nil indent:0]; }
-- (NSString *)descriptionWithLocale:(id)locale { return [self descriptionWithLocale:locale indent:0]; }
+- (NSString *)description {
+    return [self descriptionWithLocale:nil indent:0];
+}
+- (NSString *)descriptionWithLocale:(id)locale {
+    return [self descriptionWithLocale:locale indent:0];
+}
 - (NSString *)descriptionWithLocale:(id)locale indent:(NSUInteger)level {
     NSMutableString *text = [NSMutableString string];
     NSArray *keys = [self allKeys];
@@ -72,9 +76,10 @@
 - (NSSet *)keysOfEntriesWithOptions:(NSEnumerationOptions)options passingTest:(BOOL (^)(id, id, BOOL *))test {
     CHECK(test, "there is no test");
     NSMutableSet *keys = [NSMutableSet set];
-    [self enumerateKeysAndObjectsWithOptions:options usingBlock:^(id key, id object, BOOL *stop) {
-        if (test(key, object, stop)) [keys addObject:key];
-    }];
+    [self enumerateKeysAndObjectsWithOptions:options
+                                  usingBlock:^(id key, id object, BOOL *stop) {
+                                      if (test(key, object, stop)) [keys addObject:key];
+                                  }];
     return keys;
 }
 - (NSSet *)keysOfEntriesPassingTest:(BOOL (^)(id, id, BOOL *))test {
@@ -85,7 +90,9 @@
 #pragma mark Making
 
 @implementation NSDictionary (NSDictionaryCreation)
-- (instancetype)initWithObjects:(const id[])objects forKeys:(const id[])keys count:(NSUInteger)count { ABSTRACT; }
+- (instancetype)initWithObjects:(const id[])objects forKeys:(const id[])keys count:(NSUInteger)count {
+    ABSTRACT;
+}
 
 - (instancetype)initWithObjectsAndKeys:(id)first, ... {
     GATHER(first, both, count);
@@ -100,7 +107,9 @@
     free(keys);
     return self;
 }
-- (instancetype)initWithDictionary:(NSDictionary *)dictionary { return [self initWithDictionary:dictionary copyItems:NO]; }
+- (instancetype)initWithDictionary:(NSDictionary *)dictionary {
+    return [self initWithDictionary:dictionary copyItems:NO];
+}
 - (instancetype)initWithDictionary:(NSDictionary *)dictionary copyItems:(BOOL)copy {
     NSUInteger count = [dictionary count];
     id *objects = _NSRoom(count), *keys = _NSRoom(count);
@@ -122,7 +131,9 @@
     free(its);
     return self;
 }
-+ (instancetype)dictionary { return [[[self alloc] init] autorelease]; }
++ (instancetype)dictionary {
+    return [[[self alloc] init] autorelease];
+}
 + (instancetype)dictionaryWithObject:(id)object forKey:(id)key {
     return [[[self alloc] initWithObjects:&object forKeys:&key count:1] autorelease];
 }
@@ -153,18 +164,24 @@
 // Those that are made here are of classes of their own, so that one can be told from the other: a dictionary of
 // CoreFoundation's is of one class whether it can change or not.
 #define KEPT_DICTIONARY \
-    - (void)dealloc { \
+    -(void)dealloc { \
         if (kept) CFRelease(kept); \
         [super dealloc]; \
     } \
-    - (NSUInteger)count { return (NSUInteger)CFDictionaryGetCount(kept); } \
-    - (id)objectForKey:(id)key { return key ? (id)CFDictionaryGetValue(kept, key) : nil; } \
-    - (NSEnumerator *)keyEnumerator { return [(id)kept keyEnumerator]; } \
-    - (void)getObjects:(id *)objects andKeys:(id *)keys { \
+    -(NSUInteger)count { \
+        return (NSUInteger)CFDictionaryGetCount(kept); \
+    } \
+    -(id)objectForKey : (id)key { \
+        return key ? (id)CFDictionaryGetValue(kept, key) : nil; \
+    } \
+    -(NSEnumerator *)keyEnumerator { \
+        return [(id)kept keyEnumerator]; \
+    } \
+    -(void)getObjects : (id *)objects andKeys : (id *)keys { \
         CFDictionaryGetKeysAndValues(kept, (const void **)keys, (const void **)objects); \
     } \
-    - (NSUInteger)countByEnumeratingWithState:(NSFastEnumerationState *)state objects:(id *)buffer \
-                                        count:(NSUInteger)length { \
+    -(NSUInteger)countByEnumeratingWithState : (NSFastEnumerationState *)state objects : (id *)buffer count \
+        : (NSUInteger)length { \
         return [(id)kept countByEnumeratingWithState:state objects:buffer count:length]; \
     }
 
@@ -175,8 +192,8 @@
 @implementation __NSDictionaryI
 KEPT_DICTIONARY
 - (instancetype)initWithObjects:(const id[])objects forKeys:(const id[])keys count:(NSUInteger)count {
-    CFMutableDictionaryRef made = CFDictionaryCreateMutable(NULL, 0, &kCFTypeDictionaryKeyCallBacks,
-                                                            &kCFTypeDictionaryValueCallBacks);
+    CFMutableDictionaryRef made =
+        CFDictionaryCreateMutable(NULL, 0, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
     kept = made;
     for (NSUInteger index = 0; index < count; index++) {
         CHECK(objects[index] && keys[index], "an object or a key is nil");
@@ -187,8 +204,12 @@ KEPT_DICTIONARY
     }
     return self;
 }
-- (instancetype)init { return [self initWithObjects:NULL forKeys:NULL count:0]; }
-- (id)copyWithZone:(NSZone *)zone { return [self retain]; }
+- (instancetype)init {
+    return [self initWithObjects:NULL forKeys:NULL count:0];
+}
+- (id)copyWithZone:(NSZone *)zone {
+    return [self retain];
+}
 @end
 
 @interface __NSDictionaryM : NSMutableDictionary {
@@ -201,7 +222,9 @@ KEPT_DICTIONARY
     kept = CFDictionaryCreateMutable(NULL, 0, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
     return self;
 }
-- (instancetype)init { return [self initWithCapacity:0]; }
+- (instancetype)init {
+    return [self initWithCapacity:0];
+}
 - (void)setObject:(id)object forKey:(id)key {
     CHECK(object && key, "the object or the key is nil");
     id copy = [key copyWithZone:NULL];
@@ -212,19 +235,27 @@ KEPT_DICTIONARY
     CHECK(key, "the key is nil");
     CFDictionaryRemoveValue(kept, key);
 }
-- (void)removeAllObjects { CFDictionaryRemoveAllValues(kept); }
+- (void)removeAllObjects {
+    CFDictionaryRemoveAllValues(kept);
+}
 @end
 
 @implementation NSDictionary (NSCluster)
 CLUSTER(NSDictionary, __NSDictionaryI, NSMutableDictionary, __NSDictionaryM)
-- (id)copyWithZone:(NSZone *)zone { return [[NSDictionary alloc] initWithDictionary:self]; }
-- (id)mutableCopyWithZone:(NSZone *)zone { return [[NSMutableDictionary alloc] initWithDictionary:self]; }
+- (id)copyWithZone:(NSZone *)zone {
+    return [[NSDictionary alloc] initWithDictionary:self];
+}
+- (id)mutableCopyWithZone:(NSZone *)zone {
+    return [[NSMutableDictionary alloc] initWithDictionary:self];
+}
 @end
 
 #pragma mark Dictionaries that change
 
 @implementation NSMutableDictionary (NSExtendedMutableDictionary)
-- (instancetype)initWithCapacity:(NSUInteger)capacity { return [self init]; }
+- (instancetype)initWithCapacity:(NSUInteger)capacity {
+    return [self init];
+}
 - (instancetype)initWithObjects:(const id[])objects forKeys:(const id[])keys count:(NSUInteger)count {
     if ((self = [self initWithCapacity:count]))
         for (NSUInteger index = 0; index < count; index++) [self setObject:objects[index] forKey:keys[index]];

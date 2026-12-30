@@ -20,9 +20,7 @@ NSString *NSStringFromSelector(SEL selector) {
     return selector ? [NSString stringWithUTF8String:sel_getName(selector)] : nil;
 }
 SEL NSSelectorFromString(NSString *name) { return name ? sel_registerName([name UTF8String]) : NULL; }
-NSString *NSStringFromClass(Class class) {
-    return class ? [NSString stringWithUTF8String:class_getName(class)] : nil;
-}
+NSString *NSStringFromClass(Class class) { return class ? [NSString stringWithUTF8String:class_getName(class)] : nil; }
 Class NSClassFromString(NSString *name) { return name ? objc_lookUpClass([name UTF8String]) : Nil; }
 NSString *NSStringFromProtocol(Protocol *protocol) {
     return protocol ? [NSString stringWithUTF8String:protocol_getName(protocol)] : nil;
@@ -52,8 +50,10 @@ static const char *parts(const char *type, char end, NSUInteger *size, NSUIntege
         bits = 0;
         type = measured(type, &one, &its);
         if (its > *alignment) *alignment = its;
-        if (end == ')') *size = MAX(*size, one);
-        else *size = (*size + its - 1) / its * its + one;
+        if (end == ')')
+            *size = MAX(*size, one);
+        else
+            *size = (*size + its - 1) / its * its + one;
     }
     *size += (bits + 7) / 8;
     *size = (*size + *alignment - 1) / *alignment * *alignment;
@@ -64,32 +64,43 @@ static const char *measured(const char *type, NSUInteger *size, NSUInteger *alig
     while (*type && strchr("rnNoORVA", *type)) type++;
     switch (*type) {
 #define KIND(letter, kind) \
-        case letter: *size = sizeof(kind); *alignment = _Alignof(kind); return type + 1;
-        KIND('c', char) KIND('C', unsigned char) KIND('B', bool) KIND('s', short) KIND('S', unsigned short)
-        KIND('i', int) KIND('I', unsigned int) KIND('l', int) KIND('L', unsigned int) KIND('q', long long)
-        KIND('Q', unsigned long long) KIND('t', __int128) KIND('T', unsigned __int128) KIND('f', float)
-        KIND('d', double) KIND('D', long double) KIND('#', Class) KIND(':', SEL) KIND('*', char *)
-        case 'v': *size = 0; *alignment = 1; return type + 1;
-        case '@':
-            *size = *alignment = sizeof(id);
-            if (type[1] == '?') return type[2] == '<' ? strchr(type, '>') + 1 : type + 2;
-            return type[1] == '"' ? strchr(type + 2, '"') + 1 : type + 1;
-        case '^': {
-            NSUInteger ignored, too;
-            if (type[1] == '?') type += 2;
-            else type = measured(type + 1, &ignored, &too);
-            *size = *alignment = sizeof(void *);
-            return type;
-        }
-        case '[': {
-            NSUInteger count = strtoul(type + 1, (char **)&type, 10);
-            type = measured(type, size, alignment);
-            *size *= count;
-            return *type ? type + 1 : type;
-        }
-        case '{': return parts(type + 1, '}', size, alignment);
-        case '(': return parts(type + 1, ')', size, alignment);
-        default: *size = 0; *alignment = 1; return *type ? type + 1 : type;
+    case letter: \
+        *size = sizeof(kind); \
+        *alignment = _Alignof(kind); \
+        return type + 1;
+    KIND('c', char)
+    KIND('C', unsigned char) KIND('B', bool) KIND('s', short) KIND('S', unsigned short) KIND('i', int)
+        KIND('I', unsigned int) KIND('l', int) KIND('L', unsigned int) KIND('q', long long)
+            KIND('Q', unsigned long long) KIND('t', __int128) KIND('T', unsigned __int128) KIND('f', float)
+                KIND('d', double) KIND('D', long double) KIND('#', Class) KIND(':', SEL) KIND('*', char *) case 'v':
+        *size = 0;
+        *alignment = 1;
+        return type + 1;
+    case '@':
+        *size = *alignment = sizeof(id);
+        if (type[1] == '?') return type[2] == '<' ? strchr(type, '>') + 1 : type + 2;
+        return type[1] == '"' ? strchr(type + 2, '"') + 1 : type + 1;
+    case '^': {
+        NSUInteger ignored, too;
+        if (type[1] == '?')
+            type += 2;
+        else
+            type = measured(type + 1, &ignored, &too);
+        *size = *alignment = sizeof(void *);
+        return type;
+    }
+    case '[': {
+        NSUInteger count = strtoul(type + 1, (char **)&type, 10);
+        type = measured(type, size, alignment);
+        *size *= count;
+        return *type ? type + 1 : type;
+    }
+    case '{': return parts(type + 1, '}', size, alignment);
+    case '(': return parts(type + 1, ')', size, alignment);
+    default:
+        *size = 0;
+        *alignment = 1;
+        return *type ? type + 1 : type;
     }
 }
 
@@ -148,8 +159,10 @@ NSRange NSRangeFromString(NSString *string) {
     unsigned long found[2] = {0, 0};
     const char *text = [string UTF8String];
     for (int index = 0; text && *text && index < 2;) {
-        if (isdigit(*text)) found[index++] = strtoul(text, (char **)&text, 10);
-        else text++;
+        if (isdigit(*text))
+            found[index++] = strtoul(text, (char **)&text, 10);
+        else
+            text++;
     }
     return NSMakeRange(found[0], found[1]);
 }
@@ -175,15 +188,27 @@ BOOL NSDecrementExtraRefCountWasZero(id object) { return _objc_rootReleaseWasZer
 NSUInteger NSExtraRefCount(id object) { return _objc_rootRetainCount(object) - 1; }
 
 @implementation NSAutoreleasePool
-+ (void)addObject:(id)object { [object autorelease]; }
++ (void)addObject:(id)object {
+    [object autorelease];
+}
 - (instancetype)init {
     if ((self = [super init])) _token = objc_autoreleasePoolPush();
     return self;
 }
-- (void)addObject:(id)object { [object autorelease]; }
-- (id)retain { CHECK(false, "a pool can not be kept"); return self; }
-- (id)autorelease { CHECK(false, "a pool can not be put into a pool"); return self; }
-- (void)drain { [self release]; }
+- (void)addObject:(id)object {
+    [object autorelease];
+}
+- (id)retain {
+    CHECK(false, "a pool can not be kept");
+    return self;
+}
+- (id)autorelease {
+    CHECK(false, "a pool can not be put into a pool");
+    return self;
+}
+- (void)drain {
+    [self release];
+}
 - (void)dealloc {
     objc_autoreleasePoolPop(_token);
     [super dealloc];

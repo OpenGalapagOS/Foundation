@@ -5,8 +5,12 @@
 extern Boolean CFDictionaryGetKeyIfPresent(CFDictionaryRef dictionary, const void *key, const void **its);
 
 @implementation NSSet (NSExtendedSet)
-- (id)anyObject { return [[self objectEnumerator] nextObject]; }
-- (NSString *)description { return [self descriptionWithLocale:nil]; }
+- (id)anyObject {
+    return [[self objectEnumerator] nextObject];
+}
+- (NSString *)description {
+    return [self descriptionWithLocale:nil];
+}
 - (NSString *)descriptionWithLocale:(id)locale {
     return [NSString stringWithFormat:@"{%@}", [[self allObjects] descriptionWithLocale:locale]];
 }
@@ -20,7 +24,9 @@ extern Boolean CFDictionaryGetKeyIfPresent(CFDictionaryRef dictionary, const voi
         if (![set containsObject:object]) return NO;
     return YES;
 }
-- (void)makeObjectsPerformSelector:(SEL)selector { [[self allObjects] makeObjectsPerformSelector:selector]; }
+- (void)makeObjectsPerformSelector:(SEL)selector {
+    [[self allObjects] makeObjectsPerformSelector:selector];
+}
 - (void)makeObjectsPerformSelector:(SEL)selector withObject:(id)argument {
     [[self allObjects] makeObjectsPerformSelector:selector withObject:argument];
 }
@@ -39,7 +45,9 @@ extern Boolean CFDictionaryGetKeyIfPresent(CFDictionaryRef dictionary, const voi
     [set addObjectsFromArray:array];
     return [NSSet setWithSet:set];
 }
-- (void)enumerateObjectsUsingBlock:(void (^)(id, BOOL *))block { [self enumerateObjectsWithOptions:0 usingBlock:block]; }
+- (void)enumerateObjectsUsingBlock:(void (^)(id, BOOL *))block {
+    [self enumerateObjectsWithOptions:0 usingBlock:block];
+}
 - (void)enumerateObjectsWithOptions:(NSEnumerationOptions)options usingBlock:(void (^)(id, BOOL *))block {
     CHECK(block, "there is no block");
     BOOL stop = NO;
@@ -48,13 +56,16 @@ extern Boolean CFDictionaryGetKeyIfPresent(CFDictionaryRef dictionary, const voi
         if (stop) break;
     }
 }
-- (NSSet *)objectsPassingTest:(BOOL (^)(id, BOOL *))test { return [self objectsWithOptions:0 passingTest:test]; }
+- (NSSet *)objectsPassingTest:(BOOL (^)(id, BOOL *))test {
+    return [self objectsWithOptions:0 passingTest:test];
+}
 - (NSSet *)objectsWithOptions:(NSEnumerationOptions)options passingTest:(BOOL (^)(id, BOOL *))test {
     CHECK(test, "there is no test");
     NSMutableSet *found = [NSMutableSet set];
-    [self enumerateObjectsWithOptions:options usingBlock:^(id object, BOOL *stop) {
-        if (test(object, stop)) [found addObject:object];
-    }];
+    [self enumerateObjectsWithOptions:options
+                           usingBlock:^(id object, BOOL *stop) {
+                               if (test(object, stop)) [found addObject:object];
+                           }];
     return found;
 }
 @end
@@ -62,7 +73,9 @@ extern Boolean CFDictionaryGetKeyIfPresent(CFDictionaryRef dictionary, const voi
 #pragma mark Making
 
 @implementation NSSet (NSSetCreation)
-- (instancetype)initWithObjects:(const id[])objects count:(NSUInteger)count { ABSTRACT; }
+- (instancetype)initWithObjects:(const id[])objects count:(NSUInteger)count {
+    ABSTRACT;
+}
 
 - (instancetype)initWithObjects:(id)first, ... {
     GATHER(first, objects, count);
@@ -78,13 +91,19 @@ extern Boolean CFDictionaryGetKeyIfPresent(CFDictionaryRef dictionary, const voi
     free(objects);
     return self;
 }
-- (instancetype)initWithSet:(NSSet *)set { return [self initWithArray:[set allObjects]]; }
+- (instancetype)initWithSet:(NSSet *)set {
+    return [self initWithArray:[set allObjects]];
+}
 - (instancetype)initWithSet:(NSSet *)set copyItems:(BOOL)copy {
     if (!copy) return [self initWithSet:set];
     return [self initWithArray:[[[NSArray alloc] initWithArray:[set allObjects] copyItems:YES] autorelease]];
 }
-+ (instancetype)set { return [[[self alloc] init] autorelease]; }
-+ (instancetype)setWithObject:(id)object { return [[[self alloc] initWithObjects:&object count:1] autorelease]; }
++ (instancetype)set {
+    return [[[self alloc] init] autorelease];
+}
++ (instancetype)setWithObject:(id)object {
+    return [[[self alloc] initWithObjects:&object count:1] autorelease];
+}
 + (instancetype)setWithObjects:(const id[])objects count:(NSUInteger)count {
     return [[[self alloc] initWithObjects:objects count:count] autorelease];
 }
@@ -94,22 +113,32 @@ extern Boolean CFDictionaryGetKeyIfPresent(CFDictionaryRef dictionary, const voi
     free(objects);
     return made;
 }
-+ (instancetype)setWithSet:(NSSet *)set { return [[[self alloc] initWithSet:set] autorelease]; }
-+ (instancetype)setWithArray:(NSArray *)array { return [[[self alloc] initWithArray:array] autorelease]; }
++ (instancetype)setWithSet:(NSSet *)set {
+    return [[[self alloc] initWithSet:set] autorelease];
+}
++ (instancetype)setWithArray:(NSArray *)array {
+    return [[[self alloc] initWithArray:array] autorelease];
+}
 @end
 
 // Those that are made here are of classes of their own, so that one can be told from the other: a set of
 // CoreFoundation's is of one class whether it can change or not.
 #define KEPT_SET \
-    - (void)dealloc { \
+    -(void)dealloc { \
         if (kept) CFRelease(kept); \
         [super dealloc]; \
     } \
-    - (NSUInteger)count { return (NSUInteger)CFSetGetCount(kept); } \
-    - (id)member:(id)object { return object ? (id)CFSetGetValue(kept, object) : nil; } \
-    - (NSEnumerator *)objectEnumerator { return [(id)kept objectEnumerator]; } \
-    - (NSUInteger)countByEnumeratingWithState:(NSFastEnumerationState *)state objects:(id *)buffer \
-                                        count:(NSUInteger)length { \
+    -(NSUInteger)count { \
+        return (NSUInteger)CFSetGetCount(kept); \
+    } \
+    -(id)member : (id)object { \
+        return object ? (id)CFSetGetValue(kept, object) : nil; \
+    } \
+    -(NSEnumerator *)objectEnumerator { \
+        return [(id)kept objectEnumerator]; \
+    } \
+    -(NSUInteger)countByEnumeratingWithState : (NSFastEnumerationState *)state objects : (id *)buffer count \
+        : (NSUInteger)length { \
         return [(id)kept countByEnumeratingWithState:state objects:buffer count:length]; \
     }
 
@@ -124,8 +153,12 @@ KEPT_SET
     kept = CFSetCreate(NULL, (const void **)objects, (CFIndex)count, &kCFTypeSetCallBacks);
     return self;
 }
-- (instancetype)init { return [self initWithObjects:NULL count:0]; }
-- (id)copyWithZone:(NSZone *)zone { return [self retain]; }
+- (instancetype)init {
+    return [self initWithObjects:NULL count:0];
+}
+- (id)copyWithZone:(NSZone *)zone {
+    return [self retain];
+}
 @end
 
 @interface __NSSetM : NSMutableSet {
@@ -138,7 +171,9 @@ KEPT_SET
     kept = CFSetCreateMutable(NULL, 0, &kCFTypeSetCallBacks);
     return self;
 }
-- (instancetype)init { return [self initWithCapacity:0]; }
+- (instancetype)init {
+    return [self initWithCapacity:0];
+}
 - (void)addObject:(id)object {
     CHECK(object, "the object is nil");
     CFSetAddValue(kept, object);
@@ -146,19 +181,27 @@ KEPT_SET
 - (void)removeObject:(id)object {
     if (object) CFSetRemoveValue(kept, object);
 }
-- (void)removeAllObjects { CFSetRemoveAllValues(kept); }
+- (void)removeAllObjects {
+    CFSetRemoveAllValues(kept);
+}
 @end
 
 @implementation NSSet (NSCluster)
 CLUSTER(NSSet, __NSSetI, NSMutableSet, __NSSetM)
-- (id)copyWithZone:(NSZone *)zone { return [[NSSet alloc] initWithSet:self]; }
-- (id)mutableCopyWithZone:(NSZone *)zone { return [[NSMutableSet alloc] initWithSet:self]; }
+- (id)copyWithZone:(NSZone *)zone {
+    return [[NSSet alloc] initWithSet:self];
+}
+- (id)mutableCopyWithZone:(NSZone *)zone {
+    return [[NSMutableSet alloc] initWithSet:self];
+}
 @end
 
 #pragma mark Sets that change
 
 @implementation NSMutableSet (NSExtendedMutableSet)
-- (instancetype)initWithCapacity:(NSUInteger)capacity { return [self init]; }
+- (instancetype)initWithCapacity:(NSUInteger)capacity {
+    return [self init];
+}
 - (instancetype)initWithObjects:(const id[])objects count:(NSUInteger)count {
     if ((self = [self initWithCapacity:count]))
         for (NSUInteger index = 0; index < count; index++) [self addObject:objects[index]];
@@ -182,7 +225,9 @@ CLUSTER(NSSet, __NSSetI, NSMutableSet, __NSSetM)
     [self removeAllObjects];
     [self unionSet:set];
 }
-+ (instancetype)setWithCapacity:(NSUInteger)capacity { return [[[self alloc] initWithCapacity:capacity] autorelease]; }
++ (instancetype)setWithCapacity:(NSUInteger)capacity {
+    return [[[self alloc] initWithCapacity:capacity] autorelease];
+}
 @end
 
 // Each object once, with how many times it was put in.
@@ -192,7 +237,9 @@ CLUSTER(NSSet, __NSSetI, NSMutableSet, __NSSetM)
     if ((self = [super init])) _table = (id)CFDictionaryCreateMutable(NULL, 0, &kCFTypeDictionaryKeyCallBacks, NULL);
     return self;
 }
-- (instancetype)init { return [self initWithCapacity:0]; }
+- (instancetype)init {
+    return [self initWithCapacity:0];
+}
 - (instancetype)initWithArray:(NSArray *)array {
     if ((self = [self initWithCapacity:0])) [self addObjectsFromArray:array];
     return self;
@@ -200,7 +247,8 @@ CLUSTER(NSSet, __NSSetI, NSMutableSet, __NSSetM)
 - (instancetype)initWithSet:(NSSet *)set {
     if ((self = [self initWithCapacity:0]))
         for (id object in set)
-            for (NSUInteger times = [set isKindOfClass:[NSCountedSet class]] ? [(NSCountedSet *)set countForObject:object] : 1;
+            for (NSUInteger times =
+                     [set isKindOfClass:[NSCountedSet class]] ? [(NSCountedSet *)set countForObject:object] : 1;
                  times; times--)
                 [self addObject:object];
     return self;
@@ -209,29 +257,44 @@ CLUSTER(NSSet, __NSSetI, NSMutableSet, __NSSetM)
     [_table release];
     [super dealloc];
 }
-- (id)copyWithZone:(NSZone *)zone { return [[[self class] alloc] initWithSet:self]; }
-- (id)mutableCopyWithZone:(NSZone *)zone { return [[[self class] alloc] initWithSet:self]; }
-- (NSUInteger)count { return (NSUInteger)CFDictionaryGetCount(TABLE); }
+- (id)copyWithZone:(NSZone *)zone {
+    return [[[self class] alloc] initWithSet:self];
+}
+- (id)mutableCopyWithZone:(NSZone *)zone {
+    return [[[self class] alloc] initWithSet:self];
+}
+- (NSUInteger)count {
+    return (NSUInteger)CFDictionaryGetCount(TABLE);
+}
 - (id)member:(id)object {
     const void *mine = NULL;
     return object && CFDictionaryGetKeyIfPresent(TABLE, object, &mine) ? (id)mine : nil;
 }
-- (NSUInteger)countForObject:(id)object { return object ? (NSUInteger)CFDictionaryGetValue(TABLE, object) : 0; }
-- (NSEnumerator *)objectEnumerator { return [[_table allKeys] objectEnumerator]; }
+- (NSUInteger)countForObject:(id)object {
+    return object ? (NSUInteger)CFDictionaryGetValue(TABLE, object) : 0;
+}
+- (NSEnumerator *)objectEnumerator {
+    return [[_table allKeys] objectEnumerator];
+}
 - (void)addObject:(id)object {
     CHECK(object, "the object is nil");
     CFDictionarySetValue(TABLE, object, (const void *)([self countForObject:object] + 1));
 }
 - (void)removeObject:(id)object {
     NSUInteger times = [self countForObject:object];
-    if (times > 1) CFDictionarySetValue(TABLE, object, (const void *)(times - 1));
-    else if (times) CFDictionaryRemoveValue(TABLE, object);
+    if (times > 1)
+        CFDictionarySetValue(TABLE, object, (const void *)(times - 1));
+    else if (times)
+        CFDictionaryRemoveValue(TABLE, object);
 }
-- (void)removeAllObjects { CFDictionaryRemoveAllValues(TABLE); }
+- (void)removeAllObjects {
+    CFDictionaryRemoveAllValues(TABLE);
+}
 - (NSString *)descriptionWithLocale:(id)locale {
     NSMutableString *text = [NSMutableString stringWithString:@"("];
     NSUInteger index = 0;
-    for (id object in self) [text appendFormat:@"%@%@ [%lu]", index++ ? @", " : @"", object, [self countForObject:object]];
+    for (id object in self)
+        [text appendFormat:@"%@%@ [%lu]", index++ ? @", " : @"", object, [self countForObject:object]];
     [text appendString:@")"];
     return text;
 }

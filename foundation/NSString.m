@@ -23,13 +23,14 @@ static NSRange ranged(CFRange range) {
 static CFStringRef described(void *object, const void *locale) {
     id value = (id)object;
     NSString *text = locale && [value respondsToSelector:@selector(descriptionWithLocale:)]
-                         ? [value descriptionWithLocale:(id)locale] : [value description];
-    return (CFStringRef)[(text ? text : @"(null)") retain];
+                         ? [value descriptionWithLocale:(id)locale]
+                         : [value description];
+    return (CFStringRef)[(text ? text : @"(null)")retain];
 }
 
 static NSString *formatted(NSString *format, id locale, va_list arguments) {
-    return [(id)_CFStringCreateWithFormatAndArgumentsAux2(NULL, described, NULL, (CFDictionaryRef)locale, STRING(format),
-                                                          arguments) autorelease];
+    return [(id)_CFStringCreateWithFormatAndArgumentsAux2(NULL, described, NULL, (CFDictionaryRef)locale,
+                                                          STRING(format), arguments) autorelease];
 }
 // A changed copy.
 #define COPIED(change) \
@@ -57,9 +58,9 @@ NSExceptionName const NSParseErrorException = @"NSParseErrorException";
                        locale:(id)locale {
     CHECK(string, "there is no string to compare with");
     CHECK_RANGE(range, [self length]);
-    return (NSComparisonResult)CFStringCompareWithOptionsAndLocale(
-        STRING(self), STRING(string), CF_RANGE(range), flags(mask) | (locale ? kCFCompareLocalized : 0),
-        (CFLocaleRef)locale);
+    return (NSComparisonResult)CFStringCompareWithOptionsAndLocale(STRING(self), STRING(string), CF_RANGE(range),
+                                                                   flags(mask) | (locale ? kCFCompareLocalized : 0),
+                                                                   (CFLocaleRef)locale);
 }
 - (NSComparisonResult)caseInsensitiveCompare:(NSString *)string {
     return [self compare:string options:NSCaseInsensitiveSearch];
@@ -68,7 +69,10 @@ NSExceptionName const NSParseErrorException = @"NSParseErrorException";
     return [self compare:string options:0 range:NSMakeRange(0, [self length]) locale:(id)current()];
 }
 - (NSComparisonResult)localizedCaseInsensitiveCompare:(NSString *)string {
-    return [self compare:string options:NSCaseInsensitiveSearch range:NSMakeRange(0, [self length]) locale:(id)current()];
+    return [self compare:string
+                 options:NSCaseInsensitiveSearch
+                   range:NSMakeRange(0, [self length])
+                  locale:(id)current()];
 }
 - (NSComparisonResult)localizedStandardCompare:(NSString *)string {
     return [self compare:string
@@ -88,12 +92,15 @@ NSExceptionName const NSParseErrorException = @"NSParseErrorException";
     return [self substringToIndex:mine];
 }
 
-- (BOOL)containsString:(NSString *)string { return [self rangeOfString:string].length != 0; }
+- (BOOL)containsString:(NSString *)string {
+    return [self rangeOfString:string].length != 0;
+}
 - (BOOL)localizedCaseInsensitiveContainsString:(NSString *)string {
     return [self rangeOfString:string
                        options:NSCaseInsensitiveSearch
                          range:NSMakeRange(0, [self length])
-                        locale:(NSLocale *)current()].length != 0;
+                        locale:(NSLocale *)current()]
+               .length != 0;
 }
 - (BOOL)localizedStandardContainsString:(NSString *)string {
     return [self localizedStandardRangeOfString:string].length != 0;
@@ -118,7 +125,8 @@ NSExceptionName const NSParseErrorException = @"NSParseErrorException";
     CHECK(string, "there is no string to look for");
     CHECK_RANGE(range, [self length]);
     if (!CFStringFindWithOptionsAndLocale(STRING(self), STRING(string), CF_RANGE(range),
-                                          flags(mask) | (locale ? kCFCompareLocalized : 0), (CFLocaleRef)locale, &found))
+                                          flags(mask) | (locale ? kCFCompareLocalized : 0), (CFLocaleRef)locale,
+                                          &found))
         return NSMakeRange(NSNotFound, 0);
     return ranged(found);
 }
@@ -151,8 +159,12 @@ NSExceptionName const NSParseErrorException = @"NSParseErrorException";
 
 #pragma mark Numbers
 
-- (float)floatValue { return (float)[self doubleValue]; }
-- (NSInteger)integerValue { return (NSInteger)[self longLongValue]; }
+- (float)floatValue {
+    return (float)[self doubleValue];
+}
+- (NSInteger)integerValue {
+    return (NSInteger)[self longLongValue];
+}
 - (long long)longLongValue {
     // Digits after white space, up to the first thing that is none, and no further than the type goes.
     NSUInteger index = 0, length = [self length];
@@ -183,24 +195,46 @@ NSExceptionName const NSParseErrorException = @"NSParseErrorException";
 
 #pragma mark Other forms
 
-- (NSString *)capitalizedString { return [self capitalizedStringWithLocale:nil]; }
-- (NSString *)localizedUppercaseString { return [self uppercaseStringWithLocale:(NSLocale *)current()]; }
-- (NSString *)localizedLowercaseString { return [self lowercaseStringWithLocale:(NSLocale *)current()]; }
-- (NSString *)localizedCapitalizedString { return [self capitalizedStringWithLocale:(NSLocale *)current()]; }
-- (NSString *)uppercaseStringWithLocale:(NSLocale *)locale { COPIED(CFStringUppercase(copy, (CFLocaleRef)locale)); }
-- (NSString *)lowercaseStringWithLocale:(NSLocale *)locale { COPIED(CFStringLowercase(copy, (CFLocaleRef)locale)); }
-- (NSString *)capitalizedStringWithLocale:(NSLocale *)locale { COPIED(CFStringCapitalize(copy, (CFLocaleRef)locale)); }
-- (NSString *)decomposedStringWithCanonicalMapping { COPIED(CFStringNormalize(copy, kCFStringNormalizationFormD)); }
-- (NSString *)precomposedStringWithCanonicalMapping { COPIED(CFStringNormalize(copy, kCFStringNormalizationFormC)); }
-- (NSString *)decomposedStringWithCompatibilityMapping { COPIED(CFStringNormalize(copy, kCFStringNormalizationFormKD)); }
-- (NSString *)precomposedStringWithCompatibilityMapping { COPIED(CFStringNormalize(copy, kCFStringNormalizationFormKC)); }
+- (NSString *)capitalizedString {
+    return [self capitalizedStringWithLocale:nil];
+}
+- (NSString *)localizedUppercaseString {
+    return [self uppercaseStringWithLocale:(NSLocale *)current()];
+}
+- (NSString *)localizedLowercaseString {
+    return [self lowercaseStringWithLocale:(NSLocale *)current()];
+}
+- (NSString *)localizedCapitalizedString {
+    return [self capitalizedStringWithLocale:(NSLocale *)current()];
+}
+- (NSString *)uppercaseStringWithLocale:(NSLocale *)locale {
+    COPIED(CFStringUppercase(copy, (CFLocaleRef)locale));
+}
+- (NSString *)lowercaseStringWithLocale:(NSLocale *)locale {
+    COPIED(CFStringLowercase(copy, (CFLocaleRef)locale));
+}
+- (NSString *)capitalizedStringWithLocale:(NSLocale *)locale {
+    COPIED(CFStringCapitalize(copy, (CFLocaleRef)locale));
+}
+- (NSString *)decomposedStringWithCanonicalMapping {
+    COPIED(CFStringNormalize(copy, kCFStringNormalizationFormD));
+}
+- (NSString *)precomposedStringWithCanonicalMapping {
+    COPIED(CFStringNormalize(copy, kCFStringNormalizationFormC));
+}
+- (NSString *)decomposedStringWithCompatibilityMapping {
+    COPIED(CFStringNormalize(copy, kCFStringNormalizationFormKD));
+}
+- (NSString *)precomposedStringWithCompatibilityMapping {
+    COPIED(CFStringNormalize(copy, kCFStringNormalizationFormKC));
+}
 - (NSString *)stringByFoldingWithOptions:(NSStringCompareOptions)options locale:(NSLocale *)locale {
     COPIED(CFStringFold(copy, options, (CFLocaleRef)locale));
 }
 - (NSString *)stringByApplyingTransform:(NSStringTransform)transform reverse:(BOOL)reverse {
     NSMutableString *copy = [[self mutableCopy] autorelease];
-    return [copy applyTransform:transform reverse:reverse range:NSMakeRange(0, [copy length]) updatedRange:NULL]
-               ? copy : nil;
+    return [copy applyTransform:transform reverse:reverse range:NSMakeRange(0, [copy length]) updatedRange:NULL] ? copy
+                                                                                                                 : nil;
 }
 - (NSString *)stringByAppendingFormat:(NSString *)format, ... {
     va_list arguments;
@@ -259,7 +293,8 @@ NSExceptionName const NSParseErrorException = @"NSParseErrorException";
     NSUInteger start = 0, length = [self length];
     for (NSRange found; (found = [self rangeOfString:separator
                                              options:NSLiteralSearch
-                                               range:NSMakeRange(start, length - start)]).length;) {
+                                               range:NSMakeRange(start, length - start)])
+                            .length;) {
         [parts addObject:[self substringWithRange:NSMakeRange(start, found.location - start)]];
         start = NSMaxRange(found);
     }
@@ -271,7 +306,8 @@ NSExceptionName const NSParseErrorException = @"NSParseErrorException";
     NSUInteger start = 0, length = [self length];
     for (NSRange found; (found = [self rangeOfCharacterFromSet:separator
                                                        options:NSLiteralSearch
-                                                         range:NSMakeRange(start, length - start)]).length;) {
+                                                         range:NSMakeRange(start, length - start)])
+                            .length;) {
         [parts addObject:[self substringWithRange:NSMakeRange(start, found.location - start)]];
         start = NSMaxRange(found);
     }
@@ -364,9 +400,12 @@ NSExceptionName const NSParseErrorException = @"NSParseErrorException";
 - (NSStringEncoding)smallestEncoding {
     return CFStringConvertEncodingToNSStringEncoding(CFStringGetSmallestEncoding(STRING(self)));
 }
-- (NSData *)dataUsingEncoding:(NSStringEncoding)encoding { return [self dataUsingEncoding:encoding allowLossyConversion:NO]; }
+- (NSData *)dataUsingEncoding:(NSStringEncoding)encoding {
+    return [self dataUsingEncoding:encoding allowLossyConversion:NO];
+}
 - (NSData *)dataUsingEncoding:(NSStringEncoding)encoding allowLossyConversion:(BOOL)lossy {
-    return [(id)CFStringCreateExternalRepresentation(NULL, STRING(self), ENCODING(encoding), lossy ? '?' : 0) autorelease];
+    return
+        [(id)CFStringCreateExternalRepresentation(NULL, STRING(self), ENCODING(encoding), lossy ? '?' : 0) autorelease];
 }
 - (BOOL)canBeConvertedToEncoding:(NSStringEncoding)encoding {
     CFRange all = CFRangeMake(0, (CFIndex)[self length]);
@@ -390,18 +429,17 @@ NSExceptionName const NSParseErrorException = @"NSParseErrorException";
     return size && CFStringGetCString(STRING(self), buffer, (CFIndex)size, ENCODING(encoding));
 }
 - (BOOL)getBytes:(void *)buffer
-       maxLength:(NSUInteger)size
-      usedLength:(NSUInteger *)used
-        encoding:(NSStringEncoding)encoding
-         options:(NSStringEncodingConversionOptions)options
-           range:(NSRange)range
-  remainingRange:(NSRangePointer)rest {
+         maxLength:(NSUInteger)size
+        usedLength:(NSUInteger *)used
+          encoding:(NSStringEncoding)encoding
+           options:(NSStringEncodingConversionOptions)options
+             range:(NSRange)range
+    remainingRange:(NSRangePointer)rest {
     CFIndex length = 0;
     CHECK_RANGE(range, [self length]);
-    CFIndex done = CFStringGetBytes(STRING(self), CF_RANGE(range), ENCODING(encoding),
-                                    options & NSStringEncodingConversionAllowLossy ? '?' : 0,
-                                    (options & NSStringEncodingConversionExternalRepresentation) != 0, buffer,
-                                    (CFIndex)size, &length);
+    CFIndex done = CFStringGetBytes(
+        STRING(self), CF_RANGE(range), ENCODING(encoding), options & NSStringEncodingConversionAllowLossy ? '?' : 0,
+        (options & NSStringEncodingConversionExternalRepresentation) != 0, buffer, (CFIndex)size, &length);
     if (used) *used = (NSUInteger)length;
     if (rest) *rest = NSMakeRange(range.location + (NSUInteger)done, range.length - (NSUInteger)done);
     return done > 0;
@@ -414,7 +452,8 @@ NSExceptionName const NSParseErrorException = @"NSParseErrorException";
     CFRange all = CFRangeMake(0, (CFIndex)[self length]);
     CFIndex size = 0;
     return CFStringGetBytes(STRING(self), all, ENCODING(encoding), 0, false, NULL, 0, &size) == all.length
-               ? (NSUInteger)size : 0;
+               ? (NSUInteger)size
+               : 0;
 }
 + (const NSStringEncoding *)availableStringEncodings {
     static NSStringEncoding *encodings;
@@ -440,7 +479,9 @@ NSExceptionName const NSParseErrorException = @"NSParseErrorException";
 #pragma mark Making
 
 // Everything comes down to initWithString:, which a class of a program's own writes if it wants the others.
-- (instancetype)initWithString:(NSString *)string { ABSTRACT; }
+- (instancetype)initWithString:(NSString *)string {
+    ABSTRACT;
+}
 
 - (instancetype)initWithCharacters:(const unichar *)characters length:(NSUInteger)length {
     return [self initWithString:[(id)CFStringCreateWithCharacters(NULL, characters, (CFIndex)length) autorelease]];
@@ -489,7 +530,9 @@ NSExceptionName const NSParseErrorException = @"NSParseErrorException";
     [self release];
     return nil;
 }
-- (instancetype)initWithUTF8String:(const char *)text { return [self initWithCString:text encoding:NSUTF8StringEncoding]; }
+- (instancetype)initWithUTF8String:(const char *)text {
+    return [self initWithCString:text encoding:NSUTF8StringEncoding];
+}
 - (instancetype)initWithFormat:(NSString *)format locale:(id)locale arguments:(va_list)arguments {
     CHECK(format, "there is no format");
     return [self initWithString:formatted(format, locale, arguments)];
@@ -512,12 +555,18 @@ NSExceptionName const NSParseErrorException = @"NSParseErrorException";
     return self;
 }
 
-+ (instancetype)string { return [[[self alloc] init] autorelease]; }
-+ (instancetype)stringWithString:(NSString *)string { return [[[self alloc] initWithString:string] autorelease]; }
++ (instancetype)string {
+    return [[[self alloc] init] autorelease];
+}
++ (instancetype)stringWithString:(NSString *)string {
+    return [[[self alloc] initWithString:string] autorelease];
+}
 + (instancetype)stringWithCharacters:(const unichar *)characters length:(NSUInteger)length {
     return [[[self alloc] initWithCharacters:characters length:length] autorelease];
 }
-+ (instancetype)stringWithUTF8String:(const char *)text { return [[[self alloc] initWithUTF8String:text] autorelease]; }
++ (instancetype)stringWithUTF8String:(const char *)text {
+    return [[[self alloc] initWithUTF8String:text] autorelease];
+}
 + (instancetype)stringWithCString:(const char *)text encoding:(NSStringEncoding)encoding {
     return [[[self alloc] initWithCString:text encoding:encoding] autorelease];
 }
@@ -541,14 +590,16 @@ NSExceptionName const NSParseErrorException = @"NSParseErrorException";
 
 // A transform's name, and CoreFoundation's or ICU's name for it.
 #define TRANSFORMS(TRANSFORM) \
-    TRANSFORM(LatinToKatakana, "Latin-Katakana") TRANSFORM(LatinToHiragana, "Latin-Hiragana") \
-    TRANSFORM(LatinToHangul, "Latin-Hangul") TRANSFORM(LatinToArabic, "Latin-Arabic") \
-    TRANSFORM(LatinToHebrew, "Latin-Hebrew") TRANSFORM(LatinToThai, "Latin-Thai") \
-    TRANSFORM(LatinToCyrillic, "Latin-Cyrillic") TRANSFORM(LatinToGreek, "Latin-Greek") \
-    TRANSFORM(ToLatin, "Any-Latin") TRANSFORM(MandarinToLatin, "Han-Latin") \
-    TRANSFORM(HiraganaToKatakana, "Hiragana-Katakana") TRANSFORM(FullwidthToHalfwidth, "Fullwidth-Halfwidth") \
-    TRANSFORM(ToXMLHex, "Any-Hex/XML") TRANSFORM(ToUnicodeName, "Any-Name") \
-    TRANSFORM(StripCombiningMarks, "NFD; [:Mn:]Remove; NFC") TRANSFORM(StripDiacritics, "NFD; [:Diacritic:]Remove; NFC")
+    TRANSFORM(LatinToKatakana, "Latin-Katakana") \
+    TRANSFORM(LatinToHiragana, "Latin-Hiragana") TRANSFORM(LatinToHangul, "Latin-Hangul") \
+        TRANSFORM(LatinToArabic, "Latin-Arabic") TRANSFORM(LatinToHebrew, "Latin-Hebrew") \
+            TRANSFORM(LatinToThai, "Latin-Thai") TRANSFORM(LatinToCyrillic, "Latin-Cyrillic") \
+                TRANSFORM(LatinToGreek, "Latin-Greek") TRANSFORM(ToLatin, "Any-Latin") \
+                    TRANSFORM(MandarinToLatin, "Han-Latin") TRANSFORM(HiraganaToKatakana, "Hiragana-Katakana") \
+                        TRANSFORM(FullwidthToHalfwidth, "Fullwidth-Halfwidth") TRANSFORM(ToXMLHex, "Any-Hex/XML") \
+                            TRANSFORM(ToUnicodeName, "Any-Name") \
+                                TRANSFORM(StripCombiningMarks, "NFD; [:Mn:]Remove; NFC") \
+                                    TRANSFORM(StripDiacritics, "NFD; [:Diacritic:]Remove; NFC")
 #define NAMED(name, icu) NSStringTransform const NSStringTransform##name = @icu;
 TRANSFORMS(NAMED)
 
@@ -573,14 +624,16 @@ TRANSFORMS(NAMED)
     CFRelease(part);
     return done;
 }
-- (NSMutableString *)initWithCapacity:(NSUInteger)capacity { return [self init]; }
+- (NSMutableString *)initWithCapacity:(NSUInteger)capacity {
+    return [self init];
+}
 + (NSMutableString *)stringWithCapacity:(NSUInteger)capacity {
     return [[[self alloc] initWithCapacity:capacity] autorelease];
 }
 @end
 
 @interface __NSPlaceholderString : NSMutableString {
-@public
+  @public
     BOOL changing;
 }
 @end
@@ -591,7 +644,8 @@ PLACEHOLDER
 }
 - (instancetype)initWithString:(NSString *)string {
     CHECK(string, "there is no string");
-    return changing ? (id)CFStringCreateMutableCopy(NULL, 0, STRING(string)) : (id)CFStringCreateCopy(NULL, STRING(string));
+    return changing ? (id)CFStringCreateMutableCopy(NULL, 0, STRING(string))
+                    : (id)CFStringCreateCopy(NULL, STRING(string));
 }
 @end
 

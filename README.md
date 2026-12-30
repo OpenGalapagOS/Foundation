@@ -28,7 +28,10 @@ version of each is pinned.
   object of a program's own class can be given to CoreFoundation's functions. A `CFString` takes `NSString`'s
   messages, and so do `@"text"`, `@[ ]`, `@{ }` and `@1`. The classes have the messages that CoreFoundation sends and
   the most common ones. Errors, locales, URLs, streams and the rest are still values without a class of their own.
-- **Foundation, CFNetwork and Combine** are not written yet. CFNetwork comes last, with the first apps that have
+- **Foundation** has strings, arrays, dictionaries, sets, ordered sets, sets of indexes, numbers, values, data, dates,
+  exceptions, assertions and `NSLog`, with their headers. A test asks the classes for every message the headers name.
+  What needs a class that is not written yet is not in the headers: errors, URLs, locales, files, archives, threads.
+- **CFNetwork and Combine** are not written yet. CFNetwork comes last, with the first apps that have
   windows.
 
 ## Building
@@ -48,6 +51,7 @@ files go, and how to use a Libsystem that is there already.
 | `tools/frameworks.py` | the files and the settings of each library. The tools that compile, link and check are Libsystem's |
 | `patches/` | the changes to the sources, one folder for each |
 | `corefoundation/` | our own files of CoreFoundation, with the classes its values are of |
+| `foundation/` | Foundation's Objective-C side: the headers in `headers/`, and a file for each kind of class |
 | `missing.txt` | what the headers name and nothing defines yet |
 | `tests/programs/` | programs for macOS that call the built files |
 | `licences/` | the text of ICU's licence, which its source does not have |

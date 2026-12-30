@@ -3,6 +3,7 @@
 // is written for the other.
 #include "objects.h"
 #include <bench.h>
+#include <objc/runtime.h>
 #include <string.h>
 
 // They know no more than a subclass must.
@@ -285,6 +286,25 @@ static void others(void)
 	SAME(left, 1);
 }
 
+// What Apple's compiler writes into a program for `@7`, `@[ ]` and `@{ }` of what is known: the values as they lie
+// in memory. The compiler of this test does not.
+static void constants(void)
+{
+	struct { __unsafe_unretained Class is; const char *type; long long value; } whole = {
+		objc_getClass("NSConstantIntegerNumber"), "i", -7};
+	struct { __unsafe_unretained Class is; double value; } real = {objc_getClass("NSConstantDoubleNumber"), 2.5};
+	const void *objects[] = {&whole, &real}, *keys[] = {CFSTR("a"), CFSTR("b")};
+	struct { __unsafe_unretained Class is; unsigned long count; const void **objects; } list = {
+		objc_getClass("NSConstantArray"), 2, objects};
+	struct { __unsafe_unretained Class is; unsigned long options, count; const void **keys, **objects; } map = {
+		objc_getClass("NSConstantDictionary"), 1, 2, keys, objects};
+	CHECK([NS(NSNumber, &whole) isEqual:@(-7)] && [@(-7) isEqual:NS(NSNumber, &whole)]);
+	CHECK([NS(NSNumber, &real) doubleValue] == 2.5 && [NS(NSNumber, &real) intValue] == 2);
+	CHECK([NS(NSArray, &list) isEqual:(@[ @(-7), @2.5 ])] && CFArrayGetCount((CFArrayRef)&list) == 2);
+	CHECK([NS(NSDictionary, &map) isEqual:(@{ @"a" : @(-7), @"b" : @2.5 })]);
+	SAME([[NS(NSDictionary, &map) keyEnumerator] nextObject] != nil, 1);
+}
+
 static void wrong_uses(void)
 {
 	int caught = 0;
@@ -318,6 +338,7 @@ int bench_main(void)
 		collections();
 		values();
 		others();
+		constants();
 		wrong_uses();
 	}
 	return bench_wrong;

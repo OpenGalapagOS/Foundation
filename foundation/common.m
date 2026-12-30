@@ -63,15 +63,18 @@ static void quote(NSMutableString *text, NSString *string) {
     for (NSUInteger index = 0; index < length; index++) {
         unichar one = [string characterAtIndex:index];
         switch (one) {
-            case '"': [text appendString:@"\\\""]; break;
-            case '\\': [text appendString:@"\\\\"]; break;
-            case '\n': [text appendString:@"\\n"]; break;
-            case '\r': [text appendString:@"\\r"]; break;
-            case '\t': [text appendString:@"\\t"]; break;
-            default:
-                if (one >= ' ' && one < 127) [text appendFormat:@"%c", one];
-                else if (one < 128) [text appendFormat:@"\\%03o", one];
-                else [text appendFormat:@"\\U%04x", one];
+        case '"': [text appendString:@"\\\""]; break;
+        case '\\': [text appendString:@"\\\\"]; break;
+        case '\n': [text appendString:@"\\n"]; break;
+        case '\r': [text appendString:@"\\r"]; break;
+        case '\t': [text appendString:@"\\t"]; break;
+        default:
+            if (one >= ' ' && one < 127)
+                [text appendFormat:@"%c", one];
+            else if (one < 128)
+                [text appendFormat:@"\\%03o", one];
+            else
+                [text appendFormat:@"\\U%04x", one];
         }
     }
     [text appendString:@"\""];
@@ -80,7 +83,8 @@ static void quote(NSMutableString *text, NSString *string) {
 void _NSWrite(NSMutableString *text, id object, id locale, NSUInteger level) {
     if ([object respondsToSelector:@selector(descriptionWithLocale:indent:)]) {
         [text appendString:[object descriptionWithLocale:locale indent:level]];
-    } else if (![object isKindOfClass:[NSString class]] && [object respondsToSelector:@selector(descriptionWithLocale:)]) {
+    } else if (![object isKindOfClass:[NSString class]] &&
+               [object respondsToSelector:@selector(descriptionWithLocale:)]) {
         quote(text, [object descriptionWithLocale:locale]);
     } else {
         quote(text, [object description]);

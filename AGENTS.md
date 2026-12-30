@@ -41,6 +41,10 @@ pull request.
   `CF_IS_OBJC` compares with it: any other class means that the function sends a message instead. So a method of a
   `__NSCF` class may call the function for the same thing, and one of `NSString` or `NSArray` may not, because the
   function would send that message again. `corefoundation/objects.h` has every message CoreFoundation sends.
+- **Foundation's headers name only what works.** A message goes into a header together with its method, and
+  `tests/headers_test.py` looks for each. Its classes are CoreFoundation's: the files in `foundation/` add categories,
+  and give `alloc` a class of their own where a program can tell the difference. Apple's headers are not to be looked
+  at: write from what the interface is known to be. `clang-format` with `.clang-format` lays out the `.m` files.
 - **An app is bound to the names and the class layouts**, not only to the interface. A test compares them.
 - **Foundation passes on CoreAutoLayout's names**, and CoreAutoLayout uses Foundation. So the two
   repositories cannot be built one whole after the other: the order is by library.

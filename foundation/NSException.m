@@ -4,7 +4,7 @@
 #include <execinfo.h>
 #include <objc/objc-exception.h>
 
-#define NAMED(name) NSExceptionName const name = @#name;
+#define NAMED(name) NSExceptionName const name = @ #name;
 NAMED(NSMallocException)
 NAMED(NSObjectInaccessibleException)
 NAMED(NSObjectNotAvailableException)
@@ -26,18 +26,22 @@ NSString *const NSAssertionHandlerKey = @"NSAssertionHandler";
         frames[index] = (void *)[[addresses objectAtIndex:index] unsignedLongValue];
     char **names = backtrace_symbols(frames, (int)count);
     NSMutableArray *symbols = [NSMutableArray array];
-    for (NSUInteger index = 0; names && index < count; index++) [symbols addObject:[NSString stringWithUTF8String:names[index]]];
+    for (NSUInteger index = 0; names && index < count; index++)
+        [symbols addObject:[NSString stringWithUTF8String:names[index]]];
     free(names);
     free(frames);
     return symbols;
 }
-- (NSUInteger)hash { return [[self name] hash]; }
+- (NSUInteger)hash {
+    return [[self name] hash];
+}
 - (BOOL)isEqual:(id)object {
     if (object == self) return YES;
     if (![object isKindOfClass:[NSException class]]) return NO;
     NSString *mine = [self reason], *its = [object reason];
     NSDictionary *more = [self userInfo], *others = [object userInfo];
-    return [[self name] isEqual:[object name]] && (mine == its || [mine isEqual:its]) && (more == others || [more isEqual:others]);
+    return [[self name] isEqual:[object name]] && (mine == its || [mine isEqual:its]) &&
+           (more == others || [more isEqual:others]);
 }
 @end
 
@@ -88,7 +92,8 @@ static void failed(NSString *place, NSString *file, NSInteger line, NSString *fo
     va_list arguments;
     va_start(arguments, format);
     failed([NSString stringWithFormat:@"%c[%s %s]", class_isMetaClass(object_getClass(object)) ? '+' : '-',
-                                      class_getName([object class]), sel_getName(selector)], file, line, format, arguments);
+                                      class_getName([object class]), sel_getName(selector)],
+           file, line, format, arguments);
     va_end(arguments);
 }
 - (void)handleFailureInFunction:(NSString *)function

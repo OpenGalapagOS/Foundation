@@ -8,7 +8,7 @@
 // Calls the block for one index after another, from the end where that is asked for. Several at a time, which a
 // caller may allow, is never done.
 static void visit(NSUInteger count, NSEnumerationOptions options, NSIndexSet *indexes,
-                  void(NS_NOESCAPE ^block)(NSUInteger index, BOOL *stop)) {
+                  void(NS_NOESCAPE ^ block)(NSUInteger index, BOOL *stop)) {
     BOOL stop = NO;
     if (indexes) {
         [indexes enumerateIndexesWithOptions:options usingBlock:block];
@@ -35,7 +35,9 @@ static void visit(NSUInteger count, NSEnumerationOptions options, NSIndexSet *in
     [list release];
     [super dealloc];
 }
-- (id)nextObject { return left ? [list objectAtIndex:--left] : nil; }
+- (id)nextObject {
+    return left ? [list objectAtIndex:--left] : nil;
+}
 @end
 
 @implementation NSEnumerator (NSExtendedEnumerator)
@@ -67,8 +69,12 @@ static void visit(NSUInteger count, NSEnumerationOptions options, NSIndexSet *in
     }
     return text;
 }
-- (NSString *)description { return [self descriptionWithLocale:nil indent:0]; }
-- (NSString *)descriptionWithLocale:(id)locale { return [self descriptionWithLocale:locale indent:0]; }
+- (NSString *)description {
+    return [self descriptionWithLocale:nil indent:0];
+}
+- (NSString *)descriptionWithLocale:(id)locale {
+    return [self descriptionWithLocale:locale indent:0];
+}
 - (NSString *)descriptionWithLocale:(id)locale indent:(NSUInteger)level {
     NSMutableString *text = [NSMutableString string];
     NSUInteger index = 0;
@@ -144,9 +150,8 @@ static void visit(NSUInteger count, NSEnumerationOptions options, NSIndexSet *in
     return [self sortedArrayWithOptions:0 usingComparator:comparator];
 }
 - (NSArray *)sortedArrayUsingFunction:(NSInteger (*)(id, id, void *))compare context:(void *)context {
-    return [self sortedArrayUsingComparator:^(id one, id other) {
-        return (NSComparisonResult)compare(one, other, context);
-    }];
+    return [self
+        sortedArrayUsingComparator:^(id one, id other) { return (NSComparisonResult)compare(one, other, context); }];
 }
 - (NSArray *)sortedArrayUsingSelector:(SEL)compare {
     CHECK(compare, "there is no message to compare with");
@@ -167,11 +172,14 @@ static void visit(NSUInteger count, NSEnumerationOptions options, NSIndexSet *in
     while (start < end) {
         NSUInteger half = start + (end - start) / 2;
         NSComparisonResult result = comparator([self objectAtIndex:half], object);
-        if (result == NSOrderedAscending || (last && result == NSOrderedSame)) start = half + 1;
-        else end = half;
+        if (result == NSOrderedAscending || (last && result == NSOrderedSame))
+            start = half + 1;
+        else
+            end = half;
     }
     if (options & NSBinarySearchingInsertionIndex) return start;
-    if (last) return start > range.location && !comparator([self objectAtIndex:start - 1], object) ? start - 1 : NSNotFound;
+    if (last)
+        return start > range.location && !comparator([self objectAtIndex:start - 1], object) ? start - 1 : NSNotFound;
     return start < NSMaxRange(range) && !comparator([self objectAtIndex:start], object) ? start : NSNotFound;
 }
 
@@ -191,7 +199,8 @@ static void visit(NSUInteger count, NSEnumerationOptions options, NSIndexSet *in
         }
         return;
     }
-    visit([self count], options, nil, ^(NSUInteger index, BOOL *stop) { block([self objectAtIndex:index], index, stop); });
+    visit([self count], options, nil,
+          ^(NSUInteger index, BOOL *stop) { block([self objectAtIndex:index], index, stop); });
 }
 - (void)enumerateObjectsAtIndexes:(NSIndexSet *)indexes
                           options:(NSEnumerationOptions)options
@@ -200,7 +209,7 @@ static void visit(NSUInteger count, NSEnumerationOptions options, NSIndexSet *in
     visit(0, options, indexes, ^(NSUInteger index, BOOL *stop) { block([self objectAtIndex:index], index, stop); });
 }
 static NSUInteger first(NSArray *array, NSIndexSet *indexes, NSEnumerationOptions options,
-                        BOOL(NS_NOESCAPE ^test)(id, NSUInteger, BOOL *)) {
+                        BOOL(NS_NOESCAPE ^ test)(id, NSUInteger, BOOL *)) {
     __block NSUInteger found = NSNotFound;
     visit([array count], options, indexes, ^(NSUInteger index, BOOL *stop) {
         if (!test([array objectAtIndex:index], index, stop)) return;
@@ -210,7 +219,7 @@ static NSUInteger first(NSArray *array, NSIndexSet *indexes, NSEnumerationOption
     return found;
 }
 static NSIndexSet *all(NSArray *array, NSIndexSet *indexes, NSEnumerationOptions options,
-                       BOOL(NS_NOESCAPE ^test)(id, NSUInteger, BOOL *)) {
+                       BOOL(NS_NOESCAPE ^ test)(id, NSUInteger, BOOL *)) {
     NSMutableIndexSet *found = [NSMutableIndexSet indexSet];
     visit([array count], options, indexes, ^(NSUInteger index, BOOL *stop) {
         if (test([array objectAtIndex:index], index, stop)) [found addIndex:index];
@@ -250,13 +259,17 @@ static NSIndexSet *all(NSArray *array, NSIndexSet *indexes, NSEnumerationOptions
 @end
 
 @implementation NSArray (NSDeprecated)
-- (void)getObjects:(id *)objects { [self getObjects:objects range:NSMakeRange(0, [self count])]; }
+- (void)getObjects:(id *)objects {
+    [self getObjects:objects range:NSMakeRange(0, [self count])];
+}
 @end
 
 #pragma mark Making
 
 @implementation NSArray (NSArrayCreation)
-- (instancetype)initWithObjects:(const id[])objects count:(NSUInteger)count { ABSTRACT; }
+- (instancetype)initWithObjects:(const id[])objects count:(NSUInteger)count {
+    ABSTRACT;
+}
 
 - (instancetype)initWithObjects:(id)first, ... {
     GATHER(first, objects, count);
@@ -264,7 +277,9 @@ static NSIndexSet *all(NSArray *array, NSIndexSet *indexes, NSEnumerationOptions
     free(objects);
     return self;
 }
-- (instancetype)initWithArray:(NSArray *)array { return [self initWithArray:array copyItems:NO]; }
+- (instancetype)initWithArray:(NSArray *)array {
+    return [self initWithArray:array copyItems:NO];
+}
 - (instancetype)initWithArray:(NSArray *)array copyItems:(BOOL)copy {
     NSUInteger count = [array count];
     id *objects = _NSRoom(count);
@@ -274,8 +289,12 @@ static NSIndexSet *all(NSArray *array, NSIndexSet *indexes, NSEnumerationOptions
     free(objects);
     return self;
 }
-+ (instancetype)array { return [[[self alloc] init] autorelease]; }
-+ (instancetype)arrayWithObject:(id)object { return [[[self alloc] initWithObjects:&object count:1] autorelease]; }
++ (instancetype)array {
+    return [[[self alloc] init] autorelease];
+}
++ (instancetype)arrayWithObject:(id)object {
+    return [[[self alloc] initWithObjects:&object count:1] autorelease];
+}
 + (instancetype)arrayWithObjects:(const id[])objects count:(NSUInteger)count {
     return [[[self alloc] initWithObjects:objects count:count] autorelease];
 }
@@ -285,27 +304,31 @@ static NSIndexSet *all(NSArray *array, NSIndexSet *indexes, NSEnumerationOptions
     free(objects);
     return made;
 }
-+ (instancetype)arrayWithArray:(NSArray *)array { return [[[self alloc] initWithArray:array] autorelease]; }
++ (instancetype)arrayWithArray:(NSArray *)array {
+    return [[[self alloc] initWithArray:array] autorelease];
+}
 @end
 
 // Those that are made here are of classes of their own, so that one can be told from the other: an array of
 // CoreFoundation's is of one class whether it can change or not.
 #define KEPT_ARRAY \
-    - (void)dealloc { \
+    -(void)dealloc { \
         if (kept) CFRelease(kept); \
         [super dealloc]; \
     } \
-    - (NSUInteger)count { return (NSUInteger)CFArrayGetCount(kept); } \
-    - (id)objectAtIndex:(NSUInteger)index { \
+    -(NSUInteger)count { \
+        return (NSUInteger)CFArrayGetCount(kept); \
+    } \
+    -(id)objectAtIndex : (NSUInteger)index { \
         CHECK_INDEX(index, (NSUInteger)CFArrayGetCount(kept)); \
         return (id)CFArrayGetValueAtIndex(kept, (CFIndex)index); \
     } \
-    - (void)getObjects:(id *)objects range:(NSRange)range { \
+    -(void)getObjects : (id *)objects range : (NSRange)range { \
         CHECK_RANGE(range, (NSUInteger)CFArrayGetCount(kept)); \
         CFArrayGetValues(kept, CF_RANGE(range), (const void **)objects); \
     } \
-    - (NSUInteger)countByEnumeratingWithState:(NSFastEnumerationState *)state objects:(id *)buffer \
-                                        count:(NSUInteger)length { \
+    -(NSUInteger)countByEnumeratingWithState : (NSFastEnumerationState *)state objects : (id *)buffer count \
+        : (NSUInteger)length { \
         return [(id)kept countByEnumeratingWithState:state objects:buffer count:length]; \
     }
 
@@ -320,8 +343,12 @@ KEPT_ARRAY
     kept = CFArrayCreate(NULL, (const void **)objects, (CFIndex)count, &kCFTypeArrayCallBacks);
     return self;
 }
-- (instancetype)init { return [self initWithObjects:NULL count:0]; }
-- (id)copyWithZone:(NSZone *)zone { return [self retain]; }
+- (instancetype)init {
+    return [self initWithObjects:NULL count:0];
+}
+- (id)copyWithZone:(NSZone *)zone {
+    return [self retain];
+}
 @end
 
 @interface __NSArrayM : NSMutableArray {
@@ -334,7 +361,9 @@ KEPT_ARRAY
     kept = CFArrayCreateMutable(NULL, 0, &kCFTypeArrayCallBacks);
     return self;
 }
-- (instancetype)init { return [self initWithCapacity:0]; }
+- (instancetype)init {
+    return [self initWithCapacity:0];
+}
 - (void)insertObject:(id)object atIndex:(NSUInteger)index {
     CHECK(object, "the object is nil");
     CHECK_INDEX(index, (NSUInteger)CFArrayGetCount(kept) + 1);
@@ -353,19 +382,27 @@ KEPT_ARRAY
     CHECK_INDEX(index, (NSUInteger)CFArrayGetCount(kept));
     CFArraySetValueAtIndex(kept, (CFIndex)index, object);
 }
-- (void)removeAllObjects { CFArrayRemoveAllValues(kept); }
+- (void)removeAllObjects {
+    CFArrayRemoveAllValues(kept);
+}
 @end
 
 @implementation NSArray (NSCluster)
 CLUSTER(NSArray, __NSArrayI, NSMutableArray, __NSArrayM)
-- (id)copyWithZone:(NSZone *)zone { return [[NSArray alloc] initWithArray:self]; }
-- (id)mutableCopyWithZone:(NSZone *)zone { return [[NSMutableArray alloc] initWithArray:self]; }
+- (id)copyWithZone:(NSZone *)zone {
+    return [[NSArray alloc] initWithArray:self];
+}
+- (id)mutableCopyWithZone:(NSZone *)zone {
+    return [[NSMutableArray alloc] initWithArray:self];
+}
 @end
 
 #pragma mark Arrays that change
 
 @implementation NSMutableArray (NSExtendedMutableArray)
-- (instancetype)initWithCapacity:(NSUInteger)capacity { return [self init]; }
+- (instancetype)initWithCapacity:(NSUInteger)capacity {
+    return [self init];
+}
 - (instancetype)initWithObjects:(const id[])objects count:(NSUInteger)count {
     if ((self = [self initWithCapacity:count]))
         for (NSUInteger index = 0; index < count; index++) [self addObject:objects[index]];
@@ -380,13 +417,17 @@ CLUSTER(NSArray, __NSArrayI, NSMutableArray, __NSArrayM)
     for (NSUInteger index = NSMaxRange(range); index > range.location; index--)
         if ([object isEqual:[self objectAtIndex:index - 1]]) [self removeObjectAtIndex:index - 1];
 }
-- (void)removeObject:(id)object { [self removeObject:object inRange:NSMakeRange(0, [self count])]; }
+- (void)removeObject:(id)object {
+    [self removeObject:object inRange:NSMakeRange(0, [self count])];
+}
 - (void)removeObjectIdenticalTo:(id)object inRange:(NSRange)range {
     CHECK_RANGE(range, [self count]);
     for (NSUInteger index = NSMaxRange(range); index > range.location; index--)
         if ([self objectAtIndex:index - 1] == object) [self removeObjectAtIndex:index - 1];
 }
-- (void)removeObjectIdenticalTo:(id)object { [self removeObjectIdenticalTo:object inRange:NSMakeRange(0, [self count])]; }
+- (void)removeObjectIdenticalTo:(id)object {
+    [self removeObjectIdenticalTo:object inRange:NSMakeRange(0, [self count])];
+}
 - (void)removeObjectsInArray:(NSArray *)array {
     NSSet *gone = [NSSet setWithArray:array];
     for (NSUInteger index = [self count]; index; index--)
@@ -411,7 +452,9 @@ CLUSTER(NSArray, __NSArrayI, NSMutableArray, __NSArrayM)
 - (void)replaceObjectsInRange:(NSRange)range withObjectsFromArray:(NSArray *)array {
     [self replaceObjectsInRange:range withObjectsFromArray:array range:NSMakeRange(0, [array count])];
 }
-- (void)setArray:(NSArray *)array { [self replaceObjectsInRange:NSMakeRange(0, [self count]) withObjectsFromArray:array]; }
+- (void)setArray:(NSArray *)array {
+    [self replaceObjectsInRange:NSMakeRange(0, [self count]) withObjectsFromArray:array];
+}
 - (void)insertObjects:(NSArray *)objects atIndexes:(NSIndexSet *)indexes {
     CHECK([objects count] == [indexes count], "there are not as many objects as indexes");
     __block NSUInteger next = 0;
@@ -435,8 +478,12 @@ CLUSTER(NSArray, __NSArrayI, NSMutableArray, __NSArrayM)
 - (void)sortUsingFunction:(NSInteger (*)(id, id, void *))compare context:(void *)context {
     [self setArray:[self sortedArrayUsingFunction:compare context:context]];
 }
-- (void)sortUsingSelector:(SEL)compare { [self setArray:[self sortedArrayUsingSelector:compare]]; }
-- (void)sortUsingComparator:(NSComparator)comparator { [self setArray:[self sortedArrayUsingComparator:comparator]]; }
+- (void)sortUsingSelector:(SEL)compare {
+    [self setArray:[self sortedArrayUsingSelector:compare]];
+}
+- (void)sortUsingComparator:(NSComparator)comparator {
+    [self setArray:[self sortedArrayUsingComparator:comparator]];
+}
 - (void)sortWithOptions:(NSSortOptions)options usingComparator:(NSComparator)comparator {
     [self setArray:[self sortedArrayWithOptions:options usingComparator:comparator]];
 }
