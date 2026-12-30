@@ -30,6 +30,15 @@ Text for upstream:
 > For those of East Asia that is half of what is needed, so `CFStringCreateExternalRepresentation` fails for
 > `CFSTR("\uAC08")` in `kCFStringEncodingDOSKorean`. ICU knows the size, so ask it.
 
+## swift-corelibs-foundation/0003-send-messages-to-objective-c-objects-on-macos.patch
+
+The published source still says at each place which message goes to an object that is not a value of its own, and the
+macros that send it are empty. The patch fills them, and takes back the few places that were left out or commented
+out: `CFRetain`, `CFRelease` and the others that take any value, `CFArrayGetValueAtIndex`, and the copies of strings.
+A value gets its class when it is made, constant values have theirs from the linker, and weak references end with the
+value. Three checks of a changeable string looked into the object without asking whose it is. The messages and the
+classes are in `corefoundation/`, and are written here. This is about GalapagOS and is not to be offered upstream.
+
 ## CF/0001-bring-cfmachport-to-the-newer-corefoundation.patch
 
 The Swift project leaves `CFMachPort.c` out, and the run loop on macOS stands on it. The patch replaces what the

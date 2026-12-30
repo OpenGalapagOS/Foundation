@@ -17,7 +17,8 @@ import bench  # noqa: E402
 
 def run(processor, source):
     with tempfile.TemporaryDirectory() as folder:
-        library = bench.compiled(processor, source, folder, "-fconstant-cfstrings", "-framework", "CoreFoundation")
+        library = bench.compiled(processor, source, folder, "-fconstant-cfstrings", "-framework", "CoreFoundation",
+                                 "-I", str(HERE.parent / "corefoundation"))
         return bench.Bench(processor, library, folder).run()
 
 

@@ -37,6 +37,10 @@ pull request.
 - **`build.py check` before every pull request.** It builds, compares what is missing with `missing.txt`, and runs
   `tests/programs/`. The bench, the compiler's settings and the checks of the files are Libsystem's, so a change to
   them is made there first and its commit is taken into `revision`.
+- **A value of CoreFoundation has the class that `__CFBridgeClasses` in `corefoundation/object.m` gives its type.**
+  `CF_IS_OBJC` compares with it: any other class means that the function sends a message instead. So a method of a
+  `__NSCF` class may call the function for the same thing, and one of `NSString` or `NSArray` may not, because the
+  function would send that message again. `corefoundation/objects.h` has every message CoreFoundation sends.
 - **An app is bound to the names and the class layouts**, not only to the interface. A test compares them.
 - **Foundation passes on CoreAutoLayout's names**, and CoreAutoLayout uses Foundation. So the two
   repositories cannot be built one whole after the other: the order is by library.

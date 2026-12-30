@@ -24,7 +24,10 @@ version of each is pinned.
   collections, numbers, dates, languages and property lists give the right answers on both, called in
   Libsystem's bench on Linux (`tests/`). Run loops and streams are built and have not been tried: they need a
   kernel. `missing.txt` has the 199 names its headers have and nothing defines yet.
-- Its values are **not objects of Objective-C yet**, so a `CFString` is no `NSString`. That comes next.
+- Its **strings, arrays, dictionaries, sets, numbers, data, dates and null are objects of Objective-C too**, and an
+  object of a program's own class can be given to CoreFoundation's functions. A `CFString` takes `NSString`'s
+  messages, and so do `@"text"`, `@[ ]`, `@{ }` and `@1`. The classes have the messages that CoreFoundation sends and
+  the most common ones. Errors, locales, URLs, streams and the rest are still values without a class of their own.
 - **Foundation, CFNetwork and Combine** are not written yet. CFNetwork comes last, with the first apps that have
   windows.
 
@@ -44,7 +47,7 @@ files go, and how to use a Libsystem that is there already.
 | `revision` | the commits of GalapagOS, whose pins are used, and of Libsystem |
 | `tools/frameworks.py` | the files and the settings of each library. The tools that compile, link and check are Libsystem's |
 | `patches/` | the changes to the sources, one folder for each |
-| `corefoundation/` | our own files of CoreFoundation |
+| `corefoundation/` | our own files of CoreFoundation, with the classes its values are of |
 | `missing.txt` | what the headers name and nothing defines yet |
 | `tests/programs/` | programs for macOS that call the built files |
 | `licences/` | the text of ICU's licence, which its source does not have |
