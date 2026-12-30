@@ -164,8 +164,9 @@ static NSUInteger enumerate(NSFastEnumerationState *state, NSEnumerator *(^start
 #define CHANGING ((CFMutableArrayRef)self)
 #define CHANGE CHECK(__CFArrayCanChange(ARRAY(self)), "the array can not change")
 #define BELOW(index, limit) CHECK_RANGE((index) < (limit), "the index is beyond the end")
-#define WITHIN(range) CHECK_RANGE((range).location <= [self count] && (range).length <= [self count] - (range).location, \
-                            "the range is beyond the end")
+#define WITHIN(range) \
+    CHECK_RANGE((range).location <= [self count] && (range).length <= [self count] - (range).location, \
+                "the range is beyond the end")
 
 @implementation __NSCFArray
 COUNTED_BY_COREFOUNDATION
@@ -267,7 +268,8 @@ DESCRIBED_BY_COREFOUNDATION
     id *keys = room(count);
     [self getObjects:NULL andKeys:keys];
     BOOL stop = NO;
-    for (NSUInteger index = 0; index < count && !stop; index++) block(keys[index], [self objectForKey:keys[index]], &stop);
+    for (NSUInteger index = 0; index < count && !stop; index++)
+        block(keys[index], [self objectForKey:keys[index]], &stop);
     free(keys);
 }
 - (NSUInteger)countByEnumeratingWithState:(NSFastEnumerationState *)state objects:(id *)objects

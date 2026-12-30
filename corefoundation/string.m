@@ -185,8 +185,9 @@ static CFMutableStringRef copiedWhole(NSString *string) { return copied(string, 
 @interface __NSCFString : NSMutableString
 @end
 #define CHANGE CHECK(__CFStringCanChange(STRING(self)), "the string can not change")
-#define WITHIN(range) CHECK_RANGE((range).location <= [self length] && (range).length <= [self length] - (range).location, \
-                            "the range is beyond the end")
+#define WITHIN(range) \
+    CHECK_RANGE((range).location <= [self length] && (range).length <= [self length] - (range).location, \
+                "the range is beyond the end")
 
 @implementation __NSCFString
 COUNTED_BY_COREFOUNDATION
@@ -244,7 +245,8 @@ COMPARED_BY_COREFOUNDATION
                                  options:(NSStringCompareOptions)options range:(NSRange)range {
     CHANGE;
     WITHIN(range);
-    return (NSUInteger)CFStringFindAndReplace(CHANGING(self), STRING(target), STRING(replacement), RANGE(range), options);
+    return (NSUInteger)CFStringFindAndReplace(CHANGING(self), STRING(target), STRING(replacement), RANGE(range),
+                                              options);
 }
 - (void)_cfCapitalize:(const void *)locale { CHANGE; CFStringCapitalize(CHANGING(self), locale); }
 - (void)_cfLowercase:(const void *)locale { CHANGE; CFStringLowercase(CHANGING(self), locale); }

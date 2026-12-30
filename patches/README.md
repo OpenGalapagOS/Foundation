@@ -13,7 +13,7 @@ and applies the patches.
 
 The published source is made to stand on the Swift runtime. Its headers choose that by themselves, and with it
 another layout of every value than macOS has. The patch turns the choice around. Where the source still has
-Objective-C for macOS, the C beside it is taken, because every file is compiled as C. `CFXMLParser` is not in the
+Objective-C for macOS, the C beside it is taken. Patch 0003 brings a part of it back. `CFXMLParser` is not in the
 source, so its two classes are left out of the table. `CFLog` writes to the new log in place of the old one, which
 nothing here has. This is about GalapagOS and is not to be offered upstream.
 

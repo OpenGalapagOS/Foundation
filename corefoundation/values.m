@@ -199,8 +199,9 @@ NOT_COUNTED
 
 #define DATA(object) ((CFDataRef)(object))
 #define RANGE(range) CFRangeMake((CFIndex)(range).location, (CFIndex)(range).length)
-#define WITHIN(range) CHECK_RANGE((range).location <= [self length] && (range).length <= [self length] - (range).location, \
-                            "the range is beyond the end")
+#define WITHIN(range) \
+    CHECK_RANGE((range).location <= [self length] && (range).length <= [self length] - (range).location, \
+                "the range is beyond the end")
 
 @implementation NSData
 - (NSUInteger)length { ABSTRACT; }

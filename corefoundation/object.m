@@ -69,7 +69,8 @@ static void uncaught(id object) {
 static CFStringRef named(id object, SEL message) {
     Class class = object_getClass(object);
     return CFStringCreateWithFormat(NULL, NULL, CFSTR("%c[%s %s]"), class_isMetaClass(class) ? '+' : '-',
-                                    class_getName(class_isMetaClass(class) ? (Class)object : class), sel_getName(message));
+                                    class_getName(class_isMetaClass(class) ? (Class)object : class),
+                                    sel_getName(message));
 }
 
 CF_EXPORT void _CFRuntimeBridgeTypeToClass(CFTypeID type, const void *class);
