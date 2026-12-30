@@ -116,6 +116,7 @@ COUNTED_BY_COREFOUNDATION
 KNOWN_BY_COREFOUNDATION
 COMPARED_BY_COREFOUNDATION
 DESCRIBED_BY_COREFOUNDATION
+- (NSString *)description { return [(id)CFCopyDescription((CFTypeRef)self) autorelease]; }
 @end
 
 @implementation NSNull

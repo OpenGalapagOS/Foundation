@@ -8,6 +8,10 @@ CF_PRIVATE Boolean __CFStringCanChange(CFStringRef value);
 #define CHANGING(object) ((CFMutableStringRef)(object))
 #define RANGE(range) CFRangeMake((CFIndex)(range).location, (CFIndex)(range).length)
 
+static CFStringCompareFlags flags(NSStringCompareOptions options) {
+    return (options & ~(NSStringCompareOptions)NSLiteralSearch) | (options & NSLiteralSearch ? 0 : kCFCompareNonliteral);
+}
+
 // The same characters as a string of CoreFoundation's own.
 static CFMutableStringRef copied(NSString *string, NSRange range) {
     CFMutableStringRef copy = CFStringCreateMutable(NULL, 0);
@@ -42,7 +46,10 @@ static CFMutableStringRef copiedWhole(NSString *string) { return copied(string, 
     return string && [self length] == [string length] &&
            CFStringCompare(STRING(self), STRING(string), 0) == kCFCompareEqualTo;
 }
-- (NSComparisonResult)compare:(NSString *)string { return CFStringCompare(STRING(self), STRING(string), 0); }
+- (NSComparisonResult)compare:(NSString *)string {
+    CHECK(string, "there is no string to compare with");
+    return CFStringCompare(STRING(self), STRING(string), flags(0));
+}
 
 - (id)copyWithZone:(struct _NSZone *)zone { return (id)[self _createSubstringWithRange:NSMakeRange(0, [self length])]; }
 - (id)mutableCopyWithZone:(struct _NSZone *)zone { return (id)copiedWhole(self); }
@@ -69,7 +76,7 @@ static CFMutableStringRef copiedWhole(NSString *string) { return copied(string, 
 - (BOOL)hasPrefix:(NSString *)string { return CFStringHasPrefix(STRING(self), STRING(string)); }
 - (BOOL)hasSuffix:(NSString *)string { return CFStringHasSuffix(STRING(self), STRING(string)); }
 - (NSRange)rangeOfString:(NSString *)string {
-    CFRange found = CFStringFind(STRING(self), STRING(string), 0);
+    CFRange found = CFStringFind(STRING(self), STRING(string), flags(0));
     return found.location == kCFNotFound ? NSMakeRange(NSNotFound, 0)
                                          : NSMakeRange((NSUInteger)found.location, (NSUInteger)found.length);
 }
@@ -168,7 +175,7 @@ static CFMutableStringRef copiedWhole(NSString *string) { return copied(string, 
 - (NSUInteger)replaceOccurrencesOfString:(NSString *)target withString:(NSString *)replacement
                                  options:(NSStringCompareOptions)options range:(NSRange)range {
     CFIndex count;
-    BY_COPY(count = CFStringFindAndReplace(copy, STRING(target), STRING(replacement), RANGE(range), options));
+    BY_COPY(count = CFStringFindAndReplace(copy, STRING(target), STRING(replacement), RANGE(range), flags(options)));
     return (NSUInteger)count;
 }
 - (void)_cfCapitalize:(const void *)locale { BY_COPY(CFStringCapitalize(copy, locale)); }
@@ -246,7 +253,7 @@ COMPARED_BY_COREFOUNDATION
     CHANGE;
     WITHIN(range);
     return (NSUInteger)CFStringFindAndReplace(CHANGING(self), STRING(target), STRING(replacement), RANGE(range),
-                                              options);
+                                              flags(options));
 }
 - (void)_cfCapitalize:(const void *)locale { CHANGE; CFStringCapitalize(CHANGING(self), locale); }
 - (void)_cfLowercase:(const void *)locale { CHANGE; CFStringLowercase(CHANGING(self), locale); }
