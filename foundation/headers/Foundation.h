@@ -24,7 +24,9 @@
 #import <Foundation/NSNotification.h>
 #import <Foundation/NSNull.h>
 #import <Foundation/NSOrderedSet.h>
+#import <Foundation/NSPathUtilities.h>
 #import <Foundation/NSSet.h>
 #import <Foundation/NSString.h>
 #import <Foundation/NSTimeZone.h>
+#import <Foundation/NSURL.h>
 #import <Foundation/NSValue.h>

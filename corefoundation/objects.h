@@ -381,7 +381,10 @@ CF_EXPORT NSString *const NSInternalInconsistencyException;
 - (CFTimeInterval)_nextDaylightSavingTimeTransitionAfterAbsoluteTime:(CFAbsoluteTime)time;
 @end
 
-@interface NSURL : NSObject
+@interface NSURL : NSObject {
+    const struct __CFURL *_url;
+}
+- (instancetype)_initWithURL:(CFURLRef)url;
 - (NSURL *)absoluteURL;
 - (NSURL *)baseURL;
 - (NSString *)relativeString;

@@ -68,3 +68,7 @@ __attribute__((visibility("hidden"))) void _NSSort(id *objects, NSUInteger count
 // Text of what a collection holds, as a property list of old.
 __attribute__((visibility("hidden"))) void _NSWrite(NSMutableString *text, id object, id locale, NSUInteger level);
 __attribute__((visibility("hidden"))) void _NSIndent(NSMutableString *text, NSUInteger level);
+
+@interface NSURL (CoreFoundation)
+- (instancetype)_initWithURL:(CFURLRef)url;
+@end
