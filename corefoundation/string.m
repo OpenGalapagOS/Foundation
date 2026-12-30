@@ -217,8 +217,18 @@ static CFMutableStringRef copiedWhole(NSString *string) { return copied(string, 
                               withString:(NSString *)replacement
                                  options:(NSStringCompareOptions)options
                                    range:(NSRange)range {
-    CFIndex count;
-    BY_COPY(count = CFStringFindAndReplace(copy, STRING(target), STRING(replacement), RANGE(range), flags(options)));
+    CFArrayRef places =
+        CFStringCreateArrayWithFindResults(NULL, STRING(self), STRING(target), RANGE(range), flags(options));
+    if (!places) return 0;
+    // From the last to the first, and nothing between them, because what is between may have attributes.
+    CFIndex count = CFArrayGetCount(places);
+    BOOL backwards = (options & kCFCompareBackwards) != 0;
+    for (CFIndex one = 0; one < count; one++) {
+        const CFRange *place = CFArrayGetValueAtIndex(places, backwards ? one : count - 1 - one);
+        [self replaceCharactersInRange:NSMakeRange((NSUInteger)place->location, (NSUInteger)place->length)
+                            withString:replacement];
+    }
+    CFRelease(places);
     return (NSUInteger)count;
 }
 - (void)_cfCapitalize:(const void *)locale {

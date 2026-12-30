@@ -9,6 +9,7 @@
 #import <Foundation/NSObject.h>
 #import <Foundation/FoundationErrors.h>
 #import <Foundation/NSArray.h>
+#import <Foundation/NSAttributedString.h>
 #import <Foundation/NSAutoreleasePool.h>
 #import <Foundation/NSCalendar.h>
 #import <Foundation/NSCharacterSet.h>

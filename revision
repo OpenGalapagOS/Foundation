@@ -4,4 +4,4 @@ galapagos_url=https://github.com/OpenGalapagOS/GalapagOS
 galapagos_revision=f1fe3b676da81f3161cc6909595896d21dcf911d
 # The base everything here is compiled against and linked with.
 libsystem_url=https://github.com/OpenGalapagOS/Libsystem
-libsystem_revision=ba6a990e78bc4aa9959cef7b9a78f71f16526bae
+libsystem_revision=62c37cc21d3e3ac5ea1f000b18b9ddba22607e1d

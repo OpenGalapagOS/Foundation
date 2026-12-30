@@ -276,6 +276,8 @@ CF_EXPORT NSString *const NSInternalInconsistencyException;
 @interface NSAttributedString : NSObject
 - (NSUInteger)length;
 - (NSString *)string;
+- (BOOL)isEqualToAttributedString:(NSAttributedString *)other;
+- (NSAttributedString *)attributedSubstringFromRange:(NSRange)range;
 - (CFAttributedStringRef)_createAttributedSubstringWithRange:(NSRange)range;
 - (NSDictionary *)attributesAtIndex:(NSUInteger)index effectiveRange:(NSRange *)range;
 - (NSDictionary *)attributesAtIndex:(NSUInteger)index longestEffectiveRange:(NSRange *)range
