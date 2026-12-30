@@ -1,0 +1,67 @@
+Give enough room for encodings with more than one byte for a character
+
+Licence: Apache License 2.0 with the Runtime Library Exception, as the files it changes.
+
+diff --git a/Sources/CoreFoundation/CFICUConverters.c b/Sources/CoreFoundation/CFICUConverters.c
+index 06d8f1a..cdf22e0 100644
+--- a/Sources/CoreFoundation/CFICUConverters.c
++++ b/Sources/CoreFoundation/CFICUConverters.c
+@@ -409,6 +409,20 @@ CF_PRIVATE CFIndex __CFStringEncodingICUCharLength(const char *icuName, uint32_t
+     return (__CFStringEncodingICUToUnicode(icuName, flags, bytes, numBytes, NULL, NULL, 0, &usedCharLen) == kCFStringEncodingConversionSuccess ? usedCharLen : 0);
+ }
+ 
++CF_PRIVATE CFIndex __CFStringEncodingICUMaximumByteLength(const char *icuName, CFIndex numChars) {
++    UErrorCode errorCode = U_ZERO_ERROR;
++    UConverter *converter = ucnv_open(icuName, &errorCode);
++    CFIndex most = 1;
++
++    if (NULL != converter) {
++        most = ucnv_getMaxCharSize(converter);
++        ucnv_close(converter);
++    }
++    if (1 == most) return numChars;
++    // The same as UCNV_GET_MAX_BYTES_FOR_STRING. The ten are for what is written between the characters.
++    return (numChars > (LONG_MAX / most) - 10) ? kCFNotFound : (numChars + 10) * most;
++}
++
+ CF_PRIVATE CFIndex __CFStringEncodingICUByteLength(const char *icuName, uint32_t flags, const UniChar *characters, CFIndex numChars) {
+     CFIndex usedByteLen;
+     return (__CFStringEncodingICUToBytes(icuName, flags, characters, numChars, NULL, NULL, 0, &usedByteLen) == kCFStringEncodingConversionSuccess ? usedByteLen : 0);
+diff --git a/Sources/CoreFoundation/CFString.c b/Sources/CoreFoundation/CFString.c
+index 9af2372..edf23e5 100644
+--- a/Sources/CoreFoundation/CFString.c
++++ b/Sources/CoreFoundation/CFString.c
+@@ -24,6 +24,7 @@
+ #include "CFError_Private.h"
+ #include "CFInternal.h"
+ #include "CFUniCharPriv.h"
++#include "CFICUConverters.h"
+ #include "CFString_Internal.h"
+ #include "CFRuntime_Internal.h"
+ #include <assert.h>
+@@ -498,8 +499,11 @@ CFIndex CFStringGetMaximumSizeForEncoding(CFIndex length, CFStringEncoding encod
+         case kCFStringEncodingASCII:
+             return length / sizeof(uint8_t);
+ 
+-        default:
+-            return length / sizeof(uint8_t);
++        default: {
++            // Many of the others take more than one byte for a character.
++            const char *name = __CFStringEncodingGetICUName(encoding);
++            return name ? __CFStringEncodingICUMaximumByteLength(name, length) : length;
++        }
+     }
+ }
+ 
+diff --git a/Sources/CoreFoundation/internalInclude/CFICUConverters.h b/Sources/CoreFoundation/internalInclude/CFICUConverters.h
+index a9f6639..0c8af55 100644
+--- a/Sources/CoreFoundation/internalInclude/CFICUConverters.h
++++ b/Sources/CoreFoundation/internalInclude/CFICUConverters.h
+@@ -20,6 +20,7 @@ CF_PRIVATE CFStringEncoding __CFStringEncodingGetFromICUName(const char *icuName
+ CF_PRIVATE CFIndex __CFStringEncodingICUToBytes(const char *icuName, uint32_t flags, const UniChar *characters, CFIndex numChars, CFIndex *usedCharLen, uint8_t *bytes, CFIndex maxByteLen, CFIndex *usedByteLen);
+ CF_PRIVATE CFIndex __CFStringEncodingICUToUnicode(const char *icuName, uint32_t flags, const uint8_t *bytes, CFIndex numBytes, CFIndex *usedByteLen, UniChar *characters, CFIndex maxCharLen, CFIndex *usedCharLen);
+ CF_PRIVATE CFIndex __CFStringEncodingICUCharLength(const char *icuName, uint32_t flags, const uint8_t *bytes, CFIndex numBytes);
++CF_PRIVATE CFIndex __CFStringEncodingICUMaximumByteLength(const char *icuName, CFIndex numChars);
+ CF_PRIVATE CFIndex __CFStringEncodingICUByteLength(const char *icuName, uint32_t flags, const UniChar *characters, CFIndex numChars);
+ 
+ // The caller is responsible for freeing the memory (use CFAllocatorDeallocate)

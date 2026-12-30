@@ -32,7 +32,7 @@ ICU_FLAGS = """-Os -std=c++17 -fvisibility=hidden -DU_ATTRIBUTE_DEPRECATED= -DU_
     -DU_COMBINED_IMPLEMENTATION -DU_COMMON_IMPLEMENTATION -DU_I18N_IMPLEMENTATION -DU_IO_IMPLEMENTATION
     -DICU_DATA_DIR="/usr/share/icu/" -DUSE_PACKAGE_DATA=1 -DAPPLE_ICU_CHANGES=1 -DUCHAR_TYPE=char16_t""".split()
 # Those of swift-corelibs-foundation's, without the Swift runtime under the objects.
-CF_FLAGS = """-Os -std=gnu11 -fblocks -fno-common -fexceptions -fconstant-cfstrings -fdollars-in-identifiers
+CF_FLAGS = """-Os -std=gnu11 -fno-strict-aliasing -fblocks -fno-common -fexceptions -fconstant-cfstrings -fdollars-in-identifiers
     -DCF_BUILDING_CF=1 -DDEPLOYMENT_RUNTIME_OBJC=1 -DDEPLOYMENT_ENABLE_LIBDISPATCH=1 -DHAVE_STRUCT_TIMESPEC
     -DSWIFT_CORELIBS_FOUNDATION_HAS_THREADS -DINCLUDE_OBJC=1""".split()
 

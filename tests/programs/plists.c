@@ -74,9 +74,11 @@ int bench_main(void)
 	url("../c?d=e#f", "https://example.com/a/b/x", "https://example.com/a/c?d=e#f");
 	url("//other.example/", "https://example.com/a", "https://other.example/");
 	CFURLRef file = CFURLCreateWithFileSystemPath(NULL, CFSTR("/Library/글꼴 a"), kCFURLPOSIXPathStyle, true);
-	CHECK(CFEqual(CFURLGetString(file), CFSTR("file:///Library/%EA%B8%80%EA%BC%B4%20a/")));
+	// A path of macOS has each letter in its parts.
+	CHECK(CFEqual(CFURLGetString(file),
+	    CFSTR("file:///Library/%E1%84%80%E1%85%B3%E1%86%AF%E1%84%81%E1%85%A9%E1%86%AF%20a/")));
 	CFStringRef last = CFURLCopyLastPathComponent(file);
-	CHECK(CFEqual(last, CFSTR("글꼴 a")));
+	CHECK(CFStringCompare(last, CFSTR("글꼴 a"), kCFCompareNonliteral) == kCFCompareEqualTo);
 	CFRelease(last);
 	CFRelease(file);
 	return bench_wrong;
