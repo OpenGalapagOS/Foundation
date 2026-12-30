@@ -18,6 +18,8 @@ from builder import Builder, Unit
 
 ICU = "/usr/lib/libicucore.A.dylib"
 FRAMEWORKS = "/System/Library/Frameworks"
+# The letter in the path that apps are bound to, where it is not A.
+VERSIONS = {"Foundation": "C"}
 # The headers a program gets with <CoreFoundation/CoreFoundation.h>. The others are for the system's own
 # parts, as on macOS.
 PUBLIC = """CoreFoundation CFBase CFAvailability CFTargetConditionals CFArray CFBag CFBinaryHeap CFBitVector
@@ -33,8 +35,8 @@ ICU_FLAGS = """-Os -std=c++17 -fvisibility=hidden -DU_ATTRIBUTE_DEPRECATED= -DU_
     -DICU_DATA_DIR="/usr/share/icu/" -DUSE_PACKAGE_DATA=1 -DAPPLE_ICU_CHANGES=1 -DUCHAR_TYPE=char16_t""".split()
 # Those of swift-corelibs-foundation's, without the Swift runtime under the objects.
 CF_FLAGS = """-Os -std=gnu11 -fno-strict-aliasing -fblocks -fno-common -fexceptions -fconstant-cfstrings
-    -fdollars-in-identifiers -DCF_BUILDING_CF=1 -DDEPLOYMENT_RUNTIME_OBJC=1 -DDEPLOYMENT_ENABLE_LIBDISPATCH=1 -DHAVE_STRUCT_TIMESPEC
-    -DSWIFT_CORELIBS_FOUNDATION_HAS_THREADS -DINCLUDE_OBJC=1""".split()
+    -fdollars-in-identifiers -DCF_BUILDING_CF=1 -DDEPLOYMENT_RUNTIME_OBJC=1 -DDEPLOYMENT_ENABLE_LIBDISPATCH=1
+    -DHAVE_STRUCT_TIMESPEC -DSWIFT_CORELIBS_FOUNDATION_HAS_THREADS -DINCLUDE_OBJC=1""".split()
 
 
 def pins(galapagos):
@@ -45,14 +47,19 @@ def pins(galapagos):
 def framework(tree, name):
     """The folders of a framework and the links into them, as they are on macOS."""
     top = pathlib.Path(f"{tree}{FRAMEWORKS}/{name}.framework")
-    (top / "Versions/A").mkdir(parents=True, exist_ok=True)
-    links = {"Versions/Current": "A"}
+    version = VERSIONS.get(name, "A")
+    (top / "Versions" / version).mkdir(parents=True, exist_ok=True)
+    links = {"Versions/Current": version}
     for part in ("Headers", "PrivateHeaders", "Modules", "Resources", name):
         links[part] = f"Versions/Current/{part}"
     for link, target in links.items():
         if not (top / link).is_symlink():
             (top / link).symlink_to(target)
-    return top / "Versions/A"
+    return top / "Versions" / version
+
+
+def installed(name):
+    return f"{FRAMEWORKS}/{name}.framework/Versions/{VERSIONS.get(name, 'A')}/{name}"
 
 
 class Frameworks:
@@ -79,6 +86,14 @@ class Frameworks:
         (into / "Modules/module.modulemap").write_text(
             'framework module CoreFoundation [extern_c] [system] {\n    umbrella header "CoreFoundation.h"\n'
             "    export *\n    module * { export * }\n}\n")
+        into = framework(self.b.sdk, "Foundation")
+        shutil.copytree(self.here / "foundation/headers", into / "Headers", dirs_exist_ok=True)
+        # The base is built with a few names in the place of these.
+        shutil.rmtree(self.b.sdk / "usr/local/include/Foundation")
+        (into / "Modules").mkdir(exist_ok=True)
+        (into / "Modules/module.modulemap").write_text(
+            'framework module Foundation [extern_c] [system] {\n    umbrella header "Foundation.h"\n'
+            "    export *\n    module * { export * }\n}\n")
         # ICU is for the system's own parts, and its headers are under the name its source has for them.
         shutil.copytree(self.icu / "include/_foundation_unicode",
                         self.b.sdk / "usr/local/include/_foundation_unicode", dirs_exist_ok=True)
@@ -99,7 +114,8 @@ class Frameworks:
             *sorted(self.cf.glob("*.c")), self.src / "CF/CFMachPort.c", *sorted(own.glob("*.[cm]")))]
         for unit in units:
             # Those that send messages.
-            if unit.source.suffix == ".c" and re.search(r"\bCF(TYPE)?_OBJC_\w*(DISPATCH|CALL)", unit.source.read_text()):
+            if unit.source.suffix == ".c" and re.search(r"\bCF(TYPE)?_OBJC_\w*(DISPATCH|CALL)",
+                                                        unit.source.read_text()):
                 unit.flags.extend(("-x", "objective-c", "-DOS_OBJECT_USE_OBJC=0"))
         # Inside, the headers are found by the framework's name in the source's own folder.
         named = self.b.obj / "named"
@@ -110,25 +126,40 @@ class Frameworks:
             *CF_FLAGS, "-include", str(own / "macos.h"),
             "-include", str(self.cf / "internalInclude/CoreFoundation_Prefix.h"),
             "-I", str(own), "-I", str(named), "-I", str(self.cf / "internalInclude"), "-I", str(self.cf / "include")])
-        into = framework(self.b.root, "CoreFoundation")
+        framework(self.b.root, "CoreFoundation")
         again = [line.split() for line in (self.cf / "SymbolAliases").read_text().splitlines()]
         # The compiler gives its strings a class by the second name.
         again.append(["_OBJC_CLASS_$___NSCFConstantString", "___CFConstantStringClassReference"])
         self.b.dylib("CoreFoundation", objects, self.b.root,
-                     f"{FRAMEWORKS}/CoreFoundation.framework/Versions/A/CoreFoundation", [
+                     installed("CoreFoundation"), [
                          "-Wl,-undefined,error",
                          *(f"-Wl,-alias,{pair[0]},{pair[1]}" for pair in again if len(pair) == 2),
                          *self.system, str(self.b.root / "usr/lib/libobjc.A.dylib"), str(self.b.root / ICU[1:])],
                      "4400", "150")
-        resources = into / "Resources"
-        resources.mkdir(exist_ok=True)
         text = (self.cf / "Info.plist").read_text().replace("$(EXECUTABLE_NAME)", "CoreFoundation")
-        (resources / "Info.plist").write_bytes(plistlib.dumps(plistlib.loads(
-            text.replace("$(CURRENT_PROJECT_VERSION)", "4400").encode())))
+        self.information("CoreFoundation", plistlib.loads(text.replace("$(CURRENT_PROJECT_VERSION)", "4400").encode()))
+
+    def information(self, name, properties):
+        resources = framework(self.b.root, name) / "Resources"
+        resources.mkdir(exist_ok=True)
+        (resources / "Info.plist").write_bytes(plistlib.dumps(properties))
+
+    def foundation(self):
+        units = [Unit(path, []) for path in sorted((self.here / "foundation").glob("*.m"))]
+        objects = self.b.compile("Foundation", units, "-Os -std=gnu11 -fblocks -fno-common -fobjc-exceptions".split())
+        # An app that is bound to Foundation finds the names of the two below through it.
+        self.b.dylib("Foundation", objects, self.b.root, installed("Foundation"), [
+            "-Wl,-undefined,error", *self.system, str(self.b.root / ICU[1:]),
+            *(f"-Wl,-reexport_library,{self.b.root}{path}"
+              for path in ("/usr/lib/libobjc.A.dylib", installed("CoreFoundation")))], "4400", "300")
+        self.information("Foundation", {
+            "CFBundleDevelopmentRegion": "en", "CFBundleExecutable": "Foundation",
+            "CFBundleIdentifier": "com.apple.Foundation", "CFBundleInfoDictionaryVersion": "6.0",
+            "CFBundleName": "Foundation", "CFBundlePackageType": "FMWK", "CFBundleVersion": "4400"})
 
     def checked(self):
         """What Libsystem checks of its files, for these."""
-        made = [ICU, f"{FRAMEWORKS}/CoreFoundation.framework/Versions/A/CoreFoundation"]
+        made = [ICU, installed("CoreFoundation"), installed("Foundation")]
         check.MAY_START |= set(made)
         looked = check.Check(self.b, {})
         contents = {}
@@ -189,7 +220,7 @@ def build(here, processor, work, base, galapagos, look):
     parts = Frameworks(here, builder)
     wrong = []
     try:
-        for step in (parts.headers, parts.libicucore, parts.corefoundation):
+        for step in (parts.headers, parts.libicucore, parts.corefoundation, parts.foundation):
             step()
         wrong = parts.checked() if look else []
     except Exception:  # noqa: BLE001: the summary is still written

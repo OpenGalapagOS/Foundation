@@ -232,7 +232,7 @@ index ba9c446..a1a1b0f 100644
                  if (NULL != func) {
                      func(cf);
 diff --git a/Sources/CoreFoundation/CFString.c b/Sources/CoreFoundation/CFString.c
-index edf23e5..76ca696 100644
+index edf23e5..ed0e37b 100644
 --- a/Sources/CoreFoundation/CFString.c
 +++ b/Sources/CoreFoundation/CFString.c
 @@ -654,7 +654,7 @@ CF_INLINE Boolean __CFCanUseLengthByte(CFIndex len) {
@@ -283,6 +283,15 @@ index edf23e5..76ca696 100644
  	    CFAssert1(0, __kCFLogAssertion, "Supplied bytes could not be converted specified encoding %ud", (unsigned int)encoding);
  	    return;
  	}
+@@ -5189,7 +5194,7 @@ void CFStringAppendFormat(CFMutableStringRef str, CFDictionaryRef formatOptions,
+ 
+ 
+ CFIndex CFStringFindAndReplace(CFMutableStringRef string, CFStringRef stringToFind, CFStringRef replacementString, CFRange rangeToSearch, CFStringCompareFlags compareOptions) {
+-    CF_OBJC_FUNCDISPATCHV(_kCFRuntimeIDCFString, CFIndex, (NSMutableString *)string, replaceOccurrencesOfString:(NSString *)stringToFind withString:(NSString *)replacementString options:(NSStringCompareOptions)compareOptions range:NSMakeRange(rangeToSearch.location, rangeToSearch.length));
++    CF_OBJC_FUNCDISPATCHV(_kCFRuntimeIDCFString, CFIndex, (NSMutableString *)string, replaceOccurrencesOfString:(NSString *)stringToFind withString:(NSString *)replacementString options:(compareOptions & ~kCFCompareNonliteral) | (compareOptions & kCFCompareNonliteral ? 0 : NSLiteralSearch) range:NSMakeRange(rangeToSearch.location, rangeToSearch.length));
+     CFRange foundRange;
+     Boolean backwards = ((compareOptions & kCFCompareBackwards) != 0);
+     UInt32 endIndex = rangeToSearch.location + rangeToSearch.length;
 @@ -6530,11 +6535,9 @@ static Boolean __CFStringFormatLocalizedNumber(CFMutableStringRef output, CFLoca
  }
  #endif

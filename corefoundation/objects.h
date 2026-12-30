@@ -16,6 +16,8 @@ CF_INLINE NSRange NSMakeRange(NSUInteger location, NSUInteger length) { return (
 
 // What these name is CoreFoundation's number for the same thing.
 typedef NSUInteger NSStringCompareOptions, NSCalendarUnit, NSTimeZoneNameStyle;
+// But for this one: a string compares equal characters as equal, and CoreFoundation the numbers of them.
+enum { NSLiteralSearch = 2 };
 typedef NSInteger NSComparisonResult;
 
 typedef struct {

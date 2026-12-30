@@ -29,8 +29,11 @@ static NSArray *listed(id *objects, NSUInteger count) {
 #pragma mark Enumerators
 
 @implementation NSEnumerator
-- (id)nextObject { ABSTRACT; }
-- (NSUInteger)countByEnumeratingWithState:(NSFastEnumerationState *)state objects:(id *)objects
+- (id)nextObject {
+    ABSTRACT;
+}
+- (NSUInteger)countByEnumeratingWithState:(NSFastEnumerationState *)state
+                                  objects:(id *)objects
                                     count:(NSUInteger)count {
     static unsigned long never;
     NSUInteger given = 0;
@@ -57,11 +60,13 @@ static NSArray *listed(id *objects, NSUInteger count) {
     [list release];
     [super dealloc];
 }
-- (id)nextObject { return next < [list count] ? [list objectAtIndex:next++] : nil; }
+- (id)nextObject {
+    return next < [list count] ? [list objectAtIndex:next++] : nil;
+}
 @end
 
 // A collection that does not know how to hand out its objects many at a time does so one after another.
-static NSUInteger enumerate(NSFastEnumerationState *state, NSEnumerator *(^start)(void), id *objects,
+static NSUInteger enumerate(NSFastEnumerationState *state, NSEnumerator * (^start)(void), id *objects,
                             NSUInteger count) {
     static unsigned long never;
     if (!state->state) {
@@ -83,12 +88,22 @@ static NSUInteger enumerate(NSFastEnumerationState *state, NSEnumerator *(^start
     return [(id)CFArrayCreate(NULL, (const void **)objects, (CFIndex)count, &kCFTypeArrayCallBacks) autorelease];
 }
 
-- (NSUInteger)count { ABSTRACT; }
-- (id)objectAtIndex:(NSUInteger)index { ABSTRACT; }
+- (NSUInteger)count {
+    ABSTRACT;
+}
+- (id)objectAtIndex:(NSUInteger)index {
+    ABSTRACT;
+}
 
-- (id)objectAtIndexedSubscript:(NSUInteger)index { return [self objectAtIndex:index]; }
-- (id)firstObject { return [self count] ? [self objectAtIndex:0] : nil; }
-- (id)lastObject { return [self count] ? [self objectAtIndex:[self count] - 1] : nil; }
+- (id)objectAtIndexedSubscript:(NSUInteger)index {
+    return [self objectAtIndex:index];
+}
+- (id)firstObject {
+    return [self count] ? [self objectAtIndex:0] : nil;
+}
+- (id)lastObject {
+    return [self count] ? [self objectAtIndex:[self count] - 1] : nil;
+}
 - (void)getObjects:(id *)objects range:(NSRange)range {
     for (NSUInteger index = 0; index < range.length; index++)
         objects[index] = [self objectAtIndex:range.location + index];
@@ -99,15 +114,24 @@ static NSUInteger enumerate(NSFastEnumerationState *state, NSEnumerator *(^start
         if ([object isEqual:[self objectAtIndex:index]]) return index;
     return NSNotFound;
 }
-- (BOOL)containsObject:(id)object { return [self indexOfObject:object] != NSNotFound; }
-- (NSEnumerator *)objectEnumerator { return [__NSListEnumerator over:self]; }
-- (NSUInteger)countByEnumeratingWithState:(NSFastEnumerationState *)state objects:(id *)objects
+- (BOOL)containsObject:(id)object {
+    return [self indexOfObject:object] != NSNotFound;
+}
+- (NSEnumerator *)objectEnumerator {
+    return [__NSListEnumerator over:self];
+}
+- (NSUInteger)countByEnumeratingWithState:(NSFastEnumerationState *)state
+                                  objects:(id *)objects
                                     count:(NSUInteger)count {
     return enumerate(state, ^{ return [self objectEnumerator]; }, objects, count);
 }
 
-- (CFTypeID)_cfTypeID { return CFArrayGetTypeID(); }
-- (NSUInteger)hash { return [self count]; }
+- (CFTypeID)_cfTypeID {
+    return CFArrayGetTypeID();
+}
+- (NSUInteger)hash {
+    return [self count];
+}
 - (BOOL)isEqual:(id)object {
     return object == self || (is(object, CFArrayGetTypeID()) && [self isEqualToArray:object]);
 }
@@ -118,25 +142,43 @@ static NSUInteger enumerate(NSFastEnumerationState *state, NSEnumerator *(^start
         if (![[self objectAtIndex:index] isEqual:[array objectAtIndex:index]]) return NO;
     return YES;
 }
-- (id)copyWithZone:(struct _NSZone *)zone { return (id)CFArrayCreateCopy(NULL, ARRAY(self)); }
-- (id)mutableCopyWithZone:(struct _NSZone *)zone { return (id)CFArrayCreateMutableCopy(NULL, 0, ARRAY(self)); }
+- (id)copyWithZone:(struct _NSZone *)zone {
+    return (id)CFArrayCreateCopy(NULL, ARRAY(self));
+}
+- (id)mutableCopyWithZone:(struct _NSZone *)zone {
+    return (id)CFArrayCreateMutableCopy(NULL, 0, ARRAY(self));
+}
 - (CFStringRef)_copyDescription {
     CFArrayRef copy = CFArrayCreateCopy(NULL, ARRAY(self));
     CFStringRef description = CFCopyDescription(copy);
     CFRelease(copy);
     return description;
 }
-- (NSString *)description { return [(id)[self _copyDescription] autorelease]; }
+- (NSString *)description {
+    return [(id)[self _copyDescription] autorelease];
+}
 @end
 
 @implementation NSMutableArray
-- (void)insertObject:(id)object atIndex:(NSUInteger)index { ABSTRACT; }
-- (void)removeObjectAtIndex:(NSUInteger)index { ABSTRACT; }
-- (void)replaceObjectAtIndex:(NSUInteger)index withObject:(id)object { ABSTRACT; }
+- (void)insertObject:(id)object atIndex:(NSUInteger)index {
+    ABSTRACT;
+}
+- (void)removeObjectAtIndex:(NSUInteger)index {
+    ABSTRACT;
+}
+- (void)replaceObjectAtIndex:(NSUInteger)index withObject:(id)object {
+    ABSTRACT;
+}
 
-- (void)addObject:(id)object { [self insertObject:object atIndex:[self count]]; }
-- (void)removeLastObject { [self removeObjectAtIndex:[self count] - 1]; }
-- (void)removeAllObjects { while ([self count]) [self removeLastObject]; }
+- (void)addObject:(id)object {
+    [self insertObject:object atIndex:[self count]];
+}
+- (void)removeLastObject {
+    [self removeObjectAtIndex:[self count] - 1];
+}
+- (void)removeAllObjects {
+    while ([self count]) [self removeLastObject];
+}
 - (void)exchangeObjectAtIndex:(NSUInteger)index withObjectAtIndex:(NSUInteger)other {
     id object = [[self objectAtIndex:index] retain];
     [self replaceObjectAtIndex:index withObject:[self objectAtIndex:other]];
@@ -147,16 +189,19 @@ static NSUInteger enumerate(NSFastEnumerationState *state, NSEnumerator *(^start
     NSUInteger both = range.length < count ? range.length : count;
     for (NSUInteger index = 0; index < both; index++)
         [self replaceObjectAtIndex:range.location + index withObject:objects[index]];
-    for (NSUInteger index = range.length; index > both; index--)
-        [self removeObjectAtIndex:range.location + index - 1];
+    for (NSUInteger index = range.length; index > both; index--) [self removeObjectAtIndex:range.location + index - 1];
     for (NSUInteger index = both; index < count; index++)
         [self insertObject:objects[index] atIndex:range.location + index];
 }
 - (void)setObject:(id)object atIndex:(NSUInteger)index {
-    if (index == [self count]) [self addObject:object];
-    else [self replaceObjectAtIndex:index withObject:object];
+    if (index == [self count])
+        [self addObject:object];
+    else
+        [self replaceObjectAtIndex:index withObject:object];
 }
-- (void)setObject:(id)object atIndexedSubscript:(NSUInteger)index { [self setObject:object atIndex:index]; }
+- (void)setObject:(id)object atIndexedSubscript:(NSUInteger)index {
+    [self setObject:object atIndex:index];
+}
 @end
 
 @interface __NSCFArray : NSMutableArray
@@ -173,7 +218,9 @@ COUNTED_BY_COREFOUNDATION
 KNOWN_BY_COREFOUNDATION
 COMPARED_BY_COREFOUNDATION
 DESCRIBED_BY_COREFOUNDATION
-- (NSUInteger)count { return (NSUInteger)CFArrayGetCount(ARRAY(self)); }
+- (NSUInteger)count {
+    return (NSUInteger)CFArrayGetCount(ARRAY(self));
+}
 - (id)objectAtIndex:(NSUInteger)index {
     BELOW(index, [self count]);
     return (id)CFArrayGetValueAtIndex(ARRAY(self), (CFIndex)index);
@@ -182,7 +229,8 @@ DESCRIBED_BY_COREFOUNDATION
     WITHIN(range);
     CFArrayGetValues(ARRAY(self), RANGE(range), (const void **)objects);
 }
-- (NSUInteger)countByEnumeratingWithState:(NSFastEnumerationState *)state objects:(id *)objects
+- (NSUInteger)countByEnumeratingWithState:(NSFastEnumerationState *)state
+                                  objects:(id *)objects
                                     count:(NSUInteger)count {
     return _CFArrayFastEnumeration(ARRAY(self), state, objects, count);
 }
@@ -204,7 +252,10 @@ DESCRIBED_BY_COREFOUNDATION
     BELOW(index, [self count]);
     CFArraySetValueAtIndex(CHANGING, (CFIndex)index, object);
 }
-- (void)removeAllObjects { CHANGE; CFArrayRemoveAllValues(CHANGING); }
+- (void)removeAllObjects {
+    CHANGE;
+    CFArrayRemoveAllValues(CHANGING);
+}
 - (void)exchangeObjectAtIndex:(NSUInteger)index withObjectAtIndex:(NSUInteger)other {
     CHANGE;
     BELOW(index, [self count]);
@@ -224,8 +275,8 @@ DESCRIBED_BY_COREFOUNDATION
 
 @implementation NSDictionary
 + (instancetype)dictionaryWithObjects:(const id[])objects forKeys:(const id[])keys count:(NSUInteger)count {
-    CFMutableDictionaryRef made = CFDictionaryCreateMutable(NULL, 0, &kCFTypeDictionaryKeyCallBacks,
-                                                            &kCFTypeDictionaryValueCallBacks);
+    CFMutableDictionaryRef made =
+        CFDictionaryCreateMutable(NULL, 0, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
     for (NSUInteger index = 0; index < count; index++) {
         CHECK(objects[index] && keys[index], "an object is nil");
         id key = [keys[index] copyWithZone:NULL];
@@ -238,12 +289,22 @@ DESCRIBED_BY_COREFOUNDATION
     return result;
 }
 
-- (NSUInteger)count { ABSTRACT; }
-- (id)objectForKey:(id)key { ABSTRACT; }
-- (NSEnumerator *)keyEnumerator { ABSTRACT; }
+- (NSUInteger)count {
+    ABSTRACT;
+}
+- (id)objectForKey:(id)key {
+    ABSTRACT;
+}
+- (NSEnumerator *)keyEnumerator {
+    ABSTRACT;
+}
 
-- (id)objectForKeyedSubscript:(id)key { return [self objectForKey:key]; }
-- (NSEnumerator *)objectEnumerator { return [[self allValues] objectEnumerator]; }
+- (id)objectForKeyedSubscript:(id)key {
+    return [self objectForKey:key];
+}
+- (NSEnumerator *)objectEnumerator {
+    return [[self allValues] objectEnumerator];
+}
 - (void)getObjects:(id *)objects andKeys:(id *)keys {
     NSEnumerator *enumerator = [self keyEnumerator];
     NSUInteger index = 0;
@@ -272,14 +333,21 @@ DESCRIBED_BY_COREFOUNDATION
         block(keys[index], [self objectForKey:keys[index]], &stop);
     free(keys);
 }
-- (NSUInteger)countByEnumeratingWithState:(NSFastEnumerationState *)state objects:(id *)objects
+- (NSUInteger)countByEnumeratingWithState:(NSFastEnumerationState *)state
+                                  objects:(id *)objects
                                     count:(NSUInteger)count {
     return enumerate(state, ^{ return [self keyEnumerator]; }, objects, count);
 }
 
-- (BOOL)containsKey:(id)key { return [self objectForKey:key] != nil; }
-- (NSUInteger)countForKey:(id)key { return [self objectForKey:key] ? 1 : 0; }
-- (BOOL)containsObject:(id)object { return [self countForObject:object] != 0; }
+- (BOOL)containsKey:(id)key {
+    return [self objectForKey:key] != nil;
+}
+- (NSUInteger)countForKey:(id)key {
+    return [self objectForKey:key] ? 1 : 0;
+}
+- (BOOL)containsObject:(id)object {
+    return [self countForObject:object] != 0;
+}
 - (NSUInteger)countForObject:(id)object {
     NSUInteger found = 0;
     NSEnumerator *enumerator = [self keyEnumerator];
@@ -296,8 +364,12 @@ DESCRIBED_BY_COREFOUNDATION
                                   usingBlock:^(id key, id object, BOOL *stop) { function(key, object, context); }];
 }
 
-- (CFTypeID)_cfTypeID { return CFDictionaryGetTypeID(); }
-- (NSUInteger)hash { return [self count]; }
+- (CFTypeID)_cfTypeID {
+    return CFDictionaryGetTypeID();
+}
+- (NSUInteger)hash {
+    return [self count];
+}
 - (BOOL)isEqual:(id)object {
     return object == self || (is(object, CFDictionaryGetTypeID()) && [self isEqualToDictionary:object]);
 }
@@ -315,8 +387,8 @@ DESCRIBED_BY_COREFOUNDATION
     return (id)copy;
 }
 - (id)mutableCopyWithZone:(struct _NSZone *)zone {
-    CFMutableDictionaryRef copy = CFDictionaryCreateMutable(NULL, 0, &kCFTypeDictionaryKeyCallBacks,
-                                                            &kCFTypeDictionaryValueCallBacks);
+    CFMutableDictionaryRef copy =
+        CFDictionaryCreateMutable(NULL, 0, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
     NSEnumerator *enumerator = [self keyEnumerator];
     for (id key; (key = [enumerator nextObject]);) CFDictionarySetValue(copy, key, [self objectForKey:key]);
     return (id)copy;
@@ -327,16 +399,24 @@ DESCRIBED_BY_COREFOUNDATION
     [copy release];
     return description;
 }
-- (NSString *)description { return [(id)[self _copyDescription] autorelease]; }
+- (NSString *)description {
+    return [(id)[self _copyDescription] autorelease];
+}
 @end
 
 @implementation NSMutableDictionary
-- (void)setObject:(id)object forKey:(id)key { ABSTRACT; }
-- (void)removeObjectForKey:(id)key { ABSTRACT; }
+- (void)setObject:(id)object forKey:(id)key {
+    ABSTRACT;
+}
+- (void)removeObjectForKey:(id)key {
+    ABSTRACT;
+}
 
 - (void)setObject:(id)object forKeyedSubscript:(id)key {
-    if (object) [self setObject:object forKey:key];
-    else [self removeObjectForKey:key];
+    if (object)
+        [self setObject:object forKey:key];
+    else
+        [self removeObjectForKey:key];
 }
 - (void)removeAllObjects {
     NSUInteger count = [self count];
@@ -351,7 +431,9 @@ DESCRIBED_BY_COREFOUNDATION
 - (void)__addObject:(id)object forKey:(id)key {
     if (![self containsKey:key]) [self setObject:object forKey:key];
 }
-- (void)__setObject:(id)object forKey:(id)key { [self setObject:object forKey:key]; }
+- (void)__setObject:(id)object forKey:(id)key {
+    [self setObject:object forKey:key];
+}
 @end
 
 @interface __NSCFDictionary : NSMutableDictionary
@@ -364,21 +446,32 @@ COUNTED_BY_COREFOUNDATION
 KNOWN_BY_COREFOUNDATION
 COMPARED_BY_COREFOUNDATION
 DESCRIBED_BY_COREFOUNDATION
-- (NSUInteger)count { return (NSUInteger)CFDictionaryGetCount(DICTIONARY(self)); }
-- (id)objectForKey:(id)key { return key ? (id)CFDictionaryGetValue(DICTIONARY(self), key) : nil; }
-- (NSEnumerator *)keyEnumerator { return [[self allKeys] objectEnumerator]; }
+- (NSUInteger)count {
+    return (NSUInteger)CFDictionaryGetCount(DICTIONARY(self));
+}
+- (id)objectForKey:(id)key {
+    return key ? (id)CFDictionaryGetValue(DICTIONARY(self), key) : nil;
+}
+- (NSEnumerator *)keyEnumerator {
+    return [[self allKeys] objectEnumerator];
+}
 - (void)getObjects:(id *)objects andKeys:(id *)keys {
     CFDictionaryGetKeysAndValues(DICTIONARY(self), (const void **)keys, (const void **)objects);
 }
-- (NSUInteger)countByEnumeratingWithState:(NSFastEnumerationState *)state objects:(id *)objects
+- (NSUInteger)countByEnumeratingWithState:(NSFastEnumerationState *)state
+                                  objects:(id *)objects
                                     count:(NSUInteger)count {
     return _CFDictionaryFastEnumeration(DICTIONARY(self), state, objects, count);
 }
-- (BOOL)containsKey:(id)key { return CFDictionaryContainsKey(DICTIONARY(self), key); }
+- (BOOL)containsKey:(id)key {
+    return CFDictionaryContainsKey(DICTIONARY(self), key);
+}
 - (Boolean)__getValue:(id *)value forKey:(id)key {
     return CFDictionaryGetValueIfPresent(DICTIONARY(self), key, (const void **)value);
 }
-- (id)copyWithZone:(struct _NSZone *)zone { return (id)CFDictionaryCreateCopy(NULL, DICTIONARY(self)); }
+- (id)copyWithZone:(struct _NSZone *)zone {
+    return (id)CFDictionaryCreateCopy(NULL, DICTIONARY(self));
+}
 - (id)mutableCopyWithZone:(struct _NSZone *)zone {
     return (id)CFDictionaryCreateMutableCopy(NULL, 0, DICTIONARY(self));
 }
@@ -390,11 +483,26 @@ DESCRIBED_BY_COREFOUNDATION
     CFDictionarySetValue(CHANGING, copy, object);
     [copy release];
 }
-- (void)removeObjectForKey:(id)key { CHANGE; CFDictionaryRemoveValue(CHANGING, key); }
-- (void)removeAllObjects { CHANGE; CFDictionaryRemoveAllValues(CHANGING); }
-- (void)replaceObject:(id)object forKey:(id)key { CHANGE; CFDictionaryReplaceValue(CHANGING, key, object); }
-- (void)__addObject:(id)object forKey:(id)key { CHANGE; CFDictionaryAddValue(CHANGING, key, object); }
-- (void)__setObject:(id)object forKey:(id)key { CHANGE; CFDictionarySetValue(CHANGING, key, object); }
+- (void)removeObjectForKey:(id)key {
+    CHANGE;
+    CFDictionaryRemoveValue(CHANGING, key);
+}
+- (void)removeAllObjects {
+    CHANGE;
+    CFDictionaryRemoveAllValues(CHANGING);
+}
+- (void)replaceObject:(id)object forKey:(id)key {
+    CHANGE;
+    CFDictionaryReplaceValue(CHANGING, key, object);
+}
+- (void)__addObject:(id)object forKey:(id)key {
+    CHANGE;
+    CFDictionaryAddValue(CHANGING, key, object);
+}
+- (void)__setObject:(id)object forKey:(id)key {
+    CHANGE;
+    CFDictionarySetValue(CHANGING, key, object);
+}
 @end
 #undef CHANGING
 #undef CHANGE
@@ -402,12 +510,22 @@ DESCRIBED_BY_COREFOUNDATION
 #pragma mark Sets
 
 @implementation NSSet
-- (NSUInteger)count { ABSTRACT; }
-- (id)member:(id)object { ABSTRACT; }
-- (NSEnumerator *)objectEnumerator { ABSTRACT; }
+- (NSUInteger)count {
+    ABSTRACT;
+}
+- (id)member:(id)object {
+    ABSTRACT;
+}
+- (NSEnumerator *)objectEnumerator {
+    ABSTRACT;
+}
 
-- (BOOL)containsObject:(id)object { return [self member:object] != nil; }
-- (NSUInteger)countForObject:(id)object { return [self containsObject:object] ? 1 : 0; }
+- (BOOL)containsObject:(id)object {
+    return [self member:object] != nil;
+}
+- (NSUInteger)countForObject:(id)object {
+    return [self containsObject:object] ? 1 : 0;
+}
 - (void)getObjects:(id *)objects {
     NSEnumerator *enumerator = [self objectEnumerator];
     while ((*objects = [enumerator nextObject])) objects++;
@@ -418,7 +536,8 @@ DESCRIBED_BY_COREFOUNDATION
     [self getObjects:objects];
     return listed(objects, [self count]);
 }
-- (NSUInteger)countByEnumeratingWithState:(NSFastEnumerationState *)state objects:(id *)objects
+- (NSUInteger)countByEnumeratingWithState:(NSFastEnumerationState *)state
+                                  objects:(id *)objects
                                     count:(NSUInteger)count {
     return enumerate(state, ^{ return [self objectEnumerator]; }, objects, count);
 }
@@ -432,8 +551,12 @@ DESCRIBED_BY_COREFOUNDATION
     for (id object; (object = [enumerator nextObject]);) function(object, context);
 }
 
-- (CFTypeID)_cfTypeID { return CFSetGetTypeID(); }
-- (NSUInteger)hash { return [self count]; }
+- (CFTypeID)_cfTypeID {
+    return CFSetGetTypeID();
+}
+- (NSUInteger)hash {
+    return [self count];
+}
 - (BOOL)isEqual:(id)object {
     return object == self || (is(object, CFSetGetTypeID()) && [self isEqualToSet:object]);
 }
@@ -462,12 +585,18 @@ DESCRIBED_BY_COREFOUNDATION
     [copy release];
     return description;
 }
-- (NSString *)description { return [(id)[self _copyDescription] autorelease]; }
+- (NSString *)description {
+    return [(id)[self _copyDescription] autorelease];
+}
 @end
 
 @implementation NSMutableSet
-- (void)addObject:(id)object { ABSTRACT; }
-- (void)removeObject:(id)object { ABSTRACT; }
+- (void)addObject:(id)object {
+    ABSTRACT;
+}
+- (void)removeObject:(id)object {
+    ABSTRACT;
+}
 
 - (void)removeAllObjects {
     NSArray *objects = [self allObjects];
@@ -492,24 +621,49 @@ COUNTED_BY_COREFOUNDATION
 KNOWN_BY_COREFOUNDATION
 COMPARED_BY_COREFOUNDATION
 DESCRIBED_BY_COREFOUNDATION
-- (NSUInteger)count { return (NSUInteger)CFSetGetCount(SET(self)); }
-- (id)member:(id)object { return object ? (id)CFSetGetValue(SET(self), object) : nil; }
-- (NSEnumerator *)objectEnumerator { return [[self allObjects] objectEnumerator]; }
-- (void)getObjects:(id *)objects { CFSetGetValues(SET(self), (const void **)objects); }
-- (NSUInteger)countByEnumeratingWithState:(NSFastEnumerationState *)state objects:(id *)objects
+- (NSUInteger)count {
+    return (NSUInteger)CFSetGetCount(SET(self));
+}
+- (id)member:(id)object {
+    return object ? (id)CFSetGetValue(SET(self), object) : nil;
+}
+- (NSEnumerator *)objectEnumerator {
+    return [[self allObjects] objectEnumerator];
+}
+- (void)getObjects:(id *)objects {
+    CFSetGetValues(SET(self), (const void **)objects);
+}
+- (NSUInteger)countByEnumeratingWithState:(NSFastEnumerationState *)state
+                                  objects:(id *)objects
                                     count:(NSUInteger)count {
     return _CFSetFastEnumeration(SET(self), state, objects, count);
 }
-- (id)copyWithZone:(struct _NSZone *)zone { return (id)CFSetCreateCopy(NULL, SET(self)); }
-- (id)mutableCopyWithZone:(struct _NSZone *)zone { return (id)CFSetCreateMutableCopy(NULL, 0, SET(self)); }
+- (id)copyWithZone:(struct _NSZone *)zone {
+    return (id)CFSetCreateCopy(NULL, SET(self));
+}
+- (id)mutableCopyWithZone:(struct _NSZone *)zone {
+    return (id)CFSetCreateMutableCopy(NULL, 0, SET(self));
+}
 
 - (void)addObject:(id)object {
     CHANGE;
     CHECK(object, "the object is nil");
     CFSetAddValue(CHANGING, object);
 }
-- (void)removeObject:(id)object { CHANGE; CFSetRemoveValue(CHANGING, object); }
-- (void)removeAllObjects { CHANGE; CFSetRemoveAllValues(CHANGING); }
-- (void)replaceObject:(id)object { CHANGE; CFSetReplaceValue(CHANGING, object); }
-- (void)setObject:(id)object { CHANGE; CFSetSetValue(CHANGING, object); }
+- (void)removeObject:(id)object {
+    CHANGE;
+    CFSetRemoveValue(CHANGING, object);
+}
+- (void)removeAllObjects {
+    CHANGE;
+    CFSetRemoveAllValues(CHANGING);
+}
+- (void)replaceObject:(id)object {
+    CHANGE;
+    CFSetReplaceValue(CHANGING, object);
+}
+- (void)setObject:(id)object {
+    CHANGE;
+    CFSetSetValue(CHANGING, object);
+}
 @end

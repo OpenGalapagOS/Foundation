@@ -11,8 +11,8 @@
 // Whether an object is of the kind that a CoreFoundation function takes as this type.
 CF_INLINE BOOL is(id object, CFTypeID type) { return object && CFGetTypeID((CFTypeRef)object) == type; }
 
-// Throws an exception that names the message.
-__attribute__((noreturn, cold, visibility("hidden")))
+// Throws an exception that names the message. Foundation uses it too.
+CF_EXPORT __attribute__((noreturn, cold))
 void _CFObjectThrow(NSString *name, id object, SEL message, const char *why);
 #define ABSTRACT _CFObjectThrow(NSInvalidArgumentException, self, _cmd, "the class leaves it to its subclasses")
 #define CHECK(condition, why) \
@@ -33,8 +33,7 @@ void _CFObjectThrow(NSString *name, id object, SEL message, const char *why);
 #define COMPARED_BY_COREFOUNDATION \
     - (BOOL)isEqual:(id)object { return object && _CFNonObjCEqual((CFTypeRef)self, (CFTypeRef)object); }
 #define DESCRIBED_BY_COREFOUNDATION \
-    - (CFStringRef)_copyDescription { return CFCopyDescription((CFTypeRef)self); } \
-    - (NSString *)description { return [(id)CFCopyDescription((CFTypeRef)self) autorelease]; }
+    - (CFStringRef)_copyDescription { return CFCopyDescription((CFTypeRef)self); }
 CF_PRIVATE CFTypeID _CFGetNonObjCTypeID(CFTypeRef cf);
 
 // What there is for as long as the program runs is not counted.
