@@ -15,8 +15,8 @@ Text, collections, files, dates and the network: what nearly every app for macOS
 draws anything. This repository is for the frameworks that give an app these, with the same names and the
 same classes the app was built against.
 
-[GalapagOS](https://github.com/OpenGalapagOS/GalapagOS) is where the parts are put together and the
-version of each is pinned.
+The parts are put together, and the version of each is pinned, in a repository of GalapagOS that is not
+public yet.
 
 ## Status
 
