@@ -13,7 +13,7 @@ and applies the patches.
 
 The published source is made to stand on the Swift runtime. Its headers choose that by themselves, and with it
 another layout of every value than macOS has. The patch turns the choice around. Where the source still has
-Objective-C for macOS, the C beside it is taken, because every file is compiled as C. `CFXMLParser` is not in the
+Objective-C for macOS, the C beside it is taken. Patch 0003 brings a part of it back. `CFXMLParser` is not in the
 source, so its two classes are left out of the table. `CFLog` writes to the new log in place of the old one, which
 nothing here has. This is about GalapagOS and is not to be offered upstream.
 
@@ -29,6 +29,15 @@ Text for upstream:
 > `CFStringGetMaximumSizeForEncoding` returns the length itself for all encodings without a case of their own.
 > For those of East Asia that is half of what is needed, so `CFStringCreateExternalRepresentation` fails for
 > `CFSTR("\uAC08")` in `kCFStringEncodingDOSKorean`. ICU knows the size, so ask it.
+
+## swift-corelibs-foundation/0003-send-messages-to-objective-c-objects-on-macos.patch
+
+The published source still says at each place which message goes to an object that is not a value of its own, and the
+macros that send it are empty. The patch fills them, and takes back the few places that were left out or commented
+out: `CFRetain`, `CFRelease` and the others that take any value, `CFArrayGetValueAtIndex`, and the copies of strings.
+A value gets its class when it is made, constant values have theirs from the linker, and weak references end with the
+value. Three checks of a changeable string looked into the object without asking whose it is. The messages and the
+classes are in `corefoundation/`, and are written here. This is about GalapagOS and is not to be offered upstream.
 
 ## CF/0001-bring-cfmachport-to-the-newer-corefoundation.patch
 

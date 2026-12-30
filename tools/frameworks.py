@@ -96,7 +96,11 @@ class Frameworks:
         own = self.here / "corefoundation"
         # libSystem has the functions of uuid.c too, and a program is to get those.
         units = [Unit(path, ["-fvisibility=hidden"] if path.name == "uuid.c" else []) for path in (
-            *sorted(self.cf.glob("*.c")), self.src / "CF/CFMachPort.c", *sorted(own.glob("*.c")))]
+            *sorted(self.cf.glob("*.c")), self.src / "CF/CFMachPort.c", *sorted(own.glob("*.[cm]")))]
+        for unit in units:
+            # Those that send messages.
+            if unit.source.suffix == ".c" and re.search(r"\bCF(TYPE)?_OBJC_\w*(DISPATCH|CALL)", unit.source.read_text()):
+                unit.flags.extend(("-x", "objective-c", "-DOS_OBJECT_USE_OBJC=0"))
         # Inside, the headers are found by the framework's name in the source's own folder.
         named = self.b.obj / "named"
         named.mkdir(parents=True, exist_ok=True)
@@ -105,9 +109,11 @@ class Frameworks:
         objects = self.b.compile("CoreFoundation", units, [
             *CF_FLAGS, "-include", str(own / "macos.h"),
             "-include", str(self.cf / "internalInclude/CoreFoundation_Prefix.h"),
-            "-I", str(named), "-I", str(self.cf / "internalInclude"), "-I", str(self.cf / "include")])
+            "-I", str(own), "-I", str(named), "-I", str(self.cf / "internalInclude"), "-I", str(self.cf / "include")])
         into = framework(self.b.root, "CoreFoundation")
         again = [line.split() for line in (self.cf / "SymbolAliases").read_text().splitlines()]
+        # The compiler gives its strings a class by the second name.
+        again.append(["_OBJC_CLASS_$___NSCFConstantString", "___CFConstantStringClassReference"])
         self.b.dylib("CoreFoundation", objects, self.b.root,
                      f"{FRAMEWORKS}/CoreFoundation.framework/Versions/A/CoreFoundation", [
                          "-Wl,-undefined,error",
