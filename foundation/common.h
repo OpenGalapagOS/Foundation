@@ -41,6 +41,13 @@ extern CFStringRef _CFStringCreateWithFormatAndArgumentsAux2(
     - (id)autorelease { return self; } \
     - (NSUInteger)retainCount { return NSUIntegerMax; }
 
+// `alloc` gives an object of the class that does the work.
+#define CLUSTER(Fixed, FixedMade, Changing, ChangingMade) \
+    + (id)allocWithZone:(NSZone *)zone { \
+        return class_createInstance(self == [Fixed class]      ? [FixedMade class] \
+                                    : self == [Changing class] ? [ChangingMade class] : self, 0); \
+    }
+
 // Room for the objects of a collection, on the way from one to another.
 static inline id *_NSRoom(NSUInteger count) { return malloc((count ? count : 1) * sizeof(id)); }
 
@@ -57,6 +64,5 @@ __attribute__((visibility("hidden"))) id *_NSGather(id first, va_list rest, NSUI
 __attribute__((visibility("hidden"))) void _NSSort(id *objects, NSUInteger count, NSComparator comparator);
 
 // Text of what a collection holds, as a property list of old.
-typedef void (^_NSWriter)(NSMutableString *text, id object, NSString *indent);
 __attribute__((visibility("hidden"))) void _NSWrite(NSMutableString *text, id object, id locale, NSUInteger level);
 __attribute__((visibility("hidden"))) void _NSIndent(NSMutableString *text, NSUInteger level);

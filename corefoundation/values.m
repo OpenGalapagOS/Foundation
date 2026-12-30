@@ -133,9 +133,9 @@ WIDE(ANSWER_WIDE)
 }
 - (NSString *)description {
     CFNumberRef number = [self _copied];
-    CFStringRef text = CFStringCreateWithFormat(NULL, NULL, CFSTR("%@"), number);
+    NSString *text = [[[(NSNumber *)number description] retain] autorelease];
     CFRelease(number);
-    return [(id)text autorelease];
+    return text;
 }
 @end
 
@@ -145,7 +145,17 @@ WIDE(ANSWER_WIDE)
 COUNTED_BY_COREFOUNDATION
 KNOWN_BY_COREFOUNDATION
 - (CFNumberRef)_copied { return (CFNumberRef)[self retain]; }
-- (NSString *)description { return [(id)CFStringCreateWithFormat(NULL, NULL, CFSTR("%@"), self) autorelease]; }
+- (NSString *)description {
+    // With as many digits as always come back the same from text, where CFNumber's own has two more.
+    CFNumberType type = [self _cfNumberType];
+    double real;
+    if (type != kCFNumberFloat32Type && type != kCFNumberFloat64Type)
+        return [(id)CFStringCreateWithFormat(NULL, NULL, CFSTR("%@"), self) autorelease];
+    CFNumberGetValue(NUMBER(self), kCFNumberFloat64Type, &real);
+    if (isnan(real)) return (NSString *)CFSTR("nan");
+    return [(id)CFStringCreateWithFormat(NULL, NULL, type == kCFNumberFloat32Type ? CFSTR("%0.7g") : CFSTR("%0.16g"),
+                                         real) autorelease];
+}
 - (BOOL)isEqual:(id)object {
     if (is(object, CFBooleanGetTypeID())) object = [NSNumber numberWithInt:[object boolValue]];
     return object && _CFNonObjCEqual((CFTypeRef)self, (CFTypeRef)object);

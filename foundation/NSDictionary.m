@@ -150,17 +150,34 @@
 }
 @end
 
-@interface __NSPlaceholderDictionary : NSMutableDictionary {
-@public
-    BOOL changing;
+// Those that are made here are of classes of their own, so that one can be told from the other: a dictionary of
+// CoreFoundation's is of one class whether it can change or not.
+#define KEPT_DICTIONARY \
+    - (void)dealloc { \
+        if (kept) CFRelease(kept); \
+        [super dealloc]; \
+    } \
+    - (NSUInteger)count { return (NSUInteger)CFDictionaryGetCount(kept); } \
+    - (id)objectForKey:(id)key { return key ? (id)CFDictionaryGetValue(kept, key) : nil; } \
+    - (NSEnumerator *)keyEnumerator { return [(id)kept keyEnumerator]; } \
+    - (void)getObjects:(id *)objects andKeys:(id *)keys { \
+        CFDictionaryGetKeysAndValues(kept, (const void **)keys, (const void **)objects); \
+    } \
+    - (NSUInteger)countByEnumeratingWithState:(NSFastEnumerationState *)state objects:(id *)buffer \
+                                        count:(NSUInteger)length { \
+        return [(id)kept countByEnumeratingWithState:state objects:buffer count:length]; \
+    }
+
+@interface __NSDictionaryI : NSDictionary {
+    CFDictionaryRef kept;
 }
 @end
-@implementation __NSPlaceholderDictionary
-PLACEHOLDER
+@implementation __NSDictionaryI
+KEPT_DICTIONARY
 - (instancetype)initWithObjects:(const id[])objects forKeys:(const id[])keys count:(NSUInteger)count {
     CFMutableDictionaryRef made = CFDictionaryCreateMutable(NULL, 0, &kCFTypeDictionaryKeyCallBacks,
                                                             &kCFTypeDictionaryValueCallBacks);
-    [(id)made autorelease];
+    kept = made;
     for (NSUInteger index = 0; index < count; index++) {
         CHECK(objects[index] && keys[index], "an object or a key is nil");
         id key = [keys[index] copyWithZone:NULL];
@@ -168,13 +185,40 @@ PLACEHOLDER
         CFDictionaryAddValue(made, key, objects[index]);
         [key release];
     }
-    return changing ? (id)CFRetain(made) : (id)CFDictionaryCreateCopy(NULL, made);
+    return self;
 }
 - (instancetype)init { return [self initWithObjects:NULL forKeys:NULL count:0]; }
-- (instancetype)initWithCapacity:(NSUInteger)capacity { return [self initWithObjects:NULL forKeys:NULL count:0]; }
+- (id)copyWithZone:(NSZone *)zone { return [self retain]; }
 @end
-@implementation NSDictionary (NSPlaceholder)
-PLACEHOLDERS(NSDictionary, NSMutableDictionary, __NSPlaceholderDictionary)
+
+@interface __NSDictionaryM : NSMutableDictionary {
+    CFMutableDictionaryRef kept;
+}
+@end
+@implementation __NSDictionaryM
+KEPT_DICTIONARY
+- (instancetype)initWithCapacity:(NSUInteger)capacity {
+    kept = CFDictionaryCreateMutable(NULL, 0, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
+    return self;
+}
+- (instancetype)init { return [self initWithCapacity:0]; }
+- (void)setObject:(id)object forKey:(id)key {
+    CHECK(object && key, "the object or the key is nil");
+    id copy = [key copyWithZone:NULL];
+    CFDictionarySetValue(kept, copy, object);
+    [copy release];
+}
+- (void)removeObjectForKey:(id)key {
+    CHECK(key, "the key is nil");
+    CFDictionaryRemoveValue(kept, key);
+}
+- (void)removeAllObjects { CFDictionaryRemoveAllValues(kept); }
+@end
+
+@implementation NSDictionary (NSCluster)
+CLUSTER(NSDictionary, __NSDictionaryI, NSMutableDictionary, __NSDictionaryM)
+- (id)copyWithZone:(NSZone *)zone { return [[NSDictionary alloc] initWithDictionary:self]; }
+- (id)mutableCopyWithZone:(NSZone *)zone { return [[NSMutableDictionary alloc] initWithDictionary:self]; }
 @end
 
 #pragma mark Dictionaries that change

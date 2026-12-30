@@ -83,6 +83,14 @@ void _CFObjectThrow(NSString *name, id object, SEL message, const char *why) {
     abort();
 }
 
+// What `for (object in collection)` calls when the collection has changed in between.
+static void changed(id collection) {
+    CFStringRef reason = CFStringCreateWithFormat(
+        NULL, NULL, CFSTR("*** Collection <%s: %p> was mutated while being enumerated."), object_getClassName(collection),
+        collection);
+    [[NSException exceptionWithName:NSGenericException reason:[(id)reason autorelease] userInfo:nil] raise];
+}
+
 #pragma mark Objects
 
 @implementation NSObject (CoreFoundation)
@@ -204,6 +212,7 @@ CF_PRIVATE void __CFBridgeClasses(void) {
     [objc_getClass("__NSCFConstantString") class];
     bridgeBlocks();
     objc_setForwardHandler(unanswered, unansweredWithRoom);
+    objc_setEnumerationMutationHandler(changed);
     objc_setExceptionPreprocessor(thrown);
     objc_setUncaughtExceptionHandler(uncaught);
 }

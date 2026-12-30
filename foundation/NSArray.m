@@ -76,8 +76,8 @@ static void visit(NSUInteger count, NSEnumerationOptions options, NSIndexSet *in
     [text appendString:@"(\n"];
     for (id object in self) {
         if (index++) [text appendString:@",\n"];
-        // A collection inside starts its first line itself.
-        if (![object respondsToSelector:@selector(descriptionWithLocale:indent:)]) _NSIndent(text, level + 1);
+        // A collection inside puts its own space before its first line, after this.
+        _NSIndent(text, level + 1);
         _NSWrite(text, object, locale, level + 1);
     }
     if (index) [text appendString:@"\n"];
@@ -288,25 +288,78 @@ static NSIndexSet *all(NSArray *array, NSIndexSet *indexes, NSEnumerationOptions
 + (instancetype)arrayWithArray:(NSArray *)array { return [[[self alloc] initWithArray:array] autorelease]; }
 @end
 
-@interface __NSPlaceholderArray : NSMutableArray {
-@public
-    BOOL changing;
+// Those that are made here are of classes of their own, so that one can be told from the other: an array of
+// CoreFoundation's is of one class whether it can change or not.
+#define KEPT_ARRAY \
+    - (void)dealloc { \
+        if (kept) CFRelease(kept); \
+        [super dealloc]; \
+    } \
+    - (NSUInteger)count { return (NSUInteger)CFArrayGetCount(kept); } \
+    - (id)objectAtIndex:(NSUInteger)index { \
+        CHECK_INDEX(index, (NSUInteger)CFArrayGetCount(kept)); \
+        return (id)CFArrayGetValueAtIndex(kept, (CFIndex)index); \
+    } \
+    - (void)getObjects:(id *)objects range:(NSRange)range { \
+        CHECK_RANGE(range, (NSUInteger)CFArrayGetCount(kept)); \
+        CFArrayGetValues(kept, CF_RANGE(range), (const void **)objects); \
+    } \
+    - (NSUInteger)countByEnumeratingWithState:(NSFastEnumerationState *)state objects:(id *)buffer \
+                                        count:(NSUInteger)length { \
+        return [(id)kept countByEnumeratingWithState:state objects:buffer count:length]; \
+    }
+
+@interface __NSArrayI : NSArray {
+    CFArrayRef kept;
 }
 @end
-@implementation __NSPlaceholderArray
-PLACEHOLDER
+@implementation __NSArrayI
+KEPT_ARRAY
 - (instancetype)initWithObjects:(const id[])objects count:(NSUInteger)count {
     for (NSUInteger index = 0; index < count; index++) CHECK(objects[index], "an object is nil");
-    if (!changing) return (id)CFArrayCreate(NULL, (const void **)objects, (CFIndex)count, &kCFTypeArrayCallBacks);
-    CFMutableArrayRef array = CFArrayCreateMutable(NULL, 0, &kCFTypeArrayCallBacks);
-    CFArrayReplaceValues(array, CFRangeMake(0, 0), (const void **)objects, (CFIndex)count);
-    return (id)array;
+    kept = CFArrayCreate(NULL, (const void **)objects, (CFIndex)count, &kCFTypeArrayCallBacks);
+    return self;
 }
 - (instancetype)init { return [self initWithObjects:NULL count:0]; }
-- (instancetype)initWithCapacity:(NSUInteger)capacity { return [self initWithObjects:NULL count:0]; }
+- (id)copyWithZone:(NSZone *)zone { return [self retain]; }
 @end
-@implementation NSArray (NSPlaceholder)
-PLACEHOLDERS(NSArray, NSMutableArray, __NSPlaceholderArray)
+
+@interface __NSArrayM : NSMutableArray {
+    CFMutableArrayRef kept;
+}
+@end
+@implementation __NSArrayM
+KEPT_ARRAY
+- (instancetype)initWithCapacity:(NSUInteger)capacity {
+    kept = CFArrayCreateMutable(NULL, 0, &kCFTypeArrayCallBacks);
+    return self;
+}
+- (instancetype)init { return [self initWithCapacity:0]; }
+- (void)insertObject:(id)object atIndex:(NSUInteger)index {
+    CHECK(object, "the object is nil");
+    CHECK_INDEX(index, (NSUInteger)CFArrayGetCount(kept) + 1);
+    CFArrayInsertValueAtIndex(kept, (CFIndex)index, object);
+}
+- (void)addObject:(id)object {
+    CHECK(object, "the object is nil");
+    CFArrayAppendValue(kept, object);
+}
+- (void)removeObjectAtIndex:(NSUInteger)index {
+    CHECK_INDEX(index, (NSUInteger)CFArrayGetCount(kept));
+    CFArrayRemoveValueAtIndex(kept, (CFIndex)index);
+}
+- (void)replaceObjectAtIndex:(NSUInteger)index withObject:(id)object {
+    CHECK(object, "the object is nil");
+    CHECK_INDEX(index, (NSUInteger)CFArrayGetCount(kept));
+    CFArraySetValueAtIndex(kept, (CFIndex)index, object);
+}
+- (void)removeAllObjects { CFArrayRemoveAllValues(kept); }
+@end
+
+@implementation NSArray (NSCluster)
+CLUSTER(NSArray, __NSArrayI, NSMutableArray, __NSArrayM)
+- (id)copyWithZone:(NSZone *)zone { return [[NSArray alloc] initWithArray:self]; }
+- (id)mutableCopyWithZone:(NSZone *)zone { return [[NSMutableArray alloc] initWithArray:self]; }
 @end
 
 #pragma mark Arrays that change

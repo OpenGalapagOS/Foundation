@@ -84,7 +84,7 @@
     [text appendString:@"{(\n"];
     for (id object in self) {
         if (index++) [text appendString:@",\n"];
-        if (![object respondsToSelector:@selector(descriptionWithLocale:indent:)]) _NSIndent(text, level + 1);
+        _NSIndent(text, level + 1);
         _NSWrite(text, object, locale, level + 1);
     }
     if (index) [text appendString:@"\n"];
@@ -293,10 +293,6 @@ static void keep(NSMutableOrderedSet *set, id other, BOOL common) {
 }
 @end
 
-@implementation NSOrderedSet (NSPlaceholder)
-+ (id)allocWithZone:(NSZone *)zone {
-    if (self == [NSOrderedSet class]) return class_createInstance([__NSOrderedSetI class], 0);
-    if (self == [NSMutableOrderedSet class]) return class_createInstance([__NSOrderedSetM class], 0);
-    return class_createInstance(self, 0);
-}
+@implementation NSOrderedSet (NSCluster)
+CLUSTER(NSOrderedSet, __NSOrderedSetI, NSMutableOrderedSet, __NSOrderedSetM)
 @end

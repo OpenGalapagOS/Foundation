@@ -98,25 +98,61 @@ extern Boolean CFDictionaryGetKeyIfPresent(CFDictionaryRef dictionary, const voi
 + (instancetype)setWithArray:(NSArray *)array { return [[[self alloc] initWithArray:array] autorelease]; }
 @end
 
-@interface __NSPlaceholderSet : NSMutableSet {
-@public
-    BOOL changing;
+// Those that are made here are of classes of their own, so that one can be told from the other: a set of
+// CoreFoundation's is of one class whether it can change or not.
+#define KEPT_SET \
+    - (void)dealloc { \
+        if (kept) CFRelease(kept); \
+        [super dealloc]; \
+    } \
+    - (NSUInteger)count { return (NSUInteger)CFSetGetCount(kept); } \
+    - (id)member:(id)object { return object ? (id)CFSetGetValue(kept, object) : nil; } \
+    - (NSEnumerator *)objectEnumerator { return [(id)kept objectEnumerator]; } \
+    - (NSUInteger)countByEnumeratingWithState:(NSFastEnumerationState *)state objects:(id *)buffer \
+                                        count:(NSUInteger)length { \
+        return [(id)kept countByEnumeratingWithState:state objects:buffer count:length]; \
+    }
+
+@interface __NSSetI : NSSet {
+    CFSetRef kept;
 }
 @end
-@implementation __NSPlaceholderSet
-PLACEHOLDER
+@implementation __NSSetI
+KEPT_SET
 - (instancetype)initWithObjects:(const id[])objects count:(NSUInteger)count {
     for (NSUInteger index = 0; index < count; index++) CHECK(objects[index], "an object is nil");
-    if (!changing) return (id)CFSetCreate(NULL, (const void **)objects, (CFIndex)count, &kCFTypeSetCallBacks);
-    CFMutableSetRef set = CFSetCreateMutable(NULL, 0, &kCFTypeSetCallBacks);
-    for (NSUInteger index = 0; index < count; index++) CFSetAddValue(set, objects[index]);
-    return (id)set;
+    kept = CFSetCreate(NULL, (const void **)objects, (CFIndex)count, &kCFTypeSetCallBacks);
+    return self;
 }
 - (instancetype)init { return [self initWithObjects:NULL count:0]; }
-- (instancetype)initWithCapacity:(NSUInteger)capacity { return [self initWithObjects:NULL count:0]; }
+- (id)copyWithZone:(NSZone *)zone { return [self retain]; }
 @end
-@implementation NSSet (NSPlaceholder)
-PLACEHOLDERS(NSSet, NSMutableSet, __NSPlaceholderSet)
+
+@interface __NSSetM : NSMutableSet {
+    CFMutableSetRef kept;
+}
+@end
+@implementation __NSSetM
+KEPT_SET
+- (instancetype)initWithCapacity:(NSUInteger)capacity {
+    kept = CFSetCreateMutable(NULL, 0, &kCFTypeSetCallBacks);
+    return self;
+}
+- (instancetype)init { return [self initWithCapacity:0]; }
+- (void)addObject:(id)object {
+    CHECK(object, "the object is nil");
+    CFSetAddValue(kept, object);
+}
+- (void)removeObject:(id)object {
+    if (object) CFSetRemoveValue(kept, object);
+}
+- (void)removeAllObjects { CFSetRemoveAllValues(kept); }
+@end
+
+@implementation NSSet (NSCluster)
+CLUSTER(NSSet, __NSSetI, NSMutableSet, __NSSetM)
+- (id)copyWithZone:(NSZone *)zone { return [[NSSet alloc] initWithSet:self]; }
+- (id)mutableCopyWithZone:(NSZone *)zone { return [[NSMutableSet alloc] initWithSet:self]; }
 @end
 
 #pragma mark Sets that change
