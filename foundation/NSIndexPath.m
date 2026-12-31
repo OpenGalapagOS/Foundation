@@ -73,8 +73,8 @@
     return object == self || ([object isKindOfClass:[NSIndexPath class]] && [self compare:object] == NSOrderedSame);
 }
 - (NSString *)description {
-    NSMutableString *text = [NSMutableString stringWithFormat:@"<%@: %p> {length = %lu, path = ", [self class], self,
-                                                              _length];
+    NSMutableString *text =
+        [NSMutableString stringWithFormat:@"<%@: %p> {length = %lu, path = ", [self class], self, _length];
     for (NSUInteger at = 0; at < _length; at++) [text appendFormat:at ? @" - %lu" : @"%lu", _indexes[at]];
     [text appendString:@"}"];
     return text;

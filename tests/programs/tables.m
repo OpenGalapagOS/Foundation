@@ -51,8 +51,9 @@ static void words(void) {
     IS(text, @"Acme ");
     CHECK([scanner scanHexInt:&hex] && hex == 31);
     CHECK(![scanner scanInt:NULL]);
-    CHECK([scanner scanString:@"," intoString:NULL] && [scanner scanUpToCharactersFromSet:
-        [NSCharacterSet characterSetWithCharactersInString:@"-0123456789"] intoString:&text]);
+    CHECK([scanner scanString:@"," intoString:NULL] &&
+          [scanner scanUpToCharactersFromSet:[NSCharacterSet characterSetWithCharactersInString:@"-0123456789"]
+                                  intoString:&text]);
     IS(text, @"cost ");
     CHECK([scanner scanDouble:&cost] && cost == -125);
     CHECK([scanner scanCharactersFromSet:[NSCharacterSet letterCharacterSet] intoString:&text]);
@@ -74,7 +75,7 @@ static void words(void) {
 }
 
 @interface Watcher : NSObject <NSCacheDelegate>
-@property (strong) NSMutableArray *gone;
+@property(strong) NSMutableArray *gone;
 @end
 @implementation Watcher
 - (void)cache:(NSCache *)cache willEvictObject:(id)object {
@@ -94,7 +95,7 @@ static void cache(void) {
     // The one that was asked for last stays.
     [cache setObject:@"three" forKey:@3];
     CHECK(![cache objectForKey:@2] && [cache objectForKey:@1]);
-    IS(watcher.gone, @[@"two"]);
+    IS(watcher.gone, @[ @"two" ]);
     cache.countLimit = 0;
     cache.totalCostLimit = 10;
     [cache setObject:@"heavy" forKey:@4 cost:8];
@@ -115,8 +116,8 @@ static void maps(void) {
         CHECK([map objectForKey:@"lost"] == lost);
     }
     CHECK([map objectForKey:@"kept"] == kept && ![map objectForKey:@"lost"]);
-    IS(map.objectEnumerator.allObjects, @[kept]);
-    IS(map.dictionaryRepresentation, @{@"kept": kept});
+    IS(map.objectEnumerator.allObjects, @[ kept ]);
+    IS(map.dictionaryRepresentation, @{@"kept" : kept});
     NSMapTable *weak = [NSMapTable weakToStrongObjectsMapTable];
     @autoreleasepool {
         for (int one = 0; one < 100; one++) [weak setObject:@(one) forKey:[NSObject new]];
@@ -137,9 +138,11 @@ static void maps(void) {
     for (NSString *key in map) seen += key.intValue % 2;
     CHECK(seen == 500 && map.count == 500);
     IS([map copy], map);
-    IS(again(@[[map copy]], [NSMapTable class]) ?: @"", @"");
+    IS(again(@[ [map copy] ], [NSMapTable class]) ?: @"", @"");
     IS(again(map, [NSMapTable class]), map);
-    THROWS(({ for (id key in map) [map removeObjectForKey:key]; }));
+    THROWS(({
+        for (id key in map) [map removeObjectForKey:key];
+    }));
     NSMapTable *places = [NSMapTable mapTableWithKeyOptions:NSMapTableObjectPointerPersonality valueOptions:0];
     NSMutableString *one = [@"a" mutableCopy], *other = [@"a" mutableCopy];
     [places setObject:@1 forKey:one];
@@ -156,7 +159,10 @@ static void maps(void) {
     while (NSNextMapEnumeratorPair(&all, &key, &value)) sum += (NSInteger)key + 1;
     CHECK(sum == 5);
     CHECK(NSMapInsertIfAbsent(plain, (void *)3, (__bridge void *)@"other") == NSMapGet(plain, (void *)3));
-    THROWS(({ NSMapInsertKnownAbsent(plain, (void *)3, (__bridge void *)@"other"); 0; }));
+    THROWS(({
+        NSMapInsertKnownAbsent(plain, (void *)3, (__bridge void *)@"other");
+        0;
+    }));
     NSMapRemove(plain, (void *)3);
     CHECK(NSCountMapTable(plain) == 1);
 }
@@ -169,11 +175,11 @@ static void sets(void) {
         [table addObject:[NSObject new]];
         [table addObject:kept];
     }
-    IS(table.allObjects, @[kept]);
+    IS(table.allObjects, @[ kept ]);
     CHECK(table.anyObject == kept && [table containsObject:kept]);
     NSHashTable *one = [NSHashTable hashTableWithOptions:0], *other = [NSHashTable hashTableWithOptions:0];
-    for (id item in @[@1, @2, @3]) [one addObject:item];
-    for (id item in @[@2, @3, @4]) [other addObject:item];
+    for (id item in @[ @1, @2, @3 ]) [one addObject:item];
+    for (id item in @[ @2, @3, @4 ]) [other addObject:item];
     NSHashTable *both = [one copy];
     [both intersectHashTable:other];
     IS(both.setRepresentation, ([NSSet setWithObjects:@2, @3, nil]));
@@ -185,10 +191,9 @@ static void sets(void) {
     IS(again(one, [NSHashTable class]), one);
 
     // Texts of C, by what they say.
-    NSHashTable *texts = [[NSHashTable alloc] initWithOptions:NSPointerFunctionsMallocMemory |
-                                                              NSPointerFunctionsCStringPersonality |
-                                                              NSPointerFunctionsCopyIn
-                                                     capacity:0];
+    NSHashTable *texts = [[NSHashTable alloc]
+        initWithOptions:NSPointerFunctionsMallocMemory | NSPointerFunctionsCStringPersonality | NSPointerFunctionsCopyIn
+               capacity:0];
     char word[] = "finch";
     NSHashInsert(texts, word);
     word[0] = 'F';

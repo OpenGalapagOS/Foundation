@@ -9,6 +9,7 @@
 #import <Foundation/NSAttributedString.h>
 #import <Foundation/NSAutoreleasePool.h>
 #import <Foundation/NSBundle.h>
+#import <Foundation/NSByteCountFormatter.h>
 #import <Foundation/NSCache.h>
 #import <Foundation/NSCalendar.h>
 #import <Foundation/NSCharacterSet.h>
@@ -17,12 +18,14 @@
 #import <Foundation/NSCompoundPredicate.h>
 #import <Foundation/NSData.h>
 #import <Foundation/NSDate.h>
+#import <Foundation/NSDateComponentsFormatter.h>
 #import <Foundation/NSDateFormatter.h>
 #import <Foundation/NSDateInterval.h>
 #import <Foundation/NSDateIntervalFormatter.h>
 #import <Foundation/NSDecimal.h>
 #import <Foundation/NSDecimalNumber.h>
 #import <Foundation/NSDictionary.h>
+#import <Foundation/NSEnergyFormatter.h>
 #import <Foundation/NSEnumerator.h>
 #import <Foundation/NSError.h>
 #import <Foundation/NSException.h>
@@ -40,9 +43,13 @@
 #import <Foundation/NSKeyValueCoding.h>
 #import <Foundation/NSKeyValueObserving.h>
 #import <Foundation/NSKeyedArchiver.h>
+#import <Foundation/NSLengthFormatter.h>
 #import <Foundation/NSListFormatter.h>
 #import <Foundation/NSLocale.h>
 #import <Foundation/NSMapTable.h>
+#import <Foundation/NSMassFormatter.h>
+#import <Foundation/NSMeasurement.h>
+#import <Foundation/NSMeasurementFormatter.h>
 #import <Foundation/NSMethodSignature.h>
 #import <Foundation/NSNotification.h>
 #import <Foundation/NSNull.h>
@@ -50,6 +57,8 @@
 #import <Foundation/NSObject.h>
 #import <Foundation/NSOrderedSet.h>
 #import <Foundation/NSPathUtilities.h>
+#import <Foundation/NSPersonNameComponents.h>
+#import <Foundation/NSPersonNameComponentsFormatter.h>
 #import <Foundation/NSPointerArray.h>
 #import <Foundation/NSPointerFunctions.h>
 #import <Foundation/NSPredicate.h>
@@ -67,6 +76,7 @@
 #import <Foundation/NSTimeZone.h>
 #import <Foundation/NSURL.h>
 #import <Foundation/NSUUID.h>
+#import <Foundation/NSUnit.h>
 #import <Foundation/NSUserDefaults.h>
 #import <Foundation/NSValue.h>
 #import <Foundation/NSZone.h>

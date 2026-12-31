@@ -1,0 +1,92 @@
+Read the region and the formats that the user chose
+
+Licence: Apache License 2.0 with the Runtime Library Exception, as the files it changes.
+
+diff --git a/Sources/CoreFoundation/CFLocale.c b/Sources/CoreFoundation/CFLocale.c
+index 06f8617..c626d58 100644
+--- a/Sources/CoreFoundation/CFLocale.c
++++ b/Sources/CoreFoundation/CFLocale.c
+@@ -647,6 +647,58 @@ CFLocaleRef _CFLocaleCreateLikeCurrentWithBundleLocalizations(CFArrayRef availab
+     return locale;
+ }
+ 
++#if TARGET_OS_MAC
++// What the user chose: the region, and without one the first of the languages. A program that does not speak the
++// language of the user has the region alone, and its own language.
++static CFStringRef _CFLocaleCopyIdentifierOfUser(Boolean matchesBundle) {
++    CFTypeRef value = CFPreferencesCopyAppValue(CFSTR("AppleLocale"), kCFPreferencesCurrentApplication);
++    CFArrayRef languages = CFLocaleCopyPreferredLanguages();
++    CFStringRef name = value && CFGetTypeID(value) == CFStringGetTypeID() ? CFRetain(value) : NULL;
++    if (!name && languages && CFArrayGetCount(languages) > 0) name = CFRetain(CFArrayGetValueAtIndex(languages, 0));
++    CFBundleRef bundle = matchesBundle && name ? CFBundleGetMainBundle() : NULL;
++    CFArrayRef available = bundle ? CFBundleCopyBundleLocalizations(bundle) : NULL;
++    if (available) {
++        CFStringRef matched = _CFLocaleCreateLocaleIdentifierForAvailableLocalizations(available, languages, name, NULL);
++        if (matched) {
++            CFRelease(name);
++            name = matched;
++        }
++        CFRelease(available);
++    }
++    if (languages) CFRelease(languages);
++    if (value) CFRelease(value);
++    return name;
++}
++// And how they want dates, numbers and measures, which the locale of a user has from here.
++static CFDictionaryRef _CFLocaleCopySettingsOfUser(void) {
++    static CFStringRef const keys[] = {
++        CFSTR("AppleLanguages"),
++        CFSTR("AppleCollationOrder"),
++        CFSTR("AppleFirstWeekday"),
++        CFSTR("AppleMinDaysInFirstWeek"),
++        CFSTR("AppleMetricUnits"),
++        CFSTR("AppleMeasurementUnits"),
++        CFSTR("AppleTemperatureUnit"),
++        CFSTR("AppleICUForce24HourTime"),
++        CFSTR("AppleICUForce12HourTime"),
++        CFSTR("AppleICUDateTimeSymbols"),
++        CFSTR("AppleICUDateFormatStrings"),
++        CFSTR("AppleICUTimeFormatStrings"),
++        CFSTR("AppleICUNumberSymbols"),
++        CFSTR("AppleICUNumberFormatStrings"),
++    };
++    CFMutableDictionaryRef settings =
++        CFDictionaryCreateMutable(NULL, 0, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
++    for (size_t one = 0; one < sizeof(keys) / sizeof(*keys); one++) {
++        CFTypeRef value = CFPreferencesCopyAppValue(keys[one], kCFPreferencesCurrentApplication);
++        if (!value) continue;
++        CFDictionarySetValue(settings, keys[one], value);
++        CFRelease(value);
++    }
++    return settings;
++}
++#endif
++
+ static CFLocaleRef _CFLocaleCopyCurrentGuts(CFStringRef name, Boolean useCache, CFDictionaryRef overridePrefs, Boolean disableBundleMatching) {
+     /*
+      NOTE: calling any CFPreferences function, or any function which calls into a CFPreferences function, *except* for __CFXPreferencesCopyCurrentApplicationStateWithDeadlockAvoidance (and accepting backstop values if its outparam is false), will deadlock. This is because CFPreferences calls os_log_*, which calls -descriptionWithLocale:, which calls CFLocaleCopyCurrent.
+@@ -658,8 +710,10 @@ static CFLocaleRef _CFLocaleCopyCurrentGuts(CFStringRef name, Boolean useCache,
+     // things which call this function thousands or millions of times in
+     // a short period.
+     if (!name) {
+-#if 0 // TARGET_OS_MAC || TARGET_OS_WIN32 || TARGET_OS_LINUX || TARGET_OS_BSD
+-        name = (CFStringRef)CFPreferencesCopyAppValue(CFSTR("AppleLocale"), kCFPreferencesCurrentApplication);
++#if TARGET_OS_MAC
++        // The settings are read once, before the locale is kept.
++        if (useCache && !disableBundleMatching && _cachedCurrentLocale()) return _cachedCurrentLocale();
++        name = _CFLocaleCopyIdentifierOfUser(!disableBundleMatching);
+ #endif
+     } else {
+         CFRetain(name);
+@@ -707,7 +761,11 @@ static CFLocaleRef _CFLocaleCopyCurrentGuts(CFStringRef name, Boolean useCache,
+         }
+     }
+     
++#if TARGET_OS_MAC
++    CFDictionaryRef prefs = overridePrefs ? CFRetain(overridePrefs) : _CFLocaleCopySettingsOfUser();
++#else
+     CFDictionaryRef prefs = NULL;
++#endif
+     
+     struct __CFLocale *locale;
+     uint32_t size = sizeof(struct __CFLocale) - sizeof(CFRuntimeBase);

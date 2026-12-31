@@ -88,8 +88,7 @@ static List *make(struct pointers its) {
     CHECK_INDEX(index, _list->count);
     [self _drop:index];
     _list->count--;
-    for (NSUInteger at = index; at < _list->count; at++)
-        _NSMove(&_list->its, &_list->items[at], &_list->items[at + 1]);
+    for (NSUInteger at = index; at < _list->count; at++) _NSMove(&_list->its, &_list->items[at], &_list->items[at + 1]);
     _list->changes++;
 }
 - (void)replacePointerAtIndex:(NSUInteger)index withPointer:(void *)item {

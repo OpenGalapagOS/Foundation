@@ -22,8 +22,10 @@ static NSDecimalNumber *of(NSString *text) { return [NSDecimalNumber decimalNumb
     } while (0)
 
 static void text(void) {
-    for (NSString *one in @[@"0", @"1", @"-1", @"0.1", @"-0.001", @"123.456", @"1000000", @"0.00000000000000000001",
-                            @"99999999999999999999999999999999999999", @"340282366920938463463374607431768211455"])
+    for (NSString *one in @[
+             @"0", @"1", @"-1", @"0.1", @"-0.001", @"123.456", @"1000000", @"0.00000000000000000001",
+             @"99999999999999999999999999999999999999", @"340282366920938463463374607431768211455"
+         ])
         SAYS(of(one), one);
     SAYS(of(@"1.500"), @"1.5");
     SAYS(of(@"12e3"), @"12000");
@@ -31,7 +33,8 @@ static void text(void) {
     SAYS(of(@".5"), @"0.5");
     SAYS(of(@"what"), @"NaN");
     SAYS(of(@"1e500"), @"NaN");
-    SAYS([NSDecimalNumber decimalNumberWithString:@"3,25" locale:[NSLocale localeWithLocaleIdentifier:@"de_DE"]], @"3.25");
+    SAYS([NSDecimalNumber decimalNumberWithString:@"3,25" locale:[NSLocale localeWithLocaleIdentifier:@"de_DE"]],
+         @"3.25");
     IS([of(@"3.25") descriptionWithLocale:[NSLocale localeWithLocaleIdentifier:@"de_DE"]], @"3,25");
     SAYS([NSDecimalNumber decimalNumberWithMantissa:1234 exponent:-2 isNegative:YES], @"-12.34");
     // More digits than there is room for are rounded.
@@ -66,7 +69,7 @@ static void calculate(void) {
         {@"2.3", @"2.3", @"-2.2", @"-2.2", @"2.4"},
         {@"2.2", @"2.3", @"-2.2", @"-2.3", @"2.4"},
     };
-    NSArray *given = @[@"2.25", @"2.251", @"-2.25", @"-2.251", @"2.35"];
+    NSArray *given = @[ @"2.25", @"2.251", @"-2.25", @"-2.251", @"2.35" ];
     for (NSRoundingMode mode = NSRoundPlain; mode <= NSRoundBankers; mode++) {
         NSDecimalNumberHandler *handler = [NSDecimalNumberHandler decimalNumberHandlerWithRoundingMode:mode
                                                                                                  scale:1
@@ -76,7 +79,8 @@ static void calculate(void) {
                                                                                    raiseOnDivideByZero:NO];
         for (int one = 0; one < 5; one++)
             SAYS([of(given[one]) decimalNumberByRoundingAccordingToBehavior:handler], wanted[mode][one]);
-        IS([of(@"1") decimalNumberByDividingBy:[NSDecimalNumber zero] withBehavior:handler], [NSDecimalNumber notANumber]);
+        IS([of(@"1") decimalNumberByDividingBy:[NSDecimalNumber zero] withBehavior:handler],
+           [NSDecimalNumber notANumber]);
         SAYS([of(@"0.0001") decimalNumberByRoundingAccordingToBehavior:handler], mode == NSRoundUp ? @"0.1" : @"0");
     }
     NSDecimalNumberHandler *exact = [NSDecimalNumberHandler decimalNumberHandlerWithRoundingMode:NSRoundPlain
@@ -114,11 +118,11 @@ static void as_numbers(void) {
     IS(NSDecimalString(&value, nil), @"12.75");
     NSDecimal same = [@12.75 decimalValue];
     CHECK(NSDecimalCompare(&value, &same) == NSOrderedSame);
-    for (NSString *one in @[@"-12.5", @"0", @"340282366920938463463374607431768211455"]) {
+    for (NSString *one in @[ @"-12.5", @"0", @"340282366920938463463374607431768211455" ]) {
         NSData *data = [NSKeyedArchiver archivedDataWithRootObject:of(one) requiringSecureCoding:YES error:NULL];
         SAYS([NSKeyedUnarchiver unarchivedObjectOfClass:[NSDecimalNumber class] fromData:data error:NULL], one);
     }
-    IS([(@[of(@"3"), @1, of(@"2.5")]) sortedArrayUsingSelector:@selector(compare:)], (@[@1, of(@"2.5"), of(@"3")]));
+    IS([(@[ of(@"3"), @1, of(@"2.5") ]) sortedArrayUsingSelector:@selector(compare:)], (@[ @1, of(@"2.5"), of(@"3") ]));
 }
 
 int bench_main(void) {

@@ -6,7 +6,7 @@
 enum kind { END, SIGN, WORD, FUNCTION, VARIABLE, VALUE, PATH };
 struct token {
     enum kind kind;
-    NSString *text;  // A sign as it is, a word with its letters as they were.
+    NSString *text; // A sign as it is, a word with its letters as they were.
     id value;
     NSUInteger at;
 };
@@ -39,8 +39,7 @@ static void wrong(struct reader *reader, NSUInteger at) {
     abort();
 }
 static struct token *add(struct reader *reader, enum kind kind, NSString *text, id value, NSUInteger at) {
-    if (reader->count % 32 == 0)
-        reader->tokens = reallocf(reader->tokens, (reader->count + 32) * sizeof(struct token));
+    if (reader->count % 32 == 0) reader->tokens = reallocf(reader->tokens, (reader->count + 32) * sizeof(struct token));
     reader->tokens[reader->count] = (struct token){kind, text, value, at};
     return &reader->tokens[reader->count++];
 }
@@ -128,7 +127,8 @@ static NSUInteger text(struct reader *reader, NSUInteger at) {
             const char *known = one && one < 0x80 ? strchr(from, one) : NULL;
             if (digits && at + digits < length) {
                 unsigned value = 0;
-                NSScanner *scanner = [NSScanner scannerWithString:[format substringWithRange:NSMakeRange(at + 1, digits)]];
+                NSScanner *scanner =
+                    [NSScanner scannerWithString:[format substringWithRange:NSMakeRange(at + 1, digits)]];
                 if (![scanner scanHexInt:&value]) wrong(reader, start);
                 one = (unichar)value;
                 at += digits;
@@ -145,7 +145,10 @@ static NSUInteger figures(struct reader *reader, NSUInteger at) {
     NSString *format = reader->format;
     NSUInteger length = [format length], start = at;
     unichar first = CHARACTER, second = at + 1 < length ? [format characterAtIndex:at + 1] | 0x20 : 0;
-    int bits = first == '0' && second == 'x' ? 4 : first == '0' && second == 'o' ? 3 : first == '0' && second == 'b' ? 1 : 0;
+    int bits = first == '0' && second == 'x'   ? 4
+               : first == '0' && second == 'o' ? 3
+               : first == '0' && second == 'b' ? 1
+                                               : 0;
     if (bits) {
         unsigned long long value = 0;
         for (at += 2; in_name(CHARACTER); at++) {
@@ -204,7 +207,8 @@ static void cut(struct reader *reader, struct arguments arguments) {
             for (at++; in_name(CHARACTER);) at++;
             // The name of a function may have colons in it.
             NSUInteger end = at;
-            while (end < length && ([format characterAtIndex:end] == ':' || in_name([format characterAtIndex:end]))) end++;
+            while (end < length && ([format characterAtIndex:end] == ':' || in_name([format characterAtIndex:end])))
+                end++;
             BOOL is_function = end > at && end < length && [format characterAtIndex:end] == '(' &&
                                [format characterAtIndex:end - 1] == ':';
             if (is_function) at = end;
@@ -215,7 +219,8 @@ static void cut(struct reader *reader, struct arguments arguments) {
             else
                 add(reader, is_function ? FUNCTION : WORD, name, nil, start);
         } else {
-            static const char signs[][4] = {"**", "==", "=<", "<=", "=>", ">=", "!=", "<>", "&&", "||", "<<", ">>", ":="};
+            static const char signs[][4] = {
+                "**", "==", "=<", "<=", "=>", ">=", "!=", "<>", "&&", "||", "<<", ">>", ":="};
             NSString *sign = [format substringWithRange:NSMakeRange(at, 1)];
             if (at + 1 < length)
                 for (size_t which = 0; which < sizeof(signs) / sizeof(*signs); which++)
@@ -346,19 +351,19 @@ static NSExpression *read_parts(struct reader *reader) {
                 name = [NSString stringWithFormat:@"%@.%@", [made keyPath], name];
                 made = [NSExpression expressionForFunction:[made operand]
                                               selectorName:@"valueForKeyPath:"
-                                                 arguments:@[[NSExpression expressionForConstantValue:name]]];
+                                                 arguments:@[ [NSExpression expressionForConstantValue:name] ]];
             } else {
                 made = [NSExpression expressionForFunction:made
                                               selectorName:@"valueForKeyPath:"
-                                                 arguments:@[[NSExpression expressionForConstantValue:name]]];
+                                                 arguments:@[ [NSExpression expressionForConstantValue:name] ]];
             }
         } else if (take(reader, @"[")) {
             NSExpression *index = nil;
-            for (NSString *one in @[@"FIRST", @"LAST", @"SIZE"])
+            for (NSString *one in @[ @"FIRST", @"LAST", @"SIZE" ])
                 if (!index && take_word(reader, one)) index = [NSExpression expressionForConstantValue:one];
             if (!index) index = read_expression(reader);
             if (!index || !take(reader, @"]")) return nil;
-            made = [NSExpression expressionForFunction:@"objectFrom:withIndex:" arguments:@[made, index]];
+            made = [NSExpression expressionForFunction:@"objectFrom:withIndex:" arguments:@[ made, index ]];
         } else {
             return made;
         }
@@ -368,16 +373,18 @@ static NSExpression *read_parts(struct reader *reader) {
 static NSExpression *read_signed(struct reader *reader) {
     if (take(reader, @"-")) {
         NSExpression *made = read_signed(reader);
-        if ([made expressionType] == NSConstantValueExpressionType && [[made constantValue] isKindOfClass:[NSNumber class]]) {
+        if ([made expressionType] == NSConstantValueExpressionType &&
+            [[made constantValue] isKindOfClass:[NSNumber class]]) {
             NSNumber *value = [made constantValue];
             BOOL is_whole = strchr("fd", *[value objCType]) == NULL;
-            return [NSExpression expressionForConstantValue:is_whole ? @(-[value longLongValue]) : @(-[value doubleValue])];
+            return [NSExpression
+                expressionForConstantValue:is_whole ? @(-[value longLongValue]) : @(-[value doubleValue])];
         }
-        return made ? call(@"from:subtract:", @[[NSExpression expressionForConstantValue:@0], made]) : nil;
+        return made ? call(@"from:subtract:", @[ [NSExpression expressionForConstantValue:@0], made ]) : nil;
     }
     if (take(reader, @"~")) {
         NSExpression *made = read_signed(reader);
-        return made ? call(@"onesComplement:", @[made]) : nil;
+        return made ? call(@"onesComplement:", @[ made ]) : nil;
     }
     return read_parts(reader);
 }
@@ -387,9 +394,9 @@ static const struct {
     int level;
     __unsafe_unretained NSString *sign, *function;
 } between[] = {
-    {0, @"|", @"bitwiseOr:with:"},     {0, @"^", @"bitwiseXor:with:"},   {0, @"&", @"bitwiseAnd:with:"},
-    {1, @"<<", @"leftshift:by:"},      {1, @">>", @"rightshift:by:"},    {2, @"+", @"add:to:"},
-    {2, @"-", @"from:subtract:"},      {3, @"*", @"multiply:by:"},       {3, @"/", @"divide:by:"},
+    {0, @"|", @"bitwiseOr:with:"}, {0, @"^", @"bitwiseXor:with:"}, {0, @"&", @"bitwiseAnd:with:"},
+    {1, @"<<", @"leftshift:by:"},  {1, @">>", @"rightshift:by:"},  {2, @"+", @"add:to:"},
+    {2, @"-", @"from:subtract:"},  {3, @"*", @"multiply:by:"},     {3, @"/", @"divide:by:"},
     {4, @"**", @"raise:toPower:"},
 };
 static NSExpression *read_level(struct reader *reader, int level) {
@@ -402,14 +409,17 @@ static NSExpression *read_level(struct reader *reader, int level) {
         if (!function) return left;
         // A power of a power is read from the right.
         NSExpression *right = read_level(reader, level == 4 ? 4 : level + 1);
-        left = right ? call(function, @[left, right]) : nil;
+        left = right ? call(function, @[ left, right ]) : nil;
     }
     return nil;
 }
 static NSExpression *read_expression(struct reader *reader) {
     NSExpression *left = read_level(reader, 0);
     while (left) {
-        int which = take_word(reader, @"UNION") ? 1 : take_word(reader, @"INTERSECT") ? 2 : take_word(reader, @"MINUS") ? 3 : 0;
+        int which = take_word(reader, @"UNION")       ? 1
+                    : take_word(reader, @"INTERSECT") ? 2
+                    : take_word(reader, @"MINUS")     ? 3
+                                                      : 0;
         if (!which) return left;
         NSExpression *right = read_level(reader, 0);
         if (!right) return nil;
@@ -525,9 +535,7 @@ static id parse(NSString *format, struct arguments arguments, id (*read)(struct 
         id made = read(&reader);
         if (!made || reader.at != reader.count) wrong(&reader, reader.tokens[reader.furthest].at);
         return made;
-    } @finally {
-        free(reader.tokens);
-    }
+    } @finally { free(reader.tokens); }
 }
 NSPredicate *_NSParsePredicate(NSString *format, struct arguments arguments) {
     return parse(format, arguments, (id(*)(struct reader *))read_or);

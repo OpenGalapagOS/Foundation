@@ -120,7 +120,7 @@ static Table *table_of(NSHashTable *table) { return table->_table; }
 - (NSString *)description {
     NSMutableString *text = [NSMutableString stringWithString:@"NSHashTable {\n"];
     int number = 0;
-    EACH(item, self) [text appendFormat:@"[%d] %@\n", number++, _NSDescribe(&_table->keys, self, item)];
+    EACH(item, self)[text appendFormat:@"[%d] %@\n", number++, _NSDescribe(&_table->keys, self, item)];
     [text appendString:@"}\n"];
     return text;
 }
