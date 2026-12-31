@@ -33,8 +33,9 @@
   쓰고 복사하고 옮기고, 번들과 그 안의 자원을 사용자의 언어로 찾고, 설정을 보관합니다. 객체를 보관 파일, 속성
   목록, JSON으로 적었다가 다시 만들고, 정규식으로 글을 찾고, 조건식(`NSPredicate`)으로 객체를 고릅니다. 십진수,
   담은 객체의 주인을 정할 수 있는 표, 측정값과 파일 크기와 시간의 길이와 사람 이름을 글로 만드는 클래스도
-  있습니다. 헤더에 적힌 메시지가 클래스에 모두 있는지를 시험이 확인합니다. 아직 없는 클래스가 필요한 것은
-  헤더에도 없습니다. XML, 스레드, 실행 루프, 스트림이 그렇습니다.
+  있습니다. XML은 libxml2가 읽어 델리게이트에게 알려 줍니다(`NSXMLParser`). 헤더에 적힌 메시지가 클래스에 모두
+  있는지를 시험이 확인합니다. 아직 없는 클래스가 필요한 것은 헤더에도 없습니다. 스레드, 실행 루프, 스트림이 그렇습니다.
+- **libxml2와 libz**는 Apple이 공개한 판입니다. Foundation이 쓰고, 직접 부르는 프로그램도 씁니다.
 - **CFNetwork, Combine**은 아직 쓰지 않았습니다. CFNetwork는 창이 있는 첫 앱과 함께 마지막에 씁니다.
 
 ## 짓는 법
@@ -62,6 +63,7 @@ Libsystem을 받아 먼저 짓습니다. 단계마다 하는 일과, 이미 지�
 |---|---|
 | CoreFoundation, Foundation | [swift-corelibs-foundation](https://github.com/swiftlang/swift-corelibs-foundation)과 [swift-foundation](https://github.com/swiftlang/swift-foundation)(Apache-2.0)을 고정한 판으로 받아 작은 패치를 댑니다. 거기에 없는 Objective-C 클래스는 여기서 씁니다. `CFMachPort` 는 Apple이 마지막으로 공개한 CoreFoundation인 CF-1153.18(APSL-2.0)의 것입니다 |
 | ICU | Apple의 ICU와 그 자료가 든 [swift-foundation-icu](https://github.com/swiftlang/swift-foundation-icu)입니다 |
+| libxml2, libz | macOS 26.5와 함께 공개된 [libxml2](https://github.com/apple-oss-distributions/libxml2)(MIT)와 [zlib](https://github.com/apple-oss-distributions/zlib)(zlib 라이선스) |
 | CFNetwork | 정하지 않았습니다. `URLSession` 이 있는 같은 소스의 `FoundationNetworking` 이 후보의 하나입니다. Darling의 CFNetwork는 여러 라이선스가 섞여 있어 쓰지 않습니다 |
 | Combine | [OpenCombine](https://github.com/OpenCombine/OpenCombine)(MIT)입니다 |
 

@@ -79,4 +79,5 @@
 #import <Foundation/NSUnit.h>
 #import <Foundation/NSUserDefaults.h>
 #import <Foundation/NSValue.h>
+#import <Foundation/NSXMLParser.h>
 #import <Foundation/NSZone.h>

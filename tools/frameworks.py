@@ -17,6 +17,8 @@ import macho
 from builder import Builder, Unit
 
 ICU = "/usr/lib/libicucore.A.dylib"
+ZLIB = "/usr/lib/libz.1.dylib"
+XML = "/usr/lib/libxml2.2.dylib"
 FRAMEWORKS = "/System/Library/Frameworks"
 # The letter in the path that apps are bound to, where it is not A.
 VERSIONS = {"Foundation": "C"}
@@ -39,6 +41,12 @@ CF_FLAGS = """-Os -std=gnu11 -fno-strict-aliasing -fblocks -fno-common -fexcepti
     -fdollars-in-identifiers -DCF_BUILDING_CF=1 -DDEPLOYMENT_RUNTIME_OBJC=1 -DDEPLOYMENT_ENABLE_LIBDISPATCH=1
     -DHAVE_STRUCT_TIMESPEC -DSWIFT_CORELIBS_FOUNDATION_HAS_THREADS -DINCLUDE_OBJC=1
     -D__HAS_APPLE_ICU__=1""".split()
+
+# Those of libxml2's own Makefile.am.
+XML_UNITS = """SAX entities encoding error parserInternals parser tree hash list xmlIO xmlmemory uri valid xlink
+    HTMLparser HTMLtree debugXML xpath xpointer xinclude nanohttp nanoftp DOCBparser catalog globals threads c14n
+    xmlstring buf xmlregexp xmlschemas xmlschemastypes xmlunicode xmlreader relaxng dict SAX2 xmlwriter legacy
+    chvalid pattern xmlsave xmlmodule schematron xzlib xmlversion""".split()
 
 
 def pins(galapagos):
@@ -109,6 +117,38 @@ class Frameworks:
         self.b.dylib("icucore", objects, self.b.root, ICU, [
             "-Wl,-undefined,error", *self.system, str(self.b.root / "usr/lib/libc++.1.dylib")], "76.1")
 
+    def libz(self):
+        source = self.src / "zlib/zlib"
+        for name in ("zlib.h", "zconf.h"):
+            shutil.copy(source / name, self.b.sdk / "usr/include" / name)
+        objects = self.b.compile("z", [Unit(path, []) for path in sorted(source.glob("*.c"))], [
+            *"-Os -std=gnu11 -fno-common -DHAVE_UNISTD_H -DHAVE_STDARG_H".split()])
+        self.b.dylib("z", objects, self.b.root, ZLIB, [
+            "-Wl,-undefined,error", f"-Wl,-exported_symbols_list,{self.src}/zlib/libz.exp", *self.system],
+            "1.2.12", "1.0")
+
+    def libxml2(self):
+        source, made = self.src / "libxml2/libxml2", self.src / "libxml2/Pregenerated Files"
+        into = self.b.sdk / "usr/include/libxml"
+        into.mkdir(exist_ok=True)
+        for path in (*(source / "include/libxml").glob("*.h"), made / "include/libxml/xmlversion.h",
+                     made / "module.modulemap"):
+            shutil.copy(path, into / path.name)
+        # The name libxml2 has for ICU's headers.
+        named = self.b.obj / "named-xml"
+        named.mkdir(parents=True, exist_ok=True)
+        if not (named / "unicode").is_symlink():
+            (named / "unicode").symlink_to(self.b.sdk / "usr/local/include/_foundation_unicode")
+        objects = self.b.compile("xml2", [Unit(source / f"{name}.c", []) for name in XML_UNITS], [
+            *"-Os -std=gnu11 -fblocks -fno-common -ftrivial-auto-var-init=zero -DHAVE_CONFIG_H -D_REENTRANT".split(),
+            f"-I{made}/include", f"-I{source}/include", f"-I{source}", f"-I{named}"])
+        self.b.dylib("xml2", objects, self.b.root, XML, [
+            "-Wl,-undefined,error", f"-Wl,-exported_symbols_list,{made}/libxml2.exp", *self.system,
+            str(self.b.root / ICU[1:]), str(self.b.root / ZLIB[1:])], "10.9", "10.0")
+        # What -lz and -lxml2 look for.
+        for short, path in (("libz.dylib", ZLIB), ("libxml2.dylib", XML)):
+            (self.b.root / "usr/lib" / short).symlink_to(pathlib.Path(path).name)
+
     def corefoundation(self):
         own = self.here / "corefoundation"
         # libSystem has the functions of uuid.c too, and a program is to get those.
@@ -151,7 +191,7 @@ class Frameworks:
         objects = self.b.compile("Foundation", units, "-Os -std=gnu11 -fblocks -fno-common -fobjc-exceptions".split())
         # An app that is bound to Foundation finds the names of the two below through it.
         self.b.dylib("Foundation", objects, self.b.root, installed("Foundation"), [
-            "-Wl,-undefined,error", *self.system, str(self.b.root / ICU[1:]),
+            "-Wl,-undefined,error", *self.system, str(self.b.root / ICU[1:]), str(self.b.root / XML[1:]),
             *(f"-Wl,-reexport_library,{self.b.root}{path}"
               for path in ("/usr/lib/libobjc.A.dylib", installed("CoreFoundation")))], "4400", "300")
         self.information("Foundation", {
@@ -161,7 +201,7 @@ class Frameworks:
 
     def checked(self):
         """What Libsystem checks of its files, for these."""
-        made = [ICU, installed("CoreFoundation"), installed("Foundation")]
+        made = [ICU, ZLIB, XML, installed("CoreFoundation"), installed("Foundation")]
         check.MAY_START |= set(made)
         looked = check.Check(self.b, {})
         contents = {}
@@ -178,7 +218,7 @@ class Frameworks:
                 looked.library(install, looked.files[install])
                 if left := looked.undefined(install, looked.files[install], self.b.root / install[1:]):
                     looked.say(install, f"needs names nobody has: {' '.join(left)}")
-        self.declared(looked, made[1])
+        self.declared(looked, installed("CoreFoundation"))
         return looked.wrong
 
 
@@ -222,7 +262,7 @@ def build(here, processor, work, base, galapagos, look):
     parts = Frameworks(here, builder)
     wrong = []
     try:
-        for step in (parts.headers, parts.libicucore, parts.corefoundation, parts.foundation):
+        for step in (parts.headers, parts.libicucore, parts.libz, parts.libxml2, parts.corefoundation, parts.foundation):
             step()
         wrong = parts.checked() if look else []
     except Exception:  # noqa: BLE001: the summary is still written
@@ -244,4 +284,7 @@ def licences(here, work, galapagos):
              for name in texts.write(work / "src", known, into)]
     # ICU's repository for Swift refers to this text and does not have it.
     shutil.copy(here / "licences/ICU.txt", into / "ICU.txt")
+    # This text is a folder below the one where a repository has its licence.
+    with (into / "libxml2.txt").open("a", encoding="utf-8") as file:
+        file.write("\n" + (work / "src/libxml2/libxml2/Copyright").read_text(encoding="utf-8"))
     return wrong

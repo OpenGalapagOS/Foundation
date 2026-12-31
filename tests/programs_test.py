@@ -18,7 +18,7 @@ import bench  # noqa: E402
 def run(processor, source):
     with tempfile.TemporaryDirectory() as folder:
         uses = "Foundation" if "<Foundation/" in source.read_text() else "CoreFoundation"
-        library = bench.compiled(processor, source, folder, "-fconstant-cfstrings", "-framework", uses,
+        library = bench.compiled(processor, source, folder, "-fconstant-cfstrings", "-framework", uses, "-lxml2", "-lz",
                                  "-I", str(HERE.parent / "corefoundation"))
         return bench.Bench(processor, library, folder).run()
 
