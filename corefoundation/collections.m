@@ -35,13 +35,13 @@ static NSArray *listed(id *objects, NSUInteger count) {
 - (NSUInteger)countByEnumeratingWithState:(NSFastEnumerationState *)state
                                   objects:(id *)objects
                                     count:(NSUInteger)count {
+    // One at a time: who stops early goes on with the next, and a walk through folders may be told to skip one.
     static unsigned long never;
-    NSUInteger given = 0;
-    while (given < count && (objects[given] = [self nextObject])) given++;
+    if (!count || !(objects[0] = [self nextObject])) return 0;
     state->state = 1;
     state->itemsPtr = objects;
     state->mutationsPtr = &never;
-    return given;
+    return 1;
 }
 @end
 

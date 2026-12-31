@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 #import <Foundation/NSObject.h>
 #import <Foundation/NSRange.h>
-@class NSArray<ObjectType>, NSCharacterSet, NSData, NSLocale;
+@class NSArray<ObjectType>, NSCharacterSet, NSData, NSError, NSLocale, NSURL;
 NS_ASSUME_NONNULL_BEGIN
 
 typedef unsigned short unichar;
@@ -269,5 +269,40 @@ FOUNDATION_EXPORT NSStringTransform const NSStringTransformStripDiacritics;
 
 FOUNDATION_EXPORT NSExceptionName const NSCharacterConversionException;
 FOUNDATION_EXPORT NSExceptionName const NSParseErrorException;
+
+@interface NSString (NSStringFiles)
+- (nullable instancetype)initWithContentsOfURL:(NSURL *)url
+                                      encoding:(NSStringEncoding)encoding
+                                         error:(NSError **)error;
+- (nullable instancetype)initWithContentsOfFile:(NSString *)path
+                                       encoding:(NSStringEncoding)encoding
+                                          error:(NSError **)error;
++ (nullable instancetype)stringWithContentsOfURL:(NSURL *)url
+                                        encoding:(NSStringEncoding)encoding
+                                           error:(NSError **)error;
++ (nullable instancetype)stringWithContentsOfFile:(NSString *)path
+                                         encoding:(NSStringEncoding)encoding
+                                            error:(NSError **)error;
+- (nullable instancetype)initWithContentsOfURL:(NSURL *)url
+                                  usedEncoding:(nullable NSStringEncoding *)used
+                                         error:(NSError **)error;
+- (nullable instancetype)initWithContentsOfFile:(NSString *)path
+                                   usedEncoding:(nullable NSStringEncoding *)used
+                                          error:(NSError **)error;
++ (nullable instancetype)stringWithContentsOfURL:(NSURL *)url
+                                    usedEncoding:(nullable NSStringEncoding *)used
+                                           error:(NSError **)error;
++ (nullable instancetype)stringWithContentsOfFile:(NSString *)path
+                                     usedEncoding:(nullable NSStringEncoding *)used
+                                            error:(NSError **)error;
+- (BOOL)writeToURL:(NSURL *)url
+        atomically:(BOOL)atomically
+          encoding:(NSStringEncoding)encoding
+             error:(NSError **)error;
+- (BOOL)writeToFile:(NSString *)path
+         atomically:(BOOL)atomically
+           encoding:(NSStringEncoding)encoding
+              error:(NSError **)error;
+@end
 
 NS_ASSUME_NONNULL_END
