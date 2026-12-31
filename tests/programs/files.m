@@ -151,7 +151,7 @@ static void folders(void) {
 	for (NSURL *one in walk)
 		if ([[one lastPathComponent] isEqual:@"y"] || [walk level] == 2)
 			[seen addObject:[NSString stringWithFormat:@"%@%lu%d", [one lastPathComponent], [walk level], [walk isEnumeratingDirectoryPostOrder]]];
-	CHECK([seen count] == 3);
+	CHECK([seen count] == 5 && [seen containsObject:@"two20"] && [seen containsObject:@"z21"]);
 	IS(seen[0], @"y10");
 	IS([seen lastObject], @"y11");
 	NSArray *urls = [files contentsOfDirectoryAtURL:url(@"x/y") includingPropertiesForKeys:nil options:NSDirectoryEnumerationProducesRelativePathURLs error:NULL];
