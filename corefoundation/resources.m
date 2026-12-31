@@ -208,8 +208,8 @@ static BOOL ask_volume(struct item *item, uint32_t what, void *room, size_t size
         uint32_t length;
         char value[60];
     } __attribute__((packed, aligned(4))) answer = {0};
-    if (!its || size > sizeof(answer.value) || getattrlist(its->f_mntonname, &ask, &answer, sizeof(answer), 0)) return NO;
-    if (answer.length < size + 4) return NO;
+    if (!its || size > sizeof(answer.value)) return NO;
+    if (getattrlist(its->f_mntonname, &ask, &answer, sizeof(answer), 0) || answer.length < size + 4) return NO;
     memcpy(room, answer.value, size);
     return YES;
 }

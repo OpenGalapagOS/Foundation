@@ -14,14 +14,14 @@
 extern CFErrorRef _CFFileErrorCreate(int number, bool reads, CFDictionaryRef more);
 
 NSError *_NSFileError(int number, BOOL reads, NSString *path) {
-    NSDictionary *info = path ? @{NSFilePathErrorKey: path} : nil;
+    NSDictionary *info = path ? @{NSFilePathErrorKey : path} : nil;
     return [(id)_CFFileErrorCreate(number, reads, (CFDictionaryRef)info) autorelease];
 }
 NSError *_NSFileErrorBetween(int number, NSString *path, NSString *other) {
     NSDictionary *info = @{
-        NSFilePathErrorKey: number == EEXIST ? other : path,
-        @"NSSourceFilePathErrorKey": path,
-        @"NSDestinationFilePath": other,
+        NSFilePathErrorKey : number == EEXIST ? other : path,
+        @"NSSourceFilePathErrorKey" : path,
+        @"NSDestinationFilePath" : other,
     };
     return [(id)_CFFileErrorCreate(number, NO, (CFDictionaryRef)info) autorelease];
 }
@@ -29,7 +29,7 @@ NSString *_NSFilePath(NSURL *url, BOOL reads, NSError **error) {
     NSString *path = [url isFileURL] ? [url path] : nil;
     if (path) return path;
     NSInteger code = reads ? NSFileReadUnsupportedSchemeError : NSFileWriteUnsupportedSchemeError;
-    NSDictionary *info = url ? @{NSURLErrorKey: url} : nil;
+    NSDictionary *info = url ? @{NSURLErrorKey : url} : nil;
     FAIL(error, [NSError errorWithDomain:NSCocoaErrorDomain code:code userInfo:info]);
 }
 
@@ -97,8 +97,9 @@ BOOL _NSFileWrite(NSString *path, NSData *data, NSDataWritingOptions options, NS
         if (file < 0 && errno == ENAMETOOLONG) atomic = NO;
     }
     if (!atomic)
-        file = open(name, O_WRONLY | O_CREAT | O_CLOEXEC |
-                              (options & NSDataWritingWithoutOverwriting ? O_EXCL : O_TRUNC), 0666);
+        file =
+            open(name, O_WRONLY | O_CREAT | O_CLOEXEC | (options & NSDataWritingWithoutOverwriting ? O_EXCL : O_TRUNC),
+                 0666);
     if (file < 0) FAIL(error, _NSFileError(errno, NO, path));
     failed = put(file, data);
     if (atomic && exists && !failed) fchmod(file, its.st_mode & 07777);
@@ -207,9 +208,7 @@ static NSError *encoding_error(NSInteger code, NSString *path, NSStringEncoding 
     if (!self && error) *error = encoding_error(NSFileReadInapplicableStringEncodingError, path, encoding);
     return self;
 }
-- (instancetype)initWithContentsOfFile:(NSString *)path
-                          usedEncoding:(NSStringEncoding *)used
-                                 error:(NSError **)error {
+- (instancetype)initWithContentsOfFile:(NSString *)path usedEncoding:(NSStringEncoding *)used error:(NSError **)error {
     CHECK(path, "there is no path");
     NSData *data = [_NSFileRead(path, 0, error) autorelease];
     if (!data) {
@@ -281,7 +280,8 @@ static id list_from(NSString *path, CFTypeID type, NSError **error) {
     NSData *data = [_NSFileRead(path, 0, error) autorelease];
     if (!data) return nil;
     CFErrorRef failed = NULL;
-    id list = [(id)CFPropertyListCreateWithData(NULL, (CFDataRef)data, kCFPropertyListImmutable, NULL, &failed) autorelease];
+    id list =
+        [(id)CFPropertyListCreateWithData(NULL, (CFDataRef)data, kCFPropertyListImmutable, NULL, &failed) autorelease];
     [(id)failed autorelease];
     if (list && CFGetTypeID(list) == type) return list;
     if (!failed) failed = (CFErrorRef)encoding_error(NSFileReadCorruptFileError, path, 0);

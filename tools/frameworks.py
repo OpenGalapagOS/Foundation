@@ -36,7 +36,8 @@ ICU_FLAGS = """-Os -std=c++17 -fvisibility=hidden -DU_ATTRIBUTE_DEPRECATED= -DU_
 # Those of swift-corelibs-foundation's, without the Swift runtime under the objects.
 CF_FLAGS = """-Os -std=gnu11 -fno-strict-aliasing -fblocks -fno-common -fexceptions -fconstant-cfstrings
     -fdollars-in-identifiers -DCF_BUILDING_CF=1 -DDEPLOYMENT_RUNTIME_OBJC=1 -DDEPLOYMENT_ENABLE_LIBDISPATCH=1
-    -DHAVE_STRUCT_TIMESPEC -DSWIFT_CORELIBS_FOUNDATION_HAS_THREADS -DINCLUDE_OBJC=1""".split()
+    -DHAVE_STRUCT_TIMESPEC -DSWIFT_CORELIBS_FOUNDATION_HAS_THREADS -DINCLUDE_OBJC=1
+    -D__HAS_APPLE_ICU__=1""".split()
 
 
 def pins(galapagos):

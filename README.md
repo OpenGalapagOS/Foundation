@@ -23,7 +23,7 @@ version of each is pinned.
 - **CoreFoundation** is built for x86_64 and arm64, with ICU 76 as `libicucore`. Its functions for strings,
   collections, numbers, dates, languages and property lists give the right answers on both, called in
   Libsystem's bench on Linux (`tests/`). Run loops and streams are built and have not been tried: they need a
-  kernel. `missing.txt` has the 192 names its headers have and nothing defines yet.
+  kernel. `missing.txt` has the 57 names its headers have and nothing defines yet.
 - Its **strings, collections, numbers, data, dates, character sets, errors, locales, time zones, calendars,
   URLs, attributed strings and null are objects of Objective-C too**, and an object of a program's own class
   can be given to CoreFoundation's functions. A `CFString` takes `NSString`'s messages, and so do `@"text"`,
@@ -33,8 +33,10 @@ version of each is pinned.
   data, dates, calendars, time zones, locales, character sets, errors, URLs, paths, attributed strings, the
   formatters of numbers, dates and lists, exceptions, assertions and `NSLog`, with their headers. Messages can
   be kept as objects and passed on (`NSInvocation`, `NSProxy`), values read, set and observed by their names,
-  and notifications sent within a program. A test asks the classes for every message the headers name. What needs a class that is not written yet is not in the
-  headers: files, archives, threads.
+  and notifications sent within a program. Files and folders are read, written, copied and moved, bundles found
+  with their resources in the languages of the user, and settings kept. A test asks the classes for every
+  message the headers name. What needs a class that is not written yet is not in the headers: archives,
+  threads, run loops, streams.
 - **CFNetwork and Combine** are not written yet. CFNetwork comes last, with the first apps that have
   windows.
 

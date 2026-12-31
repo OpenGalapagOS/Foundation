@@ -80,17 +80,17 @@ static NSDictionary *attributes_of(const char *path) {
     struct stat its;
     if (lstat(path, &its)) return nil;
     NSMutableDictionary *all = [NSMutableDictionary dictionaryWithDictionary:@{
-        NSFileType: type_of(its.st_mode),
-        NSFileSize: @((unsigned long long)its.st_size),
-        NSFileModificationDate: date(its.st_mtimespec),
-        NSFileCreationDate: date(its.st_birthtimespec),
-        NSFileReferenceCount: @(its.st_nlink),
-        NSFilePosixPermissions: @(its.st_mode & 07777),
-        NSFileSystemNumber: @(its.st_dev),
-        NSFileSystemFileNumber: @(its.st_ino),
-        NSFileOwnerAccountID: @(its.st_uid),
-        NSFileGroupOwnerAccountID: @(its.st_gid),
-        NSFileExtensionHidden: @NO,
+        NSFileType : type_of(its.st_mode),
+        NSFileSize : @((unsigned long long)its.st_size),
+        NSFileModificationDate : date(its.st_mtimespec),
+        NSFileCreationDate : date(its.st_birthtimespec),
+        NSFileReferenceCount : @(its.st_nlink),
+        NSFilePosixPermissions : @(its.st_mode & 07777),
+        NSFileSystemNumber : @(its.st_dev),
+        NSFileSystemFileNumber : @(its.st_ino),
+        NSFileOwnerAccountID : @(its.st_uid),
+        NSFileGroupOwnerAccountID : @(its.st_gid),
+        NSFileExtensionHidden : @NO,
     }];
     struct passwd owner, *is_owner = NULL;
     struct group group, *is_group = NULL;
@@ -143,7 +143,9 @@ static int set_attributes(const char *path, NSDictionary *all) {
 
 @implementation NSDictionary (NSFileAttributes)
 #define ANSWER(type, name, key, message) \
-    -(type)name { return [[self objectForKey:key] message]; }
+    -(type)name { \
+        return [[self objectForKey:key] message]; \
+    }
 ANSWER(unsigned long long, fileSize, NSFileSize, unsignedLongLongValue)
 ANSWER(NSDate *, fileModificationDate, NSFileModificationDate, self)
 ANSWER(NSString *, fileType, NSFileType, self)
@@ -309,7 +311,7 @@ static NSString *under(NSString *folder, NSString *name) {
 struct work {
     NSFileManager *manager;
     id delegate;
-    BOOL urls;  // Whether the program gave URLs, so that the delegate is asked with them.
+    BOOL urls; // Whether the program gave URLs, so that the delegate is asked with them.
     SEL may, may_url, goes_on, goes_on_url;
     NSError *error;
 };
@@ -320,8 +322,8 @@ static BOOL may(struct work *work, NSString *from, NSString *to) {
     if (work->urls && [delegate respondsToSelector:work->may_url])
         return to ? ((BOOL(*)(id, SEL, id, id, id))[delegate methodForSelector:work->may_url])(
                         delegate, work->may_url, work->manager, url_of(from), url_of(to))
-                  : ((BOOL(*)(id, SEL, id, id))[delegate methodForSelector:work->may_url])(
-                        delegate, work->may_url, work->manager, url_of(from));
+                  : ((BOOL(*)(id, SEL, id, id))[delegate methodForSelector:work->may_url])(delegate, work->may_url,
+                                                                                           work->manager, url_of(from));
     if (![delegate respondsToSelector:work->may]) return YES;
     return to ? ((BOOL(*)(id, SEL, id, id, id))[delegate methodForSelector:work->may])(delegate, work->may,
                                                                                        work->manager, from, to)
@@ -335,9 +337,10 @@ static BOOL goes_on(struct work *work, int number, NSString *from, NSString *to)
     BOOL goes = NO;
     if (work->urls && [delegate respondsToSelector:work->goes_on_url]) {
         IMP ask = [delegate methodForSelector:work->goes_on_url];
-        goes = to ? ((BOOL(*)(id, SEL, id, id, id, id))ask)(delegate, work->goes_on_url, work->manager, error,
-                                                            url_of(from), url_of(to))
-                  : ((BOOL(*)(id, SEL, id, id, id))ask)(delegate, work->goes_on_url, work->manager, error, url_of(from));
+        goes =
+            to ? ((BOOL(*)(id, SEL, id, id, id, id))ask)(delegate, work->goes_on_url, work->manager, error,
+                                                         url_of(from), url_of(to))
+               : ((BOOL(*)(id, SEL, id, id, id))ask)(delegate, work->goes_on_url, work->manager, error, url_of(from));
     } else if ([delegate respondsToSelector:work->goes_on]) {
         IMP ask = [delegate methodForSelector:work->goes_on];
         goes = to ? ((BOOL(*)(id, SEL, id, id, id, id))ask)(delegate, work->goes_on, work->manager, error, from, to)
@@ -444,7 +447,7 @@ static BOOL move(struct work *work, NSString *from, NSString *to) {
     }
 #define BOTH_WAYS(name, does, doing, expression) \
     -(BOOL)name##ItemAtPath : (NSString *)from toPath : (NSString *)to error : (NSError **)error { \
-        CHECK(from && to, "there is no path"); \
+        CHECK(from &&to, "there is no path"); \
         struct work work = WORK(does, doing, NO); \
         if (expression) return YES; \
         FAIL(error, work.error); \
@@ -569,7 +572,8 @@ BOTH_WAYS(move, Move, moving, move(&work, from, to))
     NSString *path = _NSFilePath(url, NO, error);
     // A URL that is relative to another leads there from the link itself.
     NSString *to = path && _NSFilePath(destination, NO, error)
-                       ? [destination baseURL] ? [destination relativePath] : [destination path] : nil;
+                       ? [destination baseURL] ? [destination relativePath] : [destination path]
+                       : nil;
     return to && [self createSymbolicLinkAtPath:path withDestinationPath:to error:error];
 }
 - (NSString *)destinationOfSymbolicLinkAtPath:(NSString *)path error:(NSError **)error {
@@ -691,11 +695,11 @@ BOTH_WAYS(move, Move, moving, move(&work, from, to))
     struct stat item;
     if (statfs(file(path), &its) || stat(file(path), &item)) FAIL(error, _NSFileError(errno, YES, path));
     return @{
-        NSFileSystemSize: @((unsigned long long)its.f_blocks * its.f_bsize),
-        NSFileSystemFreeSize: @((unsigned long long)its.f_bavail * its.f_bsize),
-        NSFileSystemNodes: @(its.f_files),
-        NSFileSystemFreeNodes: @(its.f_ffree),
-        NSFileSystemNumber: @(item.st_dev),
+        NSFileSystemSize : @((unsigned long long)its.f_blocks * its.f_bsize),
+        NSFileSystemFreeSize : @((unsigned long long)its.f_bavail * its.f_bsize),
+        NSFileSystemNodes : @(its.f_files),
+        NSFileSystemFreeNodes : @(its.f_ffree),
+        NSFileSystemNumber : @(item.st_dev),
     };
 }
 - (BOOL)fileExistsAtPath:(NSString *)path isDirectory:(BOOL *)folder {
@@ -819,7 +823,7 @@ BOTH_WAYS(move, Move, moving, move(&work, from, to))
     if (!found) FAIL(error, _NSFileError(ENOENT, YES, nil));
     if (create && ![self createDirectoryAtURL:found
                       withIntermediateDirectories:YES
-                                       attributes:@{NSFilePosixPermissions: @0700}
+                                       attributes:@{NSFilePosixPermissions : @0700}
                                             error:error])
         return nil;
     return found;
@@ -834,8 +838,8 @@ BOTH_WAYS(move, Move, moving, move(&work, from, to))
     if (stat(file(path), &its)) FAIL(error, _NSFileError(errno, YES, path));
     if (stat(file(to), &there)) FAIL(error, _NSFileError(errno, YES, to));
     *relationship = its.st_ino == there.st_ino && its.st_dev == there.st_dev ? NSURLRelationshipSame
-                    : is_within(path, to)                                      ? NSURLRelationshipContains
-                                                                               : NSURLRelationshipOther;
+                    : is_within(path, to)                                    ? NSURLRelationshipContains
+                                                                             : NSURLRelationshipOther;
     return YES;
 }
 - (BOOL)getRelationship:(NSURLRelationship *)relationship

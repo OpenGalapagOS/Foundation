@@ -48,8 +48,10 @@ NSURLResourceKey const NSURLVolumeLocalizedNameKey = @"NSURLVolumeLocalizedNameK
 NSURLResourceKey const NSURLVolumeLocalizedFormatDescriptionKey = @"NSURLVolumeLocalizedFormatDescriptionKey";
 NSURLResourceKey const NSURLVolumeTotalCapacityKey = @"NSURLVolumeTotalCapacityKey";
 NSURLResourceKey const NSURLVolumeAvailableCapacityKey = @"NSURLVolumeAvailableCapacityKey";
-NSURLResourceKey const NSURLVolumeAvailableCapacityForImportantUsageKey = @"NSURLVolumeAvailableCapacityForImportantUsageKey";
-NSURLResourceKey const NSURLVolumeAvailableCapacityForOpportunisticUsageKey = @"NSURLVolumeAvailableCapacityForOpportunisticUsageKey";
+NSURLResourceKey const NSURLVolumeAvailableCapacityForImportantUsageKey =
+    @"NSURLVolumeAvailableCapacityForImportantUsageKey";
+NSURLResourceKey const NSURLVolumeAvailableCapacityForOpportunisticUsageKey =
+    @"NSURLVolumeAvailableCapacityForOpportunisticUsageKey";
 NSURLResourceKey const NSURLVolumeResourceCountKey = @"NSURLVolumeResourceCountKey";
 NSURLResourceKey const NSURLVolumeIsReadOnlyKey = @"NSURLVolumeIsReadOnlyKey";
 NSURLResourceKey const NSURLVolumeIsBrowsableKey = @"NSURLVolumeIsBrowsableKey";
@@ -123,10 +125,14 @@ NSURLFileResourceType const NSURLFileResourceTypeUnknown = @"NSURLFileResourceTy
 NSURLFileProtectionType const NSURLFileProtectionNone = @"NSURLFileProtectionNone";
 NSURLFileProtectionType const NSURLFileProtectionComplete = @"NSURLFileProtectionComplete";
 NSURLFileProtectionType const NSURLFileProtectionCompleteUnlessOpen = @"NSURLFileProtectionCompleteUnlessOpen";
-NSURLFileProtectionType const NSURLFileProtectionCompleteUntilFirstUserAuthentication = @"NSURLFileProtectionCompleteUntilFirstUserAuthentication";
-NSURLUbiquitousItemDownloadingStatus const NSURLUbiquitousItemDownloadingStatusNotDownloaded = @"NSURLUbiquitousItemDownloadingStatusNotDownloaded";
-NSURLUbiquitousItemDownloadingStatus const NSURLUbiquitousItemDownloadingStatusDownloaded = @"NSURLUbiquitousItemDownloadingStatusDownloaded";
-NSURLUbiquitousItemDownloadingStatus const NSURLUbiquitousItemDownloadingStatusCurrent = @"NSURLUbiquitousItemDownloadingStatusCurrent";
+NSURLFileProtectionType const NSURLFileProtectionCompleteUntilFirstUserAuthentication =
+    @"NSURLFileProtectionCompleteUntilFirstUserAuthentication";
+NSURLUbiquitousItemDownloadingStatus const NSURLUbiquitousItemDownloadingStatusNotDownloaded =
+    @"NSURLUbiquitousItemDownloadingStatusNotDownloaded";
+NSURLUbiquitousItemDownloadingStatus const NSURLUbiquitousItemDownloadingStatusDownloaded =
+    @"NSURLUbiquitousItemDownloadingStatusDownloaded";
+NSURLUbiquitousItemDownloadingStatus const NSURLUbiquitousItemDownloadingStatusCurrent =
+    @"NSURLUbiquitousItemDownloadingStatusCurrent";
 
 #define SELF ((CFURLRef)self)
 #define KEY ((CFStringRef)key)

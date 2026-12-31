@@ -1,0 +1,23 @@
+Show a bundle in the languages of the user
+
+Licence: Apache License 2.0 with the Runtime Library Exception, as the files it changes.
+
+diff --git a/Sources/CoreFoundation/CFBundle_Locale.c b/Sources/CoreFoundation/CFBundle_Locale.c
+index dc78774..3ee04c4 100644
+--- a/Sources/CoreFoundation/CFBundle_Locale.c
++++ b/Sources/CoreFoundation/CFBundle_Locale.c
+@@ -594,6 +594,14 @@ CF_PRIVATE CFArrayRef _CFBundleCopyUserLanguages() {
+                 }
+             }
+         }
++#if TARGET_OS_MAC
++        // The languages that the user has chosen, of which the published source knows nothing.
++        if (!_CFBundleUserLanguages) preferencesArray = CFLocaleCopyPreferredLanguages();
++        if (preferencesArray && CFArrayGetCount(preferencesArray) == 0) {
++            CFRelease(preferencesArray);
++            preferencesArray = NULL;
++        }
++#endif
+         if (!_CFBundleUserLanguages && preferencesArray) _CFBundleUserLanguages = (CFArrayRef)CFRetain(preferencesArray);
+         Boolean useEnglishAsBackstop = true;
+         // could perhaps read out of LANG environment variable
