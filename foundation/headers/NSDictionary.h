@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 #import <Foundation/NSObject.h>
 #import <Foundation/NSEnumerator.h>
-@class NSArray<ObjectType>, NSSet<ObjectType>, NSString;
+@class NSArray<ObjectType>, NSError, NSSet<ObjectType>, NSString, NSURL;
 NS_ASSUME_NONNULL_BEGIN
 
 @interface NSDictionary<__covariant KeyType, __covariant ObjectType>
@@ -78,6 +78,18 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface NSMutableDictionary<KeyType, ObjectType> (NSMutableDictionaryCreation)
 + (instancetype)dictionaryWithCapacity:(NSUInteger)capacity;
+@end
+
+@interface NSDictionary<KeyType, ObjectType> (NSDictionaryFiles)
++ (nullable instancetype)dictionaryWithContentsOfFile:(NSString *)path;
++ (nullable instancetype)dictionaryWithContentsOfURL:(NSURL *)url;
++ (nullable instancetype)dictionaryWithContentsOfURL:(NSURL *)url error:(NSError **)error;
+- (nullable instancetype)initWithContentsOfFile:(NSString *)path;
+- (nullable instancetype)initWithContentsOfURL:(NSURL *)url;
+- (nullable instancetype)initWithContentsOfURL:(NSURL *)url error:(NSError **)error;
+- (BOOL)writeToFile:(NSString *)path atomically:(BOOL)atomically;
+- (BOOL)writeToURL:(NSURL *)url atomically:(BOOL)atomically;
+- (BOOL)writeToURL:(NSURL *)url error:(NSError **)error;
 @end
 
 NS_ASSUME_NONNULL_END

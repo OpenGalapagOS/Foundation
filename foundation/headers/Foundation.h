@@ -22,6 +22,7 @@
 #import <Foundation/NSEnumerator.h>
 #import <Foundation/NSError.h>
 #import <Foundation/NSException.h>
+#import <Foundation/NSFileManager.h>
 #import <Foundation/NSFormatter.h>
 #import <Foundation/NSISO8601DateFormatter.h>
 #import <Foundation/NSIndexSet.h>

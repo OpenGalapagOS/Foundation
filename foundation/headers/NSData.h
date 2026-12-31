@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 #import <Foundation/NSObject.h>
 #import <Foundation/NSRange.h>
-@class NSString;
+@class NSError, NSString, NSURL;
 NS_ASSUME_NONNULL_BEGIN
 
 typedef NS_OPTIONS(NSUInteger, NSDataSearchOptions) {
@@ -77,6 +77,44 @@ typedef NS_OPTIONS(NSUInteger, NSDataBase64DecodingOptions) {
 + (nullable instancetype)dataWithLength:(NSUInteger)length;
 - (nullable instancetype)initWithCapacity:(NSUInteger)capacity;
 - (nullable instancetype)initWithLength:(NSUInteger)length;
+@end
+
+typedef NS_OPTIONS(NSUInteger, NSDataReadingOptions) {
+    NSDataReadingMappedIfSafe = 1UL << 0,
+    NSDataReadingUncached = 1UL << 1,
+    NSDataReadingMappedAlways = 1UL << 3
+};
+typedef NS_OPTIONS(NSUInteger, NSDataWritingOptions) {
+    NSDataWritingAtomic = 1UL << 0,
+    NSDataWritingWithoutOverwriting = 1UL << 1,
+    NSDataWritingFileProtectionNone = 0x10000000,
+    NSDataWritingFileProtectionComplete = 0x20000000,
+    NSDataWritingFileProtectionCompleteUnlessOpen = 0x30000000,
+    NSDataWritingFileProtectionCompleteUntilFirstUserAuthentication = 0x40000000,
+    NSDataWritingFileProtectionMask = 0xf0000000
+};
+
+@interface NSData (NSDataFiles)
++ (nullable instancetype)dataWithContentsOfFile:(NSString *)path
+                                        options:(NSDataReadingOptions)options
+                                          error:(NSError **)error;
++ (nullable instancetype)dataWithContentsOfURL:(NSURL *)url
+                                       options:(NSDataReadingOptions)options
+                                         error:(NSError **)error;
++ (nullable instancetype)dataWithContentsOfFile:(NSString *)path;
++ (nullable instancetype)dataWithContentsOfURL:(NSURL *)url;
+- (nullable instancetype)initWithContentsOfFile:(NSString *)path
+                                        options:(NSDataReadingOptions)options
+                                          error:(NSError **)error;
+- (nullable instancetype)initWithContentsOfURL:(NSURL *)url
+                                       options:(NSDataReadingOptions)options
+                                         error:(NSError **)error;
+- (nullable instancetype)initWithContentsOfFile:(NSString *)path;
+- (nullable instancetype)initWithContentsOfURL:(NSURL *)url;
+- (BOOL)writeToFile:(NSString *)path options:(NSDataWritingOptions)options error:(NSError **)error;
+- (BOOL)writeToURL:(NSURL *)url options:(NSDataWritingOptions)options error:(NSError **)error;
+- (BOOL)writeToFile:(NSString *)path atomically:(BOOL)atomically;
+- (BOOL)writeToURL:(NSURL *)url atomically:(BOOL)atomically;
 @end
 
 NS_ASSUME_NONNULL_END
