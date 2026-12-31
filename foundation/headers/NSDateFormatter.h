@@ -29,10 +29,10 @@ typedef NS_ENUM(NSUInteger, NSDateFormatterBehavior) {
 + (NSString *)localizedStringFromDate:(NSDate *)date
                             dateStyle:(NSDateFormatterStyle)dateStyle
                             timeStyle:(NSDateFormatterStyle)timeStyle;
-+ (nullable NSString *)dateFormatFromTemplate:(NSString *)template
++ (nullable NSString *)dateFormatFromTemplate:(NSString *)pattern
                                       options:(NSUInteger)options
                                        locale:(nullable NSLocale *)locale;
-- (void)setLocalizedDateFormatFromTemplate:(NSString *)template;
+- (void)setLocalizedDateFormatFromTemplate:(NSString *)pattern;
 @property (class) NSDateFormatterBehavior defaultFormatterBehavior;
 
 @property NSFormattingContext formattingContext;

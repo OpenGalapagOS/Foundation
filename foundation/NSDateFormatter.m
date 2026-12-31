@@ -117,13 +117,13 @@ static NSDateFormatterBehavior behavior = NSDateFormatterBehavior10_4;
 + (void)setDefaultFormatterBehavior:(NSDateFormatterBehavior)value {
     behavior = value;
 }
-+ (NSString *)dateFormatFromTemplate:(NSString *)template options:(NSUInteger)options locale:(NSLocale *)locale {
++ (NSString *)dateFormatFromTemplate:(NSString *)pattern options:(NSUInteger)options locale:(NSLocale *)locale {
     if (!locale) locale = [NSLocale currentLocale];
-    return [(id)CFDateFormatterCreateDateFormatFromTemplate(NULL, (CFStringRef) template, options, (CFLocaleRef)locale)
+    return [(id)CFDateFormatterCreateDateFormatFromTemplate(NULL, (CFStringRef)pattern, options, (CFLocaleRef)locale)
         autorelease];
 }
-- (void)setLocalizedDateFormatFromTemplate:(NSString *)template {
-    [self setDateFormat:[NSDateFormatter dateFormatFromTemplate:template options:0 locale:[self locale]]];
+- (void)setLocalizedDateFormatFromTemplate:(NSString *)pattern {
+    [self setDateFormat:[NSDateFormatter dateFormatFromTemplate:pattern options:0 locale:[self locale]]];
 }
 - (NSString *)dateFormat {
     os_unfair_lock_lock(&_state->lock);

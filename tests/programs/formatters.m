@@ -148,9 +148,9 @@ static void more(void)
 	interval.timeZone = [NSTimeZone timeZoneForSecondsFromGMT:0];
 	interval.dateStyle = NSDateIntervalFormatterNoStyle;
 	interval.timeStyle = NSDateIntervalFormatterShortStyle;
-	IS([interval stringFromDate:date toDate:later], @"오전 9:41 ~ 11:41");
+	IS([interval stringFromDate:date toDate:later], @"오전 9:41~11:41");
 	IS([interval stringFromDateInterval:[[NSDateInterval alloc] initWithStartDate:date endDate:later]],
-		@"오전 9:41 ~ 11:41");
+		@"오전 9:41~11:41");
 }
 
 int bench_main(void)
