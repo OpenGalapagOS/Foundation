@@ -26,6 +26,8 @@
 #import <Foundation/NSISO8601DateFormatter.h>
 #import <Foundation/NSIndexSet.h>
 #import <Foundation/NSInvocation.h>
+#import <Foundation/NSKeyValueCoding.h>
+#import <Foundation/NSKeyValueObserving.h>
 #import <Foundation/NSListFormatter.h>
 #import <Foundation/NSLocale.h>
 #import <Foundation/NSMethodSignature.h>
