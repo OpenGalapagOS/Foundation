@@ -34,9 +34,11 @@ version of each is pinned.
   formatters of numbers, dates and lists, exceptions, assertions and `NSLog`, with their headers. Messages can
   be kept as objects and passed on (`NSInvocation`, `NSProxy`), values read, set and observed by their names,
   and notifications sent within a program. Files and folders are read, written, copied and moved, bundles found
-  with their resources in the languages of the user, and settings kept. A test asks the classes for every
-  message the headers name. What needs a class that is not written yet is not in the headers: archives,
-  threads, run loops, streams.
+  with their resources in the languages of the user, and settings kept. Objects are written into archives, property
+  lists and JSON and made again from them, texts searched with regular expressions, and objects chosen by
+  conditions (`NSPredicate`). There are decimal numbers, tables that say whose their objects are, and measures,
+  sizes, lengths of time and names of people as text. A test asks the classes for every message the headers
+  name. What needs a class that is not written yet is not in the headers: XML, threads, run loops, streams.
 - **CFNetwork and Combine** are not written yet. CFNetwork comes last, with the first apps that have
   windows.
 
