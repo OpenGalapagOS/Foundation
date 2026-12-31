@@ -13,6 +13,8 @@
 #import <Foundation/NSCalendar.h>
 #import <Foundation/NSCharacterSet.h>
 #import <Foundation/NSCoder.h>
+#import <Foundation/NSComparisonPredicate.h>
+#import <Foundation/NSCompoundPredicate.h>
 #import <Foundation/NSData.h>
 #import <Foundation/NSDate.h>
 #import <Foundation/NSDateFormatter.h>
@@ -24,6 +26,7 @@
 #import <Foundation/NSEnumerator.h>
 #import <Foundation/NSError.h>
 #import <Foundation/NSException.h>
+#import <Foundation/NSExpression.h>
 #import <Foundation/NSFileHandle.h>
 #import <Foundation/NSFileManager.h>
 #import <Foundation/NSFormatter.h>
@@ -49,6 +52,7 @@
 #import <Foundation/NSPathUtilities.h>
 #import <Foundation/NSPointerArray.h>
 #import <Foundation/NSPointerFunctions.h>
+#import <Foundation/NSPredicate.h>
 #import <Foundation/NSProcessInfo.h>
 #import <Foundation/NSPropertyList.h>
 #import <Foundation/NSProxy.h>
