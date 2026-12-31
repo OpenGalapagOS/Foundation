@@ -3,6 +3,7 @@
 #include "CFRuntime_Internal.h"
 #include "CFInternal.h"
 #include "classes.h"
+#include "types.h"
 #include <Block_private.h>
 #include <execinfo.h>
 #include <objc/objc-internal.h>
@@ -234,11 +235,6 @@ NOT_COUNTED
 }
 @end
 
-// What an object does with a message it has no method for. Passing it on to another object, with everything that
-// came along, is for the class that keeps a message: NSInvocation, which Foundation is to write.
-static void unanswered(id object, SEL message) { [object doesNotRecognizeSelector:message]; }
-static void unansweredWithRoom(void *room, id object, SEL message) { [object doesNotRecognizeSelector:message]; }
-
 static void bridgeBlocks(void) {
     static char metaclasses[3][OBJC_MAX_CLASS_SIZE] __attribute__((aligned(16)));
     const struct {
@@ -294,7 +290,7 @@ CF_PRIVATE void __CFBridgeClasses(void) {
         _CFRuntimeBridgeTypeToClass(bridged[index].type, objc_getClass(bridged[index].name));
     [objc_getClass("__NSCFConstantString") class];
     bridgeBlocks();
-    objc_setForwardHandler(unanswered, unansweredWithRoom);
+    objc_setForwardHandler(_CFUnanswered, _CFUnansweredToMemory);
     objc_setEnumerationMutationHandler(changed);
     objc_setExceptionPreprocessor(thrown);
     objc_setUncaughtExceptionHandler(uncaught);

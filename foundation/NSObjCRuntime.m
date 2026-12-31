@@ -29,86 +29,12 @@ Protocol *NSProtocolFromString(NSString *name) { return name ? objc_getProtocol(
 
 #pragma mark Types
 
-static const char *measured(const char *type, NSUInteger *size, NSUInteger *alignment);
-
-// The parts of a structure or a union, up to the bracket that ends it.
-static const char *parts(const char *type, char end, NSUInteger *size, NSUInteger *alignment) {
-    NSUInteger bits = 0;
-    *size = 0;
-    *alignment = 1;
-    while (*type && *type != '=' && *type != end) type++;
-    if (*type == '=') type++;
-    while (*type && *type != end) {
-        NSUInteger one, its;
-        if (*type == '"') type = strchr(type + 1, '"') + 1;
-        if (*type == 'b') {
-            // Bits are counted without the type they were declared with: they fill bytes one after another.
-            bits += strtoul(type + 1, (char **)&type, 10);
-            continue;
-        }
-        *size += (bits + 7) / 8;
-        bits = 0;
-        type = measured(type, &one, &its);
-        if (its > *alignment) *alignment = its;
-        if (end == ')')
-            *size = MAX(*size, one);
-        else
-            *size = (*size + its - 1) / its * its + one;
-    }
-    *size += (bits + 7) / 8;
-    *size = (*size + *alignment - 1) / *alignment * *alignment;
-    return *type ? type + 1 : type;
-}
-
-static const char *measured(const char *type, NSUInteger *size, NSUInteger *alignment) {
-    while (*type && strchr("rnNoORVA", *type)) type++;
-    switch (*type) {
-#define KIND(letter, kind) \
-    case letter: \
-        *size = sizeof(kind); \
-        *alignment = _Alignof(kind); \
-        return type + 1;
-        KIND('c', char)
-        KIND('C', unsigned char)
-    KIND('B', bool)
-    KIND('s', short) KIND('S', unsigned short) KIND('i', int) KIND('I', unsigned int) KIND('l', int)
-        KIND('L', unsigned int) KIND('q', long long) KIND('Q', unsigned long long) KIND('t', __int128)
-            KIND('T', unsigned __int128) KIND('f', float) KIND('d', double) KIND('D', long double) KIND('#', Class)
-                KIND(':', SEL) KIND('*', char *) case 'v':
-        *size = 0;
-        *alignment = 1;
-        return type + 1;
-    case '@':
-        *size = *alignment = sizeof(id);
-        if (type[1] == '?') return type[2] == '<' ? strchr(type, '>') + 1 : type + 2;
-        return type[1] == '"' ? strchr(type + 2, '"') + 1 : type + 1;
-    case '^': {
-        NSUInteger ignored, too;
-        if (type[1] == '?')
-            type += 2;
-        else
-            type = measured(type + 1, &ignored, &too);
-        *size = *alignment = sizeof(void *);
-        return type;
-    }
-    case '[': {
-        NSUInteger count = strtoul(type + 1, (char **)&type, 10);
-        type = measured(type, size, alignment);
-        *size *= count;
-        return *type ? type + 1 : type;
-    }
-    case '{': return parts(type + 1, '}', size, alignment);
-    case '(': return parts(type + 1, ')', size, alignment);
-    default:
-        *size = 0;
-        *alignment = 1;
-        return *type ? type + 1 : type;
-    }
-}
+extern const char *_CFTypeMeasure(const char *type, size_t *size, size_t *alignment,
+                                  void (^leaf)(char, size_t, size_t));
 
 const char *NSGetSizeAndAlignment(const char *type, NSUInteger *size, NSUInteger *alignment) {
     NSUInteger one, other;
-    type = measured(type, &one, &other);
+    type = _CFTypeMeasure(type, &one, &other, NULL);
     if (size) *size = one;
     if (alignment) *alignment = other;
     while (isdigit(*type) || *type == '-' || *type == '+') type++;

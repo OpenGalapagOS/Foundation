@@ -141,6 +141,16 @@ static void exceptions(void)
 	CHECK([[NSException exceptionWithName:@"a" reason:nil userInfo:nil] isEqual:[NSException exceptionWithName:@"a" reason:nil userInfo:nil]]);
 }
 
+// A program may ask a value whether it can be copied before it copies it.
+static void protocols(void)
+{
+	id some[] = {@"a", @[], @{}, [NSSet set], [NSData data], [NSDate date], [NSNull null], @1, [NSCharacterSet letterCharacterSet],
+		[NSLocale currentLocale], [NSCalendar currentCalendar], [NSURL URLWithString:@"a:b"]};
+	for (int one = 0; one < 12; one++) CHECK([some[one] conformsToProtocol:@protocol(NSCopying)]);
+	for (int one = 0; one < 5; one++) CHECK([some[one] conformsToProtocol:@protocol(NSMutableCopying)]);
+	for (int one = 1; one < 4; one++) CHECK([some[one] conformsToProtocol:@protocol(NSFastEnumeration)]);
+}
+
 int bench_main(void)
 {
 	@autoreleasepool {
@@ -148,6 +158,7 @@ int bench_main(void)
 		data();
 		dates();
 		exceptions();
+		protocols();
 	}
 	return bench_wrong;
 }
