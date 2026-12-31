@@ -276,6 +276,8 @@ CF_EXPORT NSString *const NSInternalInconsistencyException;
 @interface NSAttributedString : NSObject
 - (NSUInteger)length;
 - (NSString *)string;
+- (BOOL)isEqualToAttributedString:(NSAttributedString *)other;
+- (NSAttributedString *)attributedSubstringFromRange:(NSRange)range;
 - (CFAttributedStringRef)_createAttributedSubstringWithRange:(NSRange)range;
 - (NSDictionary *)attributesAtIndex:(NSUInteger)index effectiveRange:(NSRange *)range;
 - (NSDictionary *)attributesAtIndex:(NSUInteger)index longestEffectiveRange:(NSRange *)range
@@ -381,7 +383,10 @@ CF_EXPORT NSString *const NSInternalInconsistencyException;
 - (CFTimeInterval)_nextDaylightSavingTimeTransitionAfterAbsoluteTime:(CFAbsoluteTime)time;
 @end
 
-@interface NSURL : NSObject
+@interface NSURL : NSObject {
+    const struct __CFURL *_url;
+}
+- (instancetype)_initWithURL:(CFURLRef)url;
 - (NSURL *)absoluteURL;
 - (NSURL *)baseURL;
 - (NSString *)relativeString;
