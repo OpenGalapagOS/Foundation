@@ -162,7 +162,8 @@ static bool placed(struct place *place, struct used *used, bool result) {
     if (used->words + words > WORDS || used->vectors + vectors > VECTORS) return false;
     for (int one = 0; one < count; one++) {
         size_t from = 8 * (size_t)one, size = MIN(place->size - from, 8);
-        part(place, whole.eight[one] ? WORD : VECTOR, (size_t)(whole.eight[one] ? used->words++ : used->vectors++), from, size);
+        size_t at = (size_t)(whole.eight[one] ? used->words++ : used->vectors++);
+        part(place, whole.eight[one] ? WORD : VECTOR, at, from, size);
     }
     return true;
 }

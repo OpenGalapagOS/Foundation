@@ -45,15 +45,8 @@ kCFUserNotificationTextFieldTitlesKey
 kCFUserNotificationTextFieldValuesKey
 
 # Notifications between parts of a program and between programs
-CFNotificationCenterAddObserver
 CFNotificationCenterGetDarwinNotifyCenter
 CFNotificationCenterGetDistributedCenter
-CFNotificationCenterGetLocalCenter
-CFNotificationCenterGetTypeID
-CFNotificationCenterPostNotification
-CFNotificationCenterPostNotificationWithOptions
-CFNotificationCenterRemoveEveryObserver
-CFNotificationCenterRemoveObserver
 
 # Old formats of resources, and whether a program can be loaded
 CFBundleCloseBundleResourceMap

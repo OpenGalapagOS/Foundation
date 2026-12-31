@@ -30,14 +30,14 @@ __attribute__((constructor)) static void prepare(void) {
 }
 
 @interface __NSWatched : NSObject {
-@public
-    id object;  // Which has this table, so it is not retained.
+  @public
+    id object; // Which has this table, so it is not retained.
     NSMutableArray *watches, *observations;
 }
 @end
 @interface __NSObservation : NSObject {
-@public
-    id object, observer;  // Only to compare.
+  @public
+    id object, observer; // Only to compare.
     id weak_object, weak_observer;
     BOOL observer_is_plain, is_over;
     NSString *path;
@@ -47,11 +47,11 @@ __attribute__((constructor)) static void prepare(void) {
 }
 @end
 @interface __NSWatch : NSObject {
-@public
-    __NSWatched *table;  // Without a reference. None once the object is gone.
+  @public
+    __NSWatched *table; // Without a reference. None once the object is gone.
     id weak_observation;
     NSString *key, *rest;
-    NSArray *beyond;  // The watches at the value of the key, for the rest of the path.
+    NSArray *beyond; // The watches at the value of the key, for the rest of the path.
     BOOL is_last, is_automatic;
 }
 @end
@@ -59,7 +59,7 @@ __attribute__((constructor)) static void prepare(void) {
 #pragma mark Classes that tell of changes
 
 struct made {
-    CFMutableDictionaryRef keys;  // Of the messages that the class has its own methods for.
+    CFMutableDictionaryRef keys; // Of the messages that the class has its own methods for.
 };
 static CFMutableDictionaryRef made_classes;
 
@@ -91,11 +91,11 @@ static IMP before(id object, SEL message, NSString **key) {
 }
 
 #define KINDS(KIND) \
-    KIND('c', char, char) KIND('C', unsigned char, byte) KIND('s', short, short) \
-    KIND('S', unsigned short, half) KIND('i', int, int) KIND('I', unsigned, unsigned) KIND('q', long long, long) \
-    KIND('Q', unsigned long long, whole) KIND('f', float, float) KIND('d', double, double) KIND('B', bool, bool) \
-    KIND('@', id, object) KIND('#', Class, class) KIND('*', char *, text) KIND('^', void *, pointer) \
-    KIND(':', SEL, message)
+    KIND('c', char, char) \
+    KIND('C', unsigned char, byte) KIND('s', short, short) KIND('S', unsigned short, half) KIND('i', int, int) \
+        KIND('I', unsigned, unsigned) KIND('q', long long, long) KIND('Q', unsigned long long, whole) \
+            KIND('f', float, float) KIND('d', double, double) KIND('B', bool, bool) KIND('@', id, object) \
+                KIND('#', Class, class) KIND('*', char *, text) KIND('^', void *, pointer) KIND(':', SEL, message)
 
 #define KIND(letter, type, name) \
     static void set_##name(id self, SEL _cmd, type value) { \
@@ -112,7 +112,7 @@ static IMP setter(char kind) {
         KINDS(KIND)
 #undef KIND
     }
-    return (IMP)_objc_msgForward;  // For `forward`, which takes any value.
+    return (IMP)_objc_msgForward; // For `forward`, which takes any value.
 }
 static void forward(id self, SEL _cmd, NSInvocation *invocation) {
     NSString *key;
@@ -225,7 +225,8 @@ static void give(Class *made, Class class, id object, SEL message, Method method
     CFMutableDictionaryRef keys = ((struct made *)object_getIndexedIvars(*made))->keys;
     if (!CFDictionaryContainsKey(keys, message)) {
         CFDictionarySetValue(keys, message, key);
-        if (function == (IMP)_objc_msgForward) class_addMethod(*made, @selector(forwardInvocation:), (IMP)forward, "v@:@");
+        if (function == (IMP)_objc_msgForward)
+            class_addMethod(*made, @selector(forwardInvocation:), (IMP)forward, "v@:@");
         class_addMethod(*made, message, function, method_getTypeEncoding(method));
     }
     if (object_getClass(object) == class) object_setClass(object, *made);
@@ -361,7 +362,7 @@ static void watch(__NSObservation *observation, id object, NSString *path, BOOL 
     if (!watch_->rest) return;
     NSMutableArray *beyond = [NSMutableArray new];
     watch_->beyond = beyond;
-    watch(observation, [object valueForKey:watch_->key], watch_->rest, is_last, &way, beyond);
+    watch(observation, [object valueForKey:watch_->key], watch_ -> rest, is_last, &way, beyond);
 }
 
 #pragma mark Changes
@@ -371,7 +372,7 @@ struct told {
     struct told *next;
     __NSObservation *observation;
     __NSWatch *watch;
-    BOOL is_exact;  // Whether the change is to the last key of the path, so that its kind is that of the change.
+    BOOL is_exact; // Whether the change is to the last key of the path, so that its kind is that of the change.
     id old;
 };
 // The changes of the thread that have begun and not ended, the last first.
@@ -379,7 +380,7 @@ struct change {
     struct change *next;
     id object;
     NSString *key;
-    BOOL is_ours;  // Said by Foundation's own methods.
+    BOOL is_ours; // Said by Foundation's own methods.
     NSKeyValueChange kind;
     NSIndexSet *indexes;
     NSKeyValueSetMutationKind set_kind;
@@ -417,7 +418,7 @@ static id value_of(struct change *change, struct told *told, BOOL is_new) {
     }
     if (told->is_exact && change->indexes) {
         if (change->kind == (is_new ? NSKeyValueChangeRemoval : NSKeyValueChangeInsertion)) return nil;
-        return at([change->object valueForKey:change->key], change->indexes);
+        return at([change->object valueForKey:change->key], change -> indexes);
     }
     id object = objc_loadWeakRetained(&observation->weak_object);
     id value = [[[object valueForKeyPath:observation->path] retain] autorelease];
@@ -430,10 +431,7 @@ static void notify(__NSObservation *observation, NSDictionary *change) {
     id observer = observation->observer_is_plain ? [observation->observer retain]
                                                  : objc_loadWeakRetained(&observation->weak_observer);
     if (object)
-        [observer observeValueForKeyPath:observation->path
-                                ofObject:object
-                                  change:change
-                                 context:observation->context];
+        [observer observeValueForKeyPath:observation->path ofObject:object change:change context:observation->context];
     [observer release];
     [object release];
 }
@@ -463,15 +461,14 @@ static struct change *begin(id object, NSString *key, BOOL is_ours, NSKeyValueCh
         __NSObservation *observation = objc_loadWeakRetained(&watch->weak_observation);
         if (!observation) continue;
         struct told *told = calloc(1, sizeof(*told));
-        *told = (struct told){NULL, observation, [watch retain], watch->is_last};
+        *told = (struct told){NULL, observation, [watch retain], watch -> is_last};
         *end = told;
         end = &told->next;
     }
     pthread_mutex_unlock(&lock);
 
     for (struct told *told = change->told; told; told = told->next)
-        if (told->observation->options & NSKeyValueObservingOptionOld)
-            told->old = [value_of(change, told, NO) retain];
+        if (told->observation->options & NSKeyValueObservingOptionOld) told->old = [value_of(change, told, NO) retain];
     for (struct told *told = change->told; told; told = told->next) {
         if (told->observation->options & NSKeyValueObservingOptionPrior) {
             NSMutableDictionary *said = described(change, told);
@@ -520,7 +517,7 @@ static void end(struct change *change) {
         if (!one->rest || told->observation->is_over) continue;
         NSMutableArray *beyond = [NSMutableArray array];
         BOOL is_last = [told->observation->path hasSuffix:one->rest];
-        watch(told->observation, [change->object valueForKey:one->key], one->rest, is_last, NULL, beyond);
+        watch(told->observation, [change->object valueForKey:one->key], one -> rest, is_last, NULL, beyond);
         pthread_mutex_lock(&lock);
         NSArray *before = one->beyond;
         one->beyond = [beyond retain];
@@ -695,9 +692,7 @@ static void leave(id object, id observer, NSString *path, BOOL has_context, void
                  context:(void *)context {
     for (id one in [self objectsAtIndexes:indexes]) [one removeObserver:observer forKeyPath:path context:context];
 }
-- (void)removeObserver:(NSObject *)observer
-    fromObjectsAtIndexes:(NSIndexSet *)indexes
-              forKeyPath:(NSString *)path {
+- (void)removeObserver:(NSObject *)observer fromObjectsAtIndexes:(NSIndexSet *)indexes forKeyPath:(NSString *)path {
     for (id one in [self objectsAtIndexes:indexes]) [one removeObserver:observer forKeyPath:path];
 }
 @end

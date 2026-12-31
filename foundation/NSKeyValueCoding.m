@@ -89,9 +89,7 @@ static id asked(id object, SEL message, Method method) {
     type[0] = _NSKind(types);
     switch (type[0]) {
 #define KIND(letter, kind, Name, message_) \
-    case letter: \
-        answer = [NSNumber numberWith##Name:((kind(*)(id, SEL))objc_msgSend)(object, message)]; \
-        break;
+    case letter: answer = [NSNumber numberWith##Name:((kind(*)(id, SEL))objc_msgSend)(object, message)]; break;
         NUMBERS(KIND)
 #undef KIND
     case '@':
@@ -225,13 +223,16 @@ static Ivar kept(id object, NSString *key) {
             ((void (*)(id, SEL, id))objc_msgSend)(self, message, value);
             return;
         }
-        [self _set:value ofType:type forKey:key with:^(void *raw) {
-            NSInvocation *invocation =
-                [NSInvocation invocationWithMethodSignature:[self methodSignatureForSelector:message]];
-            [invocation setSelector:message];
-            [invocation setArgument:raw atIndex:2];
-            [invocation invokeWithTarget:self];
-        }];
+        [self _set:value
+            ofType:type
+            forKey:key
+              with:^(void *raw) {
+                  NSInvocation *invocation =
+                      [NSInvocation invocationWithMethodSignature:[self methodSignatureForSelector:message]];
+                  [invocation setSelector:message];
+                  [invocation setArgument:raw atIndex:2];
+                  [invocation invokeWithTarget:self];
+              }];
         free(type);
         return;
     }
@@ -243,11 +244,14 @@ static Ivar kept(id object, NSString *key) {
         _NSSay(self, key, NSKeyValueChangeSetting, nil, ^{ object_setIvarWithStrongDefault(self, place, value); });
         return;
     }
-    [self _set:value ofType:type forKey:key with:^(void *raw) {
-        NSUInteger size;
-        NSGetSizeAndAlignment(type, &size, NULL);
-        _NSSay(self, key, NSKeyValueChangeSetting, nil, ^{ memcpy(at, raw, size); });
-    }];
+    [self _set:value
+        ofType:type
+        forKey:key
+          with:^(void *raw) {
+              NSUInteger size;
+              NSGetSizeAndAlignment(type, &size, NULL);
+              _NSSay(self, key, NSKeyValueChangeSetting, nil, ^{ memcpy(at, raw, size); });
+          }];
 }
 // Takes a value that is no object out of the one it came in.
 - (void)_set:(id)value ofType:(const char *)type forKey:(NSString *)key with:(void (^)(void *))block {
@@ -268,10 +272,10 @@ static Ivar kept(id object, NSString *key) {
 }
 
 static NSException *unknown(id object, SEL message, NSString *key) {
-    NSString *reason = [NSString
-        stringWithFormat:@"[%@ %s]: this class is not key value coding-compliant for the key %@.", object,
-                         sel_getName(message), key];
-    NSDictionary *info = @{@"NSTargetObjectUserInfoKey": object, @"NSUnknownUserInfoKey": key};
+    NSString *reason =
+        [NSString stringWithFormat:@"[%@ %s]: this class is not key value coding-compliant for the key %@.", object,
+                                   sel_getName(message), key];
+    NSDictionary *info = @{@"NSTargetObjectUserInfoKey" : object, @"NSUnknownUserInfoKey" : key};
     return [NSException exceptionWithName:NSUndefinedKeyException reason:reason userInfo:info];
 }
 - (id)valueForUndefinedKey:(NSString *)key {
@@ -367,7 +371,7 @@ static void insert(id object, NSString *key, id one, NSUInteger index) {
         if (found(object, single, 2)) {
             ((void (*)(id, SEL, id, NSUInteger))objc_msgSend)(object, single, one, index);
         } else if (found(object, several, 2)) {
-            ((void (*)(id, SEL, id, id))objc_msgSend)(object, several, @[one], indexes);
+            ((void (*)(id, SEL, id, id))objc_msgSend)(object, several, @[ one ], indexes);
         } else {
             id copy = [[[object valueForKey:key] mutableCopy] autorelease];
             [copy insertObject:one atIndex:index];
@@ -402,7 +406,7 @@ static void replace(id object, NSString *key, NSUInteger index, id one) {
         if (by_one) {
             ((void (*)(id, SEL, NSUInteger, id))objc_msgSend)(object, single, index, one);
         } else if (by_several) {
-            ((void (*)(id, SEL, id, id))objc_msgSend)(object, several, indexes, @[one]);
+            ((void (*)(id, SEL, id, id))objc_msgSend)(object, several, indexes, @[ one ]);
         } else {
             id copy = [[[object valueForKey:key] mutableCopy] autorelease];
             [copy replaceObjectAtIndex:index withObject:one];
@@ -424,7 +428,9 @@ static void replace(id object, NSString *key, NSUInteger index, id one) {
         [_key release]; \
         [super dealloc]; \
     } \
-    -(NSUInteger)count { return [[_object valueForKey:_key] count]; }
+    -(NSUInteger)count { \
+        return [[_object valueForKey:_key] count]; \
+    }
 
 @interface __NSKeyValueMutableArray : NSMutableArray {
     id _object;
