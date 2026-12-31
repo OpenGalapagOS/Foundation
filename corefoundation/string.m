@@ -28,6 +28,10 @@ static CFMutableStringRef copied(NSString *string, NSRange range) {
 
 static CFMutableStringRef copiedWhole(NSString *string) { return copied(string, NSMakeRange(0, [string length])); }
 
+// 1024 is NSRegularExpressionSearch, of which CoreFoundation knows nothing.
+CF_PRIVATE CFIndex _CFReplaceMatches(NSMutableString *string, CFStringRef pattern, CFOptionFlags options,
+                                     CFRange range, CFStringRef template);
+
 @implementation NSString
 - (NSUInteger)length {
     ABSTRACT;
@@ -217,6 +221,8 @@ static CFMutableStringRef copiedWhole(NSString *string) { return copied(string, 
                               withString:(NSString *)replacement
                                  options:(NSStringCompareOptions)options
                                    range:(NSRange)range {
+    if (options & 1024)
+        return (NSUInteger)_CFReplaceMatches(self, STRING(target), options, RANGE(range), STRING(replacement));
     CFArrayRef places =
         CFStringCreateArrayWithFindResults(NULL, STRING(self), STRING(target), RANGE(range), flags(options));
     if (!places) return 0;
@@ -339,6 +345,8 @@ COMPARED_BY_COREFOUNDATION
                                    range:(NSRange)range {
     CHANGE;
     WITHIN(range);
+    if (options & 1024)
+        return (NSUInteger)_CFReplaceMatches(self, STRING(target), options, RANGE(range), STRING(replacement));
     return (NSUInteger)CFStringFindAndReplace(CHANGING(self), STRING(target), STRING(replacement), RANGE(range),
                                               flags(options));
 }

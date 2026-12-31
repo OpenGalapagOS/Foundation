@@ -1,0 +1,331 @@
+// SPDX-License-Identifier: Apache-2.0
+// Regular expressions and what they match. ICU does the work, through CoreFoundation.
+#import "common.h"
+#include <CoreFoundation/CFRegularExpression.h>
+
+extern CFStringRef _CFMatchCreateReplacement(CFStringRef string, const CFRange *groups, CFIndex count,
+                                             CFStringRef replacement);
+
+#pragma mark Results
+
+@interface __NSMadeResult : NSTextCheckingResult {
+  @public
+    NSTextCheckingType _type;
+    NSRegularExpression *_expression;
+    NSString *_replacement;
+    NSUInteger _count;
+    NSRange _ranges[];
+}
+@end
+static __NSMadeResult *make(NSTextCheckingType type, const NSRange *ranges, NSUInteger count) {
+    __NSMadeResult *result = class_createInstance([__NSMadeResult class], count * sizeof(NSRange));
+    result->_type = type;
+    result->_count = count;
+    memcpy(result->_ranges, ranges, count * sizeof(NSRange));
+    return [result autorelease];
+}
+@implementation NSTextCheckingResult
+- (NSTextCheckingType)resultType {
+    ABSTRACT;
+}
+- (NSRange)range {
+    ABSTRACT;
+}
+- (id)copyWithZone:(NSZone *)zone {
+    return [self retain];
+}
+@end
+@implementation NSTextCheckingResult (NSTextCheckingResultOptional)
+- (NSString *)replacementString {
+    return nil;
+}
+- (NSRegularExpression *)regularExpression {
+    return nil;
+}
+- (NSUInteger)numberOfRanges {
+    return 1;
+}
+- (NSRange)rangeAtIndex:(NSUInteger)index {
+    CHECK_INDEX(index, 1);
+    return [self range];
+}
+- (NSRange)rangeWithName:(NSString *)name {
+    return NSMakeRange(NSNotFound, 0);
+}
+- (NSTextCheckingResult *)resultByAdjustingRangesWithOffset:(NSInteger)offset {
+    ABSTRACT;
+}
+@end
+@implementation NSTextCheckingResult (NSTextCheckingResultCreation)
++ (NSTextCheckingResult *)regularExpressionCheckingResultWithRanges:(NSRangePointer)ranges
+                                                              count:(NSUInteger)count
+                                                  regularExpression:(NSRegularExpression *)expression {
+    CHECK(count, "there is no range");
+    __NSMadeResult *result = make(NSTextCheckingTypeRegularExpression, ranges, count);
+    result->_expression = [expression copy];
+    return result;
+}
++ (NSTextCheckingResult *)replacementCheckingResultWithRange:(NSRange)range replacementString:(NSString *)string {
+    __NSMadeResult *result = make(NSTextCheckingTypeReplacement, &range, 1);
+    result->_replacement = [string copy];
+    return result;
+}
++ (NSTextCheckingResult *)correctionCheckingResultWithRange:(NSRange)range replacementString:(NSString *)string {
+    __NSMadeResult *result = make(NSTextCheckingTypeCorrection, &range, 1);
+    result->_replacement = [string copy];
+    return result;
+}
++ (NSTextCheckingResult *)spellCheckingResultWithRange:(NSRange)range {
+    return make(NSTextCheckingTypeSpelling, &range, 1);
+}
+@end
+
+@implementation __NSMadeResult
+- (void)dealloc {
+    [_expression release];
+    [_replacement release];
+    [super dealloc];
+}
+- (NSTextCheckingType)resultType {
+    return _type;
+}
+- (NSRange)range {
+    return _ranges[0];
+}
+- (NSUInteger)numberOfRanges {
+    return _count;
+}
+- (NSRange)rangeAtIndex:(NSUInteger)index {
+    CHECK_INDEX(index, _count);
+    return _ranges[index];
+}
+- (NSRegularExpression *)regularExpression {
+    return _expression;
+}
+- (NSString *)replacementString {
+    return _replacement;
+}
+- (NSRange)rangeWithName:(NSString *)name {
+    CHECK(name, "there is no name");
+    NSRange none = NSMakeRange(NSNotFound, 0);
+    if (!_expression) return none;
+    // An expression of the same pattern gives the number, as the one that found this is not given out.
+    _CFRegularExpressionRef its =
+        _CFRegularExpressionCreate(NULL, (CFStringRef)[_expression pattern], [_expression options], NULL);
+    CFIndex group = its ? _CFRegularExpressionGetCaptureGroupNumberWithName(its, (CFStringRef)name) : kCFNotFound;
+    if (its) CFRelease(its);
+    return group > 0 && (NSUInteger)group < _count ? _ranges[group] : none;
+}
+- (NSTextCheckingResult *)resultByAdjustingRangesWithOffset:(NSInteger)offset {
+    NSRange moved[_count];
+    for (NSUInteger one = 0; one < _count; one++) {
+        moved[one] = _ranges[one];
+        if (moved[one].location == NSNotFound) continue;
+        CHECK((NSInteger)moved[one].location + offset >= 0, "the range would be before the start");
+        moved[one].location += (NSUInteger)offset;
+    }
+    __NSMadeResult *result = make(_type, moved, _count);
+    result->_expression = [_expression retain];
+    result->_replacement = [_replacement retain];
+    return result;
+}
+- (NSUInteger)hash {
+    return _ranges[0].location * 31 + _ranges[0].length;
+}
+- (BOOL)isEqual:(id)other {
+    if (self == other) return YES;
+    if (![other isKindOfClass:[__NSMadeResult class]]) return NO;
+    __NSMadeResult *its = other;
+    return _type == its->_type && _count == its->_count && !memcmp(_ranges, its->_ranges, _count * sizeof(NSRange)) &&
+           (_expression == its->_expression || [_expression isEqual:its->_expression]) &&
+           (_replacement == its->_replacement || [_replacement isEqual:its->_replacement]);
+}
+- (NSString *)description {
+    NSMutableString *text = [NSMutableString
+        stringWithFormat:@"<%@: %p>{%lu, %lu}", [self class], self, _ranges[0].location, _ranges[0].length];
+    if (_expression) [text appendFormat:@"{%@}", _expression];
+    return text;
+}
+@end
+
+#pragma mark Expressions
+
+#define ITS ((_CFRegularExpressionRef)_expression)
+
+@implementation NSRegularExpression
++ (NSRegularExpression *)regularExpressionWithPattern:(NSString *)pattern
+                                              options:(NSRegularExpressionOptions)options
+                                                error:(NSError **)error {
+    return [[[self alloc] initWithPattern:pattern options:options error:error] autorelease];
+}
+- (instancetype)init {
+    return [self initWithPattern:@"" options:0 error:NULL];
+}
+- (instancetype)initWithPattern:(NSString *)pattern
+                        options:(NSRegularExpressionOptions)options
+                          error:(NSError **)error {
+    CHECK(pattern, "there is no pattern");
+    if (!(self = [super init])) return nil;
+    CFErrorRef failed = NULL;
+    _expression = _CFRegularExpressionCreate(NULL, (CFStringRef)pattern, options, &failed);
+    [(id)failed autorelease];
+    if (_expression) return self;
+    if (error)
+        *error = [NSError errorWithDomain:NSCocoaErrorDomain
+                                     code:NSFormattingError
+                                 userInfo:@{@"NSInvalidValue" : pattern}];
+    [self release];
+    return nil;
+}
+- (void)dealloc {
+    if (_expression) CFRelease(ITS);
+    [super dealloc];
+}
+- (id)copyWithZone:(NSZone *)zone {
+    return [self retain];
+}
+- (NSString *)pattern {
+    return (NSString *)_CFRegularExpressionGetPattern(ITS);
+}
+- (NSRegularExpressionOptions)options {
+    return _CFRegularExpressionGetOptions(ITS);
+}
+- (NSUInteger)numberOfCaptureGroups {
+    return (NSUInteger)_CFRegularExpressionGetNumberOfCaptureGroups(ITS);
+}
+- (NSUInteger)hash {
+    return [[self pattern] hash];
+}
+- (BOOL)isEqual:(id)other {
+    return self == other || ([other isKindOfClass:[NSRegularExpression class]] && [self options] == [other options] &&
+                             [[self pattern] isEqual:[other pattern]]);
+}
+- (NSString *)description {
+    return [NSString stringWithFormat:@"<%@: %p> %@ %#lx", [self class], self, [self pattern], [self options]];
+}
++ (NSString *)escapedPatternForString:(NSString *)string {
+    return [(id)_CFRegularExpressionCreateEscapedPattern((CFStringRef)string) autorelease];
+}
+@end
+
+struct matching {
+    NSRegularExpression *expression;
+    void (^block)(NSTextCheckingResult *, NSMatchingFlags, BOOL *);
+};
+static void matched(void *context, CFRange *groups, CFIndex count, _CFRegularExpressionMatchingFlags flags,
+                    Boolean *stop) {
+    struct matching *its = context;
+    BOOL stops = NO;
+    @autoreleasepool {
+        __NSMadeResult *result = nil;
+        if (groups && count > 0) {
+            // A CFRange that is not found is at -1.
+            NSRange ranges[count];
+            for (CFIndex one = 0; one < count; one++)
+                ranges[one] = groups[one].location == kCFNotFound
+                                  ? NSMakeRange(NSNotFound, 0)
+                                  : NSMakeRange((NSUInteger)groups[one].location, (NSUInteger)groups[one].length);
+            result = make(NSTextCheckingTypeRegularExpression, ranges, (NSUInteger)count);
+            result->_expression = [its->expression retain];
+        }
+        its->block(result, flags, &stops);
+    }
+    if (stops) *stop = true;
+}
+
+@implementation NSRegularExpression (NSMatching)
+- (void)enumerateMatchesInString:(NSString *)string
+                         options:(NSMatchingOptions)options
+                           range:(NSRange)range
+                      usingBlock:(void (^)(NSTextCheckingResult *, NSMatchingFlags, BOOL *))block {
+    CHECK(string && block, "there is no string, or no block");
+    CHECK_RANGE(range, [string length]);
+    struct matching its = {self, block};
+    _CFRegularExpressionEnumerateMatchesInString(ITS, (CFStringRef)string, options, CF_RANGE(range), &its, matched);
+}
+- (NSArray *)matchesInString:(NSString *)string options:(NSMatchingOptions)options range:(NSRange)range {
+    NSMutableArray *all = [NSMutableArray array];
+    [self enumerateMatchesInString:string
+                           options:options & ~(NSUInteger)(NSMatchingReportProgress | NSMatchingReportCompletion)
+                             range:range
+                        usingBlock:^(NSTextCheckingResult *result, NSMatchingFlags flags, BOOL *stop) {
+                            if (result) [all addObject:result];
+                        }];
+    return all;
+}
+- (NSUInteger)numberOfMatchesInString:(NSString *)string options:(NSMatchingOptions)options range:(NSRange)range {
+    __block NSUInteger count = 0;
+    [self enumerateMatchesInString:string
+                           options:options & ~(NSUInteger)(NSMatchingReportProgress | NSMatchingReportCompletion)
+                             range:range
+                        usingBlock:^(NSTextCheckingResult *result, NSMatchingFlags flags, BOOL *stop) { count++; }];
+    return count;
+}
+- (NSTextCheckingResult *)firstMatchInString:(NSString *)string
+                                     options:(NSMatchingOptions)options
+                                       range:(NSRange)range {
+    __block NSTextCheckingResult *first = nil;
+    [self enumerateMatchesInString:string
+                           options:options & ~(NSUInteger)(NSMatchingReportProgress | NSMatchingReportCompletion)
+                             range:range
+                        usingBlock:^(NSTextCheckingResult *result, NSMatchingFlags flags, BOOL *stop) {
+                            first = [result retain];
+                            *stop = YES;
+                        }];
+    return [first autorelease];
+}
+- (NSRange)rangeOfFirstMatchInString:(NSString *)string options:(NSMatchingOptions)options range:(NSRange)range {
+    NSTextCheckingResult *first = [self firstMatchInString:string options:options range:range];
+    return first ? [first range] : NSMakeRange(NSNotFound, 0);
+}
+@end
+
+@implementation NSRegularExpression (NSReplacement)
+- (NSString *)replacementStringForResult:(NSTextCheckingResult *)result
+                                inString:(NSString *)string
+                                  offset:(NSInteger)offset
+                                template:(NSString *)replacement {
+    NSUInteger count = [result numberOfRanges];
+    CFRange groups[count];
+    for (NSUInteger one = 0; one < count; one++) {
+        NSRange its = [result rangeAtIndex:one];
+        groups[one] = its.location == NSNotFound ? CFRangeMake(kCFNotFound, 0)
+                                                 : CFRangeMake((CFIndex)its.location + offset, (CFIndex)its.length);
+    }
+    return [(id)_CFMatchCreateReplacement((CFStringRef)string, groups, (CFIndex)count, (CFStringRef)replacement)
+        autorelease];
+}
+- (NSUInteger)replaceMatchesInString:(NSMutableString *)string
+                             options:(NSMatchingOptions)options
+                               range:(NSRange)range
+                        withTemplate:(NSString *)replacement {
+    CHECK(replacement, "there is no template");
+    NSArray *all = [self matchesInString:string options:options range:range];
+    NSInteger offset = 0;
+    for (NSTextCheckingResult *result in all) {
+        NSRange place = [result range];
+        place.location = (NSUInteger)((NSInteger)place.location + offset);
+        NSString *text = [self replacementStringForResult:result inString:string offset:offset template:replacement];
+        [string replaceCharactersInRange:place withString:text];
+        offset += (NSInteger)[text length] - (NSInteger)place.length;
+    }
+    return [all count];
+}
+- (NSString *)stringByReplacingMatchesInString:(NSString *)string
+                                       options:(NSMatchingOptions)options
+                                         range:(NSRange)range
+                                  withTemplate:(NSString *)replacement {
+    NSMutableString *made = [NSMutableString stringWithString:string];
+    [self replaceMatchesInString:made options:options range:range withTemplate:replacement];
+    return made;
+}
++ (NSString *)escapedTemplateForString:(NSString *)string {
+    NSMutableString *made = [NSMutableString stringWithString:string];
+    for (NSString *one in @[ @"\\", @"$" ])
+        [made replaceOccurrencesOfString:one
+                              withString:[@"\\" stringByAppendingString:one]
+                                 options:NSLiteralSearch
+                                   range:NSMakeRange(0, [made length])];
+    return made;
+}
+@end

@@ -29,6 +29,7 @@
 #import <Foundation/NSISO8601DateFormatter.h>
 #import <Foundation/NSIndexSet.h>
 #import <Foundation/NSInvocation.h>
+#import <Foundation/NSJSONSerialization.h>
 #import <Foundation/NSKeyValueCoding.h>
 #import <Foundation/NSKeyValueObserving.h>
 #import <Foundation/NSListFormatter.h>
@@ -40,10 +41,14 @@
 #import <Foundation/NSOrderedSet.h>
 #import <Foundation/NSPathUtilities.h>
 #import <Foundation/NSProcessInfo.h>
+#import <Foundation/NSPropertyList.h>
 #import <Foundation/NSProxy.h>
+#import <Foundation/NSRegularExpression.h>
 #import <Foundation/NSRelativeDateTimeFormatter.h>
 #import <Foundation/NSSet.h>
+#import <Foundation/NSSortDescriptor.h>
 #import <Foundation/NSString.h>
+#import <Foundation/NSTextCheckingResult.h>
 #import <Foundation/NSTimeZone.h>
 #import <Foundation/NSURL.h>
 #import <Foundation/NSUserDefaults.h>
