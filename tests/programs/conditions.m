@@ -59,7 +59,7 @@ static void comparing(void) {
     CHECK(holds(@"TRUEPREDICATE") && !holds(@"FALSEPREDICATE") && holds(@"NOT FALSEPREDICATE"));
     CHECK(holds(@"alive == YES") && holds(@"alive == true") && !holds(@"alive == NO"));
     CHECK(holds(@"SELF.name == 'Geospiza'") && holds(@"nest.place == \"cactus\""));
-    CHECK(holds(@"seen < %@", [NSDate date]) && holds(@"seen == CAST(100.5, 'NSDate')"));
+    CHECK(holds(@"seen < %@", [NSDate dateWithTimeIntervalSinceReferenceDate:200.123457]) && holds(@"seen == CAST(100.5, 'NSDate')"));
     THROWS(@(holds(@"name > 3")));
 }
 static void texts(void) {

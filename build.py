@@ -2,7 +2,7 @@
 """Builds the frameworks of this repository on Linux without a Mac, over the base that Libsystem builds:
 
     build.py fetch      the base's repository and the sources GalapagOS pins, with this repository's patches
-    build.py build      also the base, ICU and CoreFoundation
+    build.py build      also the base, ICU, zlib, libxml2 and the frameworks
     build.py check      also what is checked of the files, and the tests that call them (tests/)
 
 What Libsystem's build.py needs is needed here. Each processor has a folder of its own, <work>/x86_64 and
@@ -25,7 +25,7 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 STAGES = ("fetch", "build", "check")
-SOURCES = "swift-corelibs-foundation swift-foundation-icu CF".split()
+SOURCES = "swift-corelibs-foundation swift-foundation-icu CF zlib libxml2".split()
 
 
 def settings():

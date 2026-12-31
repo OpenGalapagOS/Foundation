@@ -37,8 +37,11 @@ version of each is pinned.
   with their resources in the languages of the user, and settings kept. Objects are written into archives, property
   lists and JSON and made again from them, texts searched with regular expressions, and objects chosen by
   conditions (`NSPredicate`). There are decimal numbers, tables that say whose their objects are, and measures,
-  sizes, lengths of time and names of people as text. A test asks the classes for every message the headers
-  name. What needs a class that is not written yet is not in the headers: XML, threads, run loops, streams.
+  sizes, lengths of time and names of people as text. XML is read by libxml2 and told to a delegate
+  (`NSXMLParser`). A test asks the classes for every message the headers name. What needs a class that is not
+  written yet is not in the headers: threads, run loops, streams.
+- **libxml2 and libz** are the versions Apple published, for Foundation and for the programs that call them
+  themselves.
 - **CFNetwork and Combine** are not written yet. CFNetwork comes last, with the first apps that have
   windows.
 
@@ -79,6 +82,7 @@ files go, and how to use a Libsystem that is there already.
 |---|---|
 | CoreFoundation, Foundation | [swift-corelibs-foundation](https://github.com/swiftlang/swift-corelibs-foundation) and [swift-foundation](https://github.com/swiftlang/swift-foundation) (Apache-2.0), at pinned versions with small patches. The Objective-C classes they do not have are written here. `CFMachPort` is from the last CoreFoundation Apple published, CF-1153.18 (APSL-2.0) |
 | ICU | [swift-foundation-icu](https://github.com/swiftlang/swift-foundation-icu), which is Apple's ICU with its data |
+| libxml2, libz | [libxml2](https://github.com/apple-oss-distributions/libxml2) (MIT) and [zlib](https://github.com/apple-oss-distributions/zlib) (its own licence), as published with macOS 26.5 |
 | CFNetwork | not decided. The `FoundationNetworking` of the same source, which has a `URLSession`, is one candidate. Darling's CFNetwork has mixed licences and is not used |
 | Combine | [OpenCombine](https://github.com/OpenCombine/OpenCombine) (MIT) |
 
