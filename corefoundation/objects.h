@@ -29,6 +29,18 @@ typedef struct {
 
 @class NSArray, NSData, NSDate, NSDictionary, NSEnumerator, NSLocale, NSTimeZone;
 
+@protocol NSCopying
+- (id)copyWithZone:(struct _NSZone *)zone;
+@end
+@protocol NSMutableCopying
+- (id)mutableCopyWithZone:(struct _NSZone *)zone;
+@end
+@protocol NSFastEnumeration
+- (NSUInteger)countByEnumeratingWithState:(NSFastEnumerationState *)state
+                                  objects:(id __unsafe_unretained[])objects
+                                    count:(NSUInteger)count;
+@end
+
 @interface NSObject (CoreFoundation)
 - (CFTypeID)_cfTypeID;
 - (CFStringRef)_copyDescription;
@@ -41,7 +53,7 @@ typedef struct {
 @interface __NSCFType : NSObject
 @end
 
-@interface NSString : NSObject
+@interface NSString : NSObject <NSCopying, NSMutableCopying>
 - (NSUInteger)length;
 - (unichar)characterAtIndex:(NSUInteger)index;
 - (void)getCharacters:(unichar *)buffer range:(NSRange)range;
@@ -91,7 +103,7 @@ typedef struct {
 - (void)_cfTrimWS;
 @end
 
-@interface NSArray : NSObject
+@interface NSArray : NSObject <NSCopying, NSMutableCopying, NSFastEnumeration>
 + (instancetype)arrayWithObjects:(const id __unsafe_unretained[])objects count:(NSUInteger)count;
 - (NSUInteger)count;
 - (id)objectAtIndex:(NSUInteger)index;
@@ -121,7 +133,7 @@ typedef struct {
 - (void)setObject:(id)object atIndexedSubscript:(NSUInteger)index;
 @end
 
-@interface NSDictionary : NSObject
+@interface NSDictionary : NSObject <NSCopying, NSMutableCopying, NSFastEnumeration>
 + (instancetype)dictionaryWithObjects:(const id __unsafe_unretained[])objects
                               forKeys:(const id __unsafe_unretained[])keys count:(NSUInteger)count;
 - (NSUInteger)count;
@@ -155,7 +167,7 @@ typedef struct {
 - (void)__setObject:(id)object forKey:(id)key;
 @end
 
-@interface NSSet : NSObject
+@interface NSSet : NSObject <NSCopying, NSMutableCopying, NSFastEnumeration>
 - (NSUInteger)count;
 - (id)member:(id)object;
 - (NSEnumerator *)objectEnumerator;
@@ -178,13 +190,13 @@ typedef struct {
 - (void)setObject:(id)object;
 @end
 
-@interface NSEnumerator : NSObject
+@interface NSEnumerator : NSObject <NSFastEnumeration>
 - (id)nextObject;
 - (NSUInteger)countByEnumeratingWithState:(NSFastEnumerationState *)state objects:(id __unsafe_unretained *)objects
                                     count:(NSUInteger)count;
 @end
 
-@interface NSData : NSObject
+@interface NSData : NSObject <NSCopying, NSMutableCopying>
 - (NSUInteger)length;
 - (const void *)bytes;
 - (void)getBytes:(void *)buffer range:(NSRange)range;
@@ -199,17 +211,17 @@ typedef struct {
 - (void)replaceBytesInRange:(NSRange)range withBytes:(const void *)bytes length:(NSUInteger)length;
 @end
 
-@interface NSDate : NSObject
+@interface NSDate : NSObject <NSCopying>
 - (NSTimeInterval)timeIntervalSinceReferenceDate;
 - (NSTimeInterval)timeIntervalSinceDate:(NSDate *)date;
 - (NSComparisonResult)compare:(NSDate *)date;
 @end
 
-@interface NSNull : NSObject
+@interface NSNull : NSObject <NSCopying>
 + (NSNull *)null;
 @end
 
-@interface NSException : NSObject {
+@interface NSException : NSObject <NSCopying> {
     NSString *name;
     NSString *reason;
     NSDictionary *userInfo;
@@ -228,7 +240,7 @@ CF_EXPORT NSString *const NSRangeException;
 CF_EXPORT NSString *const NSInvalidArgumentException;
 CF_EXPORT NSString *const NSInternalInconsistencyException;
 
-@interface NSValue : NSObject
+@interface NSValue : NSObject <NSCopying>
 - (const char *)objCType;
 - (void)getValue:(void *)value;
 @end
@@ -273,7 +285,7 @@ CF_EXPORT NSString *const NSInternalInconsistencyException;
 
 // The classes below have only the messages that CoreFoundation sends. Foundation is to write them.
 
-@interface NSAttributedString : NSObject
+@interface NSAttributedString : NSObject <NSCopying, NSMutableCopying>
 - (NSUInteger)length;
 - (NSString *)string;
 - (BOOL)isEqualToAttributedString:(NSAttributedString *)other;
@@ -299,7 +311,7 @@ CF_EXPORT NSString *const NSInternalInconsistencyException;
 - (void)endEditing;
 @end
 
-@interface NSCharacterSet : NSObject
+@interface NSCharacterSet : NSObject <NSCopying, NSMutableCopying>
 - (BOOL)characterIsMember:(unichar)character;
 - (NSData *)bitmapRepresentation;
 - (BOOL)hasMemberInPlane:(uint8_t)plane;
@@ -319,7 +331,7 @@ CF_EXPORT NSString *const NSInternalInconsistencyException;
 - (void)invert;
 @end
 
-@interface NSCalendar : NSObject
+@interface NSCalendar : NSObject <NSCopying>
 - (NSLocale *)locale;
 - (NSTimeZone *)timeZone;
 - (NSString *)calendarIdentifier;
@@ -347,7 +359,7 @@ CF_EXPORT NSString *const NSInternalInconsistencyException;
 - (void)_setGregorianStartDate:(NSDate *)date;
 @end
 
-@interface NSError : NSObject {
+@interface NSError : NSObject <NSCopying> {
     void *_reserved;
     NSInteger _code;
     NSString *_domain;
@@ -362,7 +374,7 @@ CF_EXPORT NSString *const NSInternalInconsistencyException;
 - (NSString *)localizedRecoverySuggestion;
 @end
 
-@interface NSLocale : NSObject
+@interface NSLocale : NSObject <NSCopying>
 - (NSString *)localeIdentifier;
 - (id)objectForKey:(id)key;
 - (CFLocaleRef)_copied;
@@ -372,7 +384,7 @@ CF_EXPORT NSString *const NSInternalInconsistencyException;
 - (CFStringRef)_copyDisplayNameForKey:(id)key value:(id)value;
 @end
 
-@interface NSTimeZone : NSObject
+@interface NSTimeZone : NSObject <NSCopying>
 - (NSString *)name;
 - (NSData *)data;
 - (NSString *)localizedName:(NSTimeZoneNameStyle)style locale:(NSLocale *)locale;
@@ -383,7 +395,7 @@ CF_EXPORT NSString *const NSInternalInconsistencyException;
 - (CFTimeInterval)_nextDaylightSavingTimeTransitionAfterAbsoluteTime:(CFAbsoluteTime)time;
 @end
 
-@interface NSURL : NSObject {
+@interface NSURL : NSObject <NSCopying> {
     const struct __CFURL *_url;
 }
 - (instancetype)_initWithURL:(CFURLRef)url;
@@ -456,4 +468,18 @@ CF_EXPORT NSString *const NSInternalInconsistencyException;
 - (id)forwardingTargetForSelector:(SEL)message;
 - (void)forwardInvocation:(NSInvocation *)invocation;
 - (NSMethodSignature *)methodSignatureForSelector:(SEL)message;
+@end
+
+@interface NSNotification : NSObject <NSCopying>
++ (instancetype)notificationWithName:(NSString *)name object:(id)object userInfo:(NSDictionary *)info;
+- (instancetype)initWithName:(NSString *)name object:(id)object userInfo:(NSDictionary *)info;
+- (NSString *)name;
+- (id)object;
+- (NSDictionary *)userInfo;
+@end
+
+@interface NSNotificationCenter : NSObject {
+    struct center *_center;
+}
++ (NSNotificationCenter *)defaultCenter;
 @end
