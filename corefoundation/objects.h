@@ -436,3 +436,24 @@ CF_EXPORT NSString *const NSInternalInconsistencyException;
 - (NSInteger)write:(const uint8_t *)buffer maxLength:(NSUInteger)length;
 - (BOOL)hasSpaceAvailable;
 @end
+
+@interface NSMethodSignature : NSObject {
+    struct signature *_signature;
+}
++ (NSMethodSignature *)signatureWithObjCTypes:(const char *)types;
+@end
+
+@interface NSInvocation : NSObject {
+    NSMethodSignature *_types;
+    // The result and the arguments, where the signature says that each is.
+    unsigned char *_values;
+    id _heldResult;
+    BOOL _holds;
+}
+@end
+
+@interface NSObject (NSForwarding)
+- (id)forwardingTargetForSelector:(SEL)message;
+- (void)forwardInvocation:(NSInvocation *)invocation;
+- (NSMethodSignature *)methodSignatureForSelector:(SEL)message;
+@end
