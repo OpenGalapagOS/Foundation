@@ -20,7 +20,7 @@ FOUNDATION_EXPORT NSExceptionName const NSPortSendException;
 FOUNDATION_EXPORT NSExceptionName const NSPortReceiveException;
 FOUNDATION_EXPORT NSExceptionName const NSOldStyleException;
 
-@interface NSException : NSObject <NSCopying> {
+@interface NSException : NSObject <NSCopying, NSSecureCoding> {
 @private
     NSString *name;
     NSString *reason;

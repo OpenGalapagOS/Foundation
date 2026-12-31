@@ -75,6 +75,13 @@ PLACEHOLDER
     CFRelease(empty);
     return (id)set;
 }
+- (instancetype)initWithCoder:(NSCoder *)coder {
+    NSData *bits = [coder decodeObjectOfClass:[NSData class] forKey:@"NSBitmapObject"];
+    if (!bits) return nil;
+    return
+        [[(changing ? [NSMutableCharacterSet class] : [NSCharacterSet class]) characterSetWithBitmapRepresentation:bits]
+            retain];
+}
 @end
 @implementation NSCharacterSet (NSPlaceholder)
 PLACEHOLDERS(NSCharacterSet, NSMutableCharacterSet, __NSPlaceholderCharacterSet)

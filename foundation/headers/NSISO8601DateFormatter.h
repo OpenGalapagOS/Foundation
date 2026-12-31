@@ -21,7 +21,7 @@ typedef NS_OPTIONS(NSUInteger, NSISO8601DateFormatOptions) {
     NSISO8601DateFormatWithInternetDateTime = kCFISO8601DateFormatWithInternetDateTime
 };
 
-@interface NSISO8601DateFormatter : NSFormatter {
+@interface NSISO8601DateFormatter : NSFormatter <NSSecureCoding> {
   @private
     struct __CFDateFormatter *_formatter;
     NSTimeZone *_timeZone;

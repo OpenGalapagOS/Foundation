@@ -26,7 +26,7 @@ NS_ENUM(NSTextCheckingTypes) {
     NSTextCheckingAllTypes = (NSTextCheckingAllSystemTypes | NSTextCheckingAllCustomTypes)
 };
 
-@interface NSTextCheckingResult : NSObject <NSCopying>
+@interface NSTextCheckingResult : NSObject <NSCopying, NSSecureCoding>
 @property (readonly) NSTextCheckingType resultType;
 @property (readonly) NSRange range;
 @end

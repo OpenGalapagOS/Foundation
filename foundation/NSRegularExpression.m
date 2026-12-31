@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Regular expressions and what they match. ICU does the work, through CoreFoundation.
-#import "common.h"
+#import "coder.h"
 #include <CoreFoundation/CFRegularExpression.h>
 
 extern CFStringRef _CFMatchCreateReplacement(CFStringRef string, const CFRange *groups, CFIndex count,
@@ -33,6 +33,42 @@ static __NSMadeResult *make(NSTextCheckingType type, const NSRange *ranges, NSUI
 }
 - (id)copyWithZone:(NSZone *)zone {
     return [self retain];
+}
+
++ (BOOL)supportsSecureCoding {
+    return YES;
+}
+- (void)encodeWithCoder:(NSCoder *)coder {
+    NSUInteger count = [self numberOfRanges];
+    NSMutableData *ranges = [NSMutableData dataWithLength:count * 2 * sizeof(uint64_t)];
+    uint64_t *numbers = [ranges mutableBytes];
+    for (NSUInteger one = 0; one < count; one++) {
+        NSRange range = [self rangeAtIndex:one];
+        numbers[2 * one] = CFSwapInt64HostToLittle(range.location);
+        numbers[2 * one + 1] = CFSwapInt64HostToLittle(range.length);
+    }
+    [coder encodeInt64:(int64_t)[self resultType] forKey:@"NSResultType"];
+    [coder _encodeValue:ranges forKey:@"NSRanges"];
+    [coder encodeObject:[self regularExpression] forKey:@"NSRegularExpression"];
+    [coder encodeObject:[self replacementString] forKey:@"NSReplacementString"];
+}
+- (instancetype)initWithCoder:(NSCoder *)coder {
+    [self release];
+    NSData *ranges = [coder _decodeValueOfClass:[NSData class] forKey:@"NSRanges"];
+    NSUInteger count = [ranges length] / (2 * sizeof(uint64_t));
+    if (!count) return nil;
+    NSRange *made = malloc(count * sizeof(NSRange));
+    for (NSUInteger one = 0; one < count; one++) {
+        uint64_t numbers[2];
+        [ranges getBytes:numbers range:NSMakeRange(one * sizeof(numbers), sizeof(numbers))];
+        made[one] = NSMakeRange(CFSwapInt64LittleToHost(numbers[0]), CFSwapInt64LittleToHost(numbers[1]));
+    }
+    __NSMadeResult *result = [make((NSTextCheckingType)[coder decodeInt64ForKey:@"NSResultType"], made, count) retain];
+    free(made);
+    result->_expression = [[coder decodeObjectOfClass:[NSRegularExpression class]
+                                               forKey:@"NSRegularExpression"] retain];
+    result->_replacement = [[coder decodeObjectOfClass:[NSString class] forKey:@"NSReplacementString"] copy];
+    return (id)result;
 }
 @end
 @implementation NSTextCheckingResult (NSTextCheckingResultOptional)
@@ -205,6 +241,23 @@ static __NSMadeResult *make(NSTextCheckingType type, const NSRange *ranges, NSUI
 }
 + (NSString *)escapedPatternForString:(NSString *)string {
     return [(id)_CFRegularExpressionCreateEscapedPattern((CFStringRef)string) autorelease];
+}
+
++ (BOOL)supportsSecureCoding {
+    return YES;
+}
+- (void)encodeWithCoder:(NSCoder *)coder {
+    [coder encodeObject:[self pattern] forKey:@"NSPattern"];
+    [coder encodeInteger:(NSInteger)[self options] forKey:@"NSOptions"];
+}
+- (instancetype)initWithCoder:(NSCoder *)coder {
+    NSString *pattern = [coder decodeObjectOfClass:[NSString class] forKey:@"NSPattern"];
+    if (pattern)
+        return [self initWithPattern:pattern
+                             options:(NSRegularExpressionOptions)[coder decodeIntegerForKey:@"NSOptions"]
+                               error:NULL];
+    [self release];
+    return nil;
 }
 @end
 

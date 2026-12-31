@@ -4,7 +4,7 @@
 @class NSString;
 NS_ASSUME_NONNULL_BEGIN
 
-@interface NSValue : NSObject <NSCopying>
+@interface NSValue : NSObject <NSCopying, NSSecureCoding>
 - (void)getValue:(void *)value size:(NSUInteger)size;
 @property (readonly) const char *objCType NS_RETURNS_INNER_POINTER;
 - (instancetype)initWithBytes:(const void *)value objCType:(const char *)type NS_DESIGNATED_INITIALIZER;

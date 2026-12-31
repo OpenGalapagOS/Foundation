@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The messages of URLs that CoreFoundation does not send, and the parts of a URL. CoreFoundation has the class.
-#import "common.h"
+#import "coder.h"
 #include <CoreFoundation/CFURLComponents.h>
 #include <limits.h>
 #include <sys/stat.h>
@@ -329,6 +329,20 @@ PLACEHOLDERS(NSURL, NSURL, __NSPlaceholderURL)
 }
 - (NSString *)description {
     return [NSString stringWithFormat:@"<%@ %p> {name = %@, value = %@}", [self class], self, _name, _value];
+}
+
++ (BOOL)supportsSecureCoding {
+    return YES;
+}
+- (void)encodeWithCoder:(NSCoder *)coder {
+    [coder encodeObject:_name forKey:@"NS.name"];
+    [coder encodeObject:_value forKey:@"NS.value"];
+}
+- (instancetype)initWithCoder:(NSCoder *)coder {
+    NSString *name = [coder decodeObjectOfClass:[NSString class] forKey:@"NS.name"];
+    if (name) return [self initWithName:name value:[coder decodeObjectOfClass:[NSString class] forKey:@"NS.value"]];
+    [self release];
+    return nil;
 }
 @end
 

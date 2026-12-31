@@ -5,12 +5,13 @@
 @class NSString;
 NS_ASSUME_NONNULL_BEGIN
 
-@interface NSSortDescriptor : NSObject <NSCopying> {
+@interface NSSortDescriptor : NSObject <NSCopying, NSSecureCoding> {
   @private
     NSString *_key;
     SEL _selector;
     NSComparator _comparator;
     BOOL _ascending;
+    BOOL _isHeld;
 }
 + (instancetype)sortDescriptorWithKey:(nullable NSString *)key ascending:(BOOL)ascending;
 + (instancetype)sortDescriptorWithKey:(nullable NSString *)key
@@ -28,6 +29,8 @@ NS_ASSUME_NONNULL_BEGIN
 @property (readonly) NSComparator comparator;
 - (NSComparisonResult)compareObject:(id)one toObject:(id)other;
 @property (readonly, retain) id reversedSortDescriptor;
+// One that came from an archive that anyone may have written compares only after this.
+- (void)allowEvaluation;
 @end
 
 @interface NSSet <ObjectType>(NSSortDescriptorSorting)

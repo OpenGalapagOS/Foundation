@@ -14,6 +14,7 @@
 #import <Foundation/NSBundle.h>
 #import <Foundation/NSCalendar.h>
 #import <Foundation/NSCharacterSet.h>
+#import <Foundation/NSCoder.h>
 #import <Foundation/NSData.h>
 #import <Foundation/NSDate.h>
 #import <Foundation/NSDateFormatter.h>
@@ -26,12 +27,14 @@
 #import <Foundation/NSFileHandle.h>
 #import <Foundation/NSFileManager.h>
 #import <Foundation/NSFormatter.h>
+#import <Foundation/NSGeometry.h>
 #import <Foundation/NSISO8601DateFormatter.h>
 #import <Foundation/NSIndexSet.h>
 #import <Foundation/NSInvocation.h>
 #import <Foundation/NSJSONSerialization.h>
 #import <Foundation/NSKeyValueCoding.h>
 #import <Foundation/NSKeyValueObserving.h>
+#import <Foundation/NSKeyedArchiver.h>
 #import <Foundation/NSListFormatter.h>
 #import <Foundation/NSLocale.h>
 #import <Foundation/NSMethodSignature.h>

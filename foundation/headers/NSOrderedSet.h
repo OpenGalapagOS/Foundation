@@ -6,7 +6,7 @@
 @class NSIndexSet, NSSet<ObjectType>, NSString;
 NS_ASSUME_NONNULL_BEGIN
 
-@interface NSOrderedSet<__covariant ObjectType> : NSObject <NSCopying, NSMutableCopying, NSFastEnumeration>
+@interface NSOrderedSet<__covariant ObjectType> : NSObject <NSCopying, NSMutableCopying, NSSecureCoding, NSFastEnumeration>
 @property (readonly) NSUInteger count;
 - (ObjectType)objectAtIndex:(NSUInteger)index;
 - (NSUInteger)indexOfObject:(ObjectType)object;

@@ -29,7 +29,7 @@ typedef NS_OPTIONS(NSUInteger, NSMatchingFlags) {
     NSMatchingInternalError = 1 << 4
 };
 
-@interface NSRegularExpression : NSObject <NSCopying> {
+@interface NSRegularExpression : NSObject <NSCopying, NSSecureCoding> {
   @private
     const struct ___CFRegularExpression *_expression;
 }

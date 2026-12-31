@@ -5,7 +5,7 @@
 NS_ASSUME_NONNULL_BEGIN
 
 @interface NSDictionary<__covariant KeyType, __covariant ObjectType>
-    : NSObject <NSCopying, NSMutableCopying, NSFastEnumeration>
+    : NSObject <NSCopying, NSMutableCopying, NSSecureCoding, NSFastEnumeration>
 @property (readonly) NSUInteger count;
 - (nullable ObjectType)objectForKey:(KeyType)key;
 - (NSEnumerator<KeyType> *)keyEnumerator;

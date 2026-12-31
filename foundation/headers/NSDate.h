@@ -7,7 +7,7 @@ typedef double NSTimeInterval;
 // From the first moment of 1970 to that of 2001, which a date counts from.
 #define NSTimeIntervalSince1970 978307200.0
 
-@interface NSDate : NSObject <NSCopying>
+@interface NSDate : NSObject <NSCopying, NSSecureCoding>
 @property (readonly) NSTimeInterval timeIntervalSinceReferenceDate;
 - (instancetype)init NS_DESIGNATED_INITIALIZER;
 - (instancetype)initWithTimeIntervalSinceReferenceDate:(NSTimeInterval)seconds NS_DESIGNATED_INITIALIZER;

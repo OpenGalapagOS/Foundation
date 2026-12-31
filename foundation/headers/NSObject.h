@@ -36,5 +36,13 @@ FOUNDATION_EXPORT void NSIncrementExtraRefCount(id object) NS_AUTOMATED_REFCOUNT
 FOUNDATION_EXPORT BOOL NSDecrementExtraRefCountWasZero(id object) NS_AUTOMATED_REFCOUNT_UNAVAILABLE;
 FOUNDATION_EXPORT NSUInteger NSExtraRefCount(id object) NS_AUTOMATED_REFCOUNT_UNAVAILABLE;
 
+@interface NSObject (NSCoderMethods)
++ (NSInteger)version;
++ (void)setVersion:(NSInteger)version;
+@property (nullable, readonly) Class classForCoder;
+- (nullable id)replacementObjectForCoder:(NSCoder *)coder;
+- (nullable id)awakeAfterUsingCoder:(NSCoder *)coder NS_REPLACES_RECEIVER;
+@end
+
 NS_ASSUME_NONNULL_END
 #endif

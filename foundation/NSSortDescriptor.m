@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // By what objects are put in order.
-#import "common.h"
+#import "coder.h"
 #include <objc/message.h>
 
 @implementation NSSortDescriptor
@@ -58,6 +58,7 @@
     } copy] autorelease];
 }
 - (NSComparisonResult)compareObject:(id)one toObject:(id)other {
+    CHECK(!_isHeld, "it came from an archive, and allowEvaluation was not called");
     if (_key) {
         one = [one valueForKeyPath:_key];
         other = [other valueForKeyPath:_key];
@@ -90,6 +91,29 @@
 - (NSString *)description {
     return [NSString stringWithFormat:@"(%@, %@, %s)", _key, _ascending ? @"ascending" : @"descending",
                                       _selector ? sel_getName(_selector) : "block"];
+}
+
++ (BOOL)supportsSecureCoding {
+    return YES;
+}
+- (void)encodeWithCoder:(NSCoder *)coder {
+    CHECK(!_comparator, "a block can not be written down");
+    [coder encodeObject:_key forKey:@"NSKey"];
+    [coder encodeBool:_ascending forKey:@"NSAscending"];
+    [coder encodeObject:NSStringFromSelector(_selector) forKey:@"NSSelector"];
+}
+- (instancetype)initWithCoder:(NSCoder *)coder {
+    NSString *key = [coder decodeObjectOfClass:[NSString class] forKey:@"NSKey"];
+    NSString *selector = [coder decodeObjectOfClass:[NSString class] forKey:@"NSSelector"];
+    self = [self initWithKey:key
+                   ascending:[coder decodeBoolForKey:@"NSAscending"]
+                    selector:selector ? NSSelectorFromString(selector) : NULL];
+    // It sends any message that the data names, so someone has to say first that it may.
+    _isHeld = [coder requiresSecureCoding];
+    return self;
+}
+- (void)allowEvaluation {
+    _isHeld = NO;
 }
 @end
 

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The messages of sets that CoreFoundation does not send, and the set that counts. CoreFoundation has the classes.
-#import "common.h"
+#import "coder.h"
 
 extern Boolean CFDictionaryGetKeyIfPresent(CFDictionaryRef dictionary, const void *key, const void **its);
 
@@ -300,5 +300,35 @@ CLUSTER(NSSet, __NSSetI, NSMutableSet, __NSSetM)
         [text appendFormat:@"%@%@ [%lu]", index++ ? @", " : @"", object, [self countForObject:object]];
     [text appendString:@")"];
     return text;
+}
+
++ (BOOL)supportsSecureCoding {
+    return YES;
+}
+- (void)encodeWithCoder:(NSCoder *)coder {
+    NSArray *objects = [self allObjects];
+    NSUInteger number = 0;
+    for (id one in objects) {
+        [coder encodeObject:one forKey:[NSString stringWithFormat:@"NS.object%lu", number]];
+        [coder encodeInt64:(int64_t)[self countForObject:one]
+                    forKey:[NSString stringWithFormat:@"NS.count%lu", number++]];
+    }
+    [coder encodeInt64:(int64_t)[objects count] forKey:@"NS.count"];
+}
+- (instancetype)initWithCoder:(NSCoder *)coder {
+    self = [self initWithCapacity:0];
+    NSUInteger count = (NSUInteger)[coder decodeInt64ForKey:@"NS.count"];
+    for (NSUInteger one = 0; one < count; one++) {
+        id object = [coder decodeObjectOfClasses:[coder allowedClasses]
+                                          forKey:[NSString stringWithFormat:@"NS.object%lu", one]];
+        NSUInteger times = (NSUInteger)[coder decodeInt64ForKey:[NSString stringWithFormat:@"NS.count%lu", one]];
+        if (!object) {
+            [self release];
+            return nil;
+        }
+        // Any number may be in the data, and one that is too large is not worth counting to.
+        if (times) CFDictionarySetValue(TABLE, object, (const void *)times);
+    }
+    return self;
 }
 @end

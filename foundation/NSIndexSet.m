@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Sets of indexes, kept as ranges in order that neither touch nor overlap.
-#import "common.h"
+#import "coder.h"
 
 @implementation NSIndexSet
 + (instancetype)indexSet {
@@ -201,6 +201,56 @@ static NSUInteger from(NSIndexSet *set, NSUInteger index) {
 }
 - (void)enumerateRangesUsingBlock:(void (^)(NSRange, BOOL *))block {
     [self enumerateRangesWithOptions:0 usingBlock:block];
+}
+
++ (BOOL)supportsSecureCoding {
+    return YES;
+}
+// Ranges as numbers of seven bits a byte, the lowest first.
+static void add_number(NSMutableData *data, NSUInteger value) {
+    do {
+        uint8_t byte = (value & 0x7f) | (value > 0x7f ? 0x80 : 0);
+        [data appendBytes:&byte length:1];
+        value >>= 7;
+    } while (value);
+}
+static BOOL next_number(const uint8_t **at, const uint8_t *end, NSUInteger *value) {
+    *value = 0;
+    for (int shift = 0; *at < end && shift < 64; shift += 7) {
+        uint8_t byte = *(*at)++;
+        *value |= (NSUInteger)(byte & 0x7f) << shift;
+        if (!(byte & 0x80)) return YES;
+    }
+    return NO;
+}
+- (void)encodeWithCoder:(NSCoder *)coder {
+    [coder encodeInteger:(NSInteger)_rangeCount forKey:@"NSRangeCount"];
+    if (_rangeCount == 1) {
+        [coder encodeInteger:(NSInteger)_ranges[0].location forKey:@"NSLocation"];
+        [coder encodeInteger:(NSInteger)_ranges[0].length forKey:@"NSLength"];
+    } else if (_rangeCount) {
+        NSMutableData *data = [NSMutableData data];
+        for (NSUInteger one = 0; one < _rangeCount; one++) {
+            add_number(data, _ranges[one].location);
+            add_number(data, _ranges[one].length);
+        }
+        [coder encodeObject:[[data copy] autorelease] forKey:@"NSRangeData"];
+    }
+}
+- (instancetype)initWithCoder:(NSCoder *)coder {
+    NSInteger count = [coder decodeIntegerForKey:@"NSRangeCount"];
+    NSMutableIndexSet *all = [NSMutableIndexSet indexSet];
+    if (count == 1) {
+        [all addIndexesInRange:NSMakeRange((NSUInteger)[coder decodeIntegerForKey:@"NSLocation"],
+                                           (NSUInteger)[coder decodeIntegerForKey:@"NSLength"])];
+    } else if (count) {
+        NSData *data = [coder decodeObjectOfClass:[NSData class] forKey:@"NSRangeData"];
+        const uint8_t *at = [data bytes], *end = at + [data length];
+        NSRange range;
+        while (next_number(&at, end, &range.location) && next_number(&at, end, &range.length))
+            [all addIndexesInRange:range];
+    }
+    return [self initWithIndexSet:all];
 }
 @end
 

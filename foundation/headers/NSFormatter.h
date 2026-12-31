@@ -19,7 +19,7 @@ typedef NS_ENUM(NSInteger, NSFormattingUnitStyle) {
     NSFormattingUnitStyleLong
 };
 
-@interface NSFormatter : NSObject <NSCopying>
+@interface NSFormatter : NSObject <NSCopying, NSCoding>
 - (nullable NSString *)stringForObjectValue:(nullable id)object;
 - (nullable NSAttributedString *)
     attributedStringForObjectValue:(id)object

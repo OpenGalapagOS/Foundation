@@ -5,7 +5,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 typedef NSString *NSAttributedStringKey NS_TYPED_EXTENSIBLE_ENUM;
 
-@interface NSAttributedString : NSObject <NSCopying, NSMutableCopying>
+@interface NSAttributedString : NSObject <NSCopying, NSMutableCopying, NSSecureCoding>
 @property (readonly, copy) NSString *string;
 - (NSDictionary<NSAttributedStringKey, id> *)attributesAtIndex:(NSUInteger)index
                                                 effectiveRange:(nullable NSRangePointer)range;

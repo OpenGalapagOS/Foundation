@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // How far a date is from another, as text.
-#import "common.h"
+#import "coder.h"
 #include <CoreFoundation/CFRelativeDateTimeFormatter.h>
 
 // The units it speaks of, from the largest.
@@ -74,5 +74,23 @@ static const NSCalendarUnit units[] = {NSCalendarUnitYear,       NSCalendarUnitM
 - (NSString *)stringForObjectValue:(id)object {
     if (![object isKindOfClass:[NSDate class]]) return nil;
     return [self localizedStringForDate:object relativeToDate:[NSDate date]];
+}
+
+- (void)encodeWithCoder:(NSCoder *)coder {
+    [super encodeWithCoder:coder];
+    [coder encodeInteger:(NSInteger)_dateTimeStyle forKey:@"NS.dateTimeStyle"];
+    [coder encodeInteger:(NSInteger)_unitsStyle forKey:@"NS.unitsStyle"];
+    [coder encodeInteger:(NSInteger)_formattingContext forKey:@"NS.formattingContext"];
+    [coder encodeObject:_calendar forKey:@"NS.calendar"];
+    [coder encodeObject:_locale forKey:@"NS.locale"];
+}
+- (instancetype)initWithCoder:(NSCoder *)coder {
+    if (!(self = [super initWithCoder:coder])) return nil;
+    _dateTimeStyle = (NSRelativeDateTimeFormatterStyle)[coder decodeIntegerForKey:@"NS.dateTimeStyle"];
+    _unitsStyle = (NSRelativeDateTimeFormatterUnitsStyle)[coder decodeIntegerForKey:@"NS.unitsStyle"];
+    _formattingContext = (NSFormattingContext)[coder decodeIntegerForKey:@"NS.formattingContext"];
+    _calendar = [[coder decodeObjectOfClass:[NSCalendar class] forKey:@"NS.calendar"] copy];
+    _locale = [[coder decodeObjectOfClass:[NSLocale class] forKey:@"NS.locale"] copy];
+    return self;
 }
 @end
