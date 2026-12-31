@@ -206,23 +206,6 @@ static NSUInteger from(NSIndexSet *set, NSUInteger index) {
 + (BOOL)supportsSecureCoding {
     return YES;
 }
-// Ranges as numbers of seven bits a byte, the lowest first.
-static void add_number(NSMutableData *data, NSUInteger value) {
-    do {
-        uint8_t byte = (value & 0x7f) | (value > 0x7f ? 0x80 : 0);
-        [data appendBytes:&byte length:1];
-        value >>= 7;
-    } while (value);
-}
-static BOOL next_number(const uint8_t **at, const uint8_t *end, NSUInteger *value) {
-    *value = 0;
-    for (int shift = 0; *at < end && shift < 64; shift += 7) {
-        uint8_t byte = *(*at)++;
-        *value |= (NSUInteger)(byte & 0x7f) << shift;
-        if (!(byte & 0x80)) return YES;
-    }
-    return NO;
-}
 - (void)encodeWithCoder:(NSCoder *)coder {
     [coder encodeInteger:(NSInteger)_rangeCount forKey:@"NSRangeCount"];
     if (_rangeCount == 1) {
@@ -231,8 +214,8 @@ static BOOL next_number(const uint8_t **at, const uint8_t *end, NSUInteger *valu
     } else if (_rangeCount) {
         NSMutableData *data = [NSMutableData data];
         for (NSUInteger one = 0; one < _rangeCount; one++) {
-            add_number(data, _ranges[one].location);
-            add_number(data, _ranges[one].length);
+            _NSAppendNumber(data, _ranges[one].location);
+            _NSAppendNumber(data, _ranges[one].length);
         }
         [coder encodeObject:[[data copy] autorelease] forKey:@"NSRangeData"];
     }
@@ -247,7 +230,7 @@ static BOOL next_number(const uint8_t **at, const uint8_t *end, NSUInteger *valu
         NSData *data = [coder decodeObjectOfClass:[NSData class] forKey:@"NSRangeData"];
         const uint8_t *at = [data bytes], *end = at + [data length];
         NSRange range;
-        while (next_number(&at, end, &range.location) && next_number(&at, end, &range.length))
+        while (_NSNextNumber(&at, end, &range.location) && _NSNextNumber(&at, end, &range.length))
             [all addIndexesInRange:range];
     }
     return [self initWithIndexSet:all];

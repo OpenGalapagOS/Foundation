@@ -36,6 +36,17 @@ FOUNDATION_EXPORT void NSIncrementExtraRefCount(id object) NS_AUTOMATED_REFCOUNT
 FOUNDATION_EXPORT BOOL NSDecrementExtraRefCountWasZero(id object) NS_AUTOMATED_REFCOUNT_UNAVAILABLE;
 FOUNDATION_EXPORT NSUInteger NSExtraRefCount(id object) NS_AUTOMATED_REFCOUNT_UNAVAILABLE;
 
+@protocol NSDiscardableContent
+@required
+- (BOOL)beginContentAccess;
+- (void)endContentAccess;
+- (void)discardContentIfPossible;
+- (BOOL)isContentDiscarded;
+@end
+@interface NSObject (NSDiscardableContentProxy)
+@property (readonly, retain) id autoContentAccessingProxy;
+@end
+
 @interface NSObject (NSCoderMethods)
 + (NSInteger)version;
 + (void)setVersion:(NSInteger)version;

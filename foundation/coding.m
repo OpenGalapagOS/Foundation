@@ -275,23 +275,6 @@ CODING(NSCharacterSet)
 
 #pragma mark Text with attributes
 
-// The numbers of the runs, of seven bits a byte, the lowest first: the length, and which of the attributes.
-static void add_number(NSMutableData *data, NSUInteger value) {
-    do {
-        uint8_t byte = (value & 0x7f) | (value > 0x7f ? 0x80 : 0);
-        [data appendBytes:&byte length:1];
-        value >>= 7;
-    } while (value);
-}
-static BOOL next_number(const uint8_t **at, const uint8_t *end, NSUInteger *value) {
-    *value = 0;
-    for (int shift = 0; *at < end && shift < 64; shift += 7) {
-        uint8_t byte = *(*at)++;
-        *value |= (NSUInteger)(byte & 0x7f) << shift;
-        if (!(byte & 0x80)) return YES;
-    }
-    return NO;
-}
 CODING(NSAttributedString)
 - (void)encodeWithCoder:(NSCoder *)coder {
     NSMutableArray *kinds = [NSMutableArray array];
@@ -305,8 +288,8 @@ CODING(NSAttributedString)
             which = [kinds count];
             [kinds addObject:its];
         }
-        add_number(runs, run.length);
-        add_number(runs, which);
+        _NSAppendNumber(runs, run.length);
+        _NSAppendNumber(runs, which);
     }
     [coder encodeObject:[self string] forKey:@"NSString"];
     if ([kinds count] == 1) {
@@ -326,7 +309,7 @@ CODING(NSAttributedString)
     NSMutableAttributedString *made = [[[NSMutableAttributedString alloc] initWithString:string] autorelease];
     const uint8_t *next = [runs bytes], *end = next + [runs length];
     NSUInteger at = 0, length, which;
-    while (next_number(&next, end, &length) && next_number(&next, end, &which)) {
+    while (_NSNextNumber(&next, end, &length) && _NSNextNumber(&next, end, &which)) {
         if (length > [string length] - at || which >= [kinds count]) NOTHING;
         id its = [kinds objectAtIndex:which];
         if ([its isKindOfClass:[NSDictionary class]]) [made setAttributes:its range:NSMakeRange(at, length)];

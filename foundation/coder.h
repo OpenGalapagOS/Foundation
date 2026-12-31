@@ -16,3 +16,21 @@
 
 // Whether objects of a class may be made from data of anyone: the class that has the way to make them says so.
 extern BOOL _NSIsSecure(Class class) __attribute__((visibility("hidden")));
+
+// Numbers of seven bits a byte, the lowest first, and the highest bit where more follow.
+static inline void _NSAppendNumber(NSMutableData *data, NSUInteger value) {
+    do {
+        uint8_t byte = (value & 0x7f) | (value > 0x7f ? 0x80 : 0);
+        [data appendBytes:&byte length:1];
+        value >>= 7;
+    } while (value);
+}
+static inline BOOL _NSNextNumber(const uint8_t **at, const uint8_t *end, NSUInteger *value) {
+    *value = 0;
+    for (int shift = 0; *at < end && shift < 64; shift += 7) {
+        uint8_t byte = *(*at)++;
+        *value |= (NSUInteger)(byte & 0x7f) << shift;
+        if (!(byte & 0x80)) return YES;
+    }
+    return NO;
+}
