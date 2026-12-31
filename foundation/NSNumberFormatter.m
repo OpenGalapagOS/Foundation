@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Numbers as text. CoreFoundation does the work, with ICU.
+#import "coder.h"
 #import "formatter.h"
 
 @implementation NSNumberFormatter
@@ -205,4 +206,13 @@ _NS_TRUTH(usesGroupingSeparator, UsesGroupingSeparator, kCFNumberFormatterUseGro
 _NS_TRUTH(alwaysShowsDecimalSeparator, AlwaysShowsDecimalSeparator, kCFNumberFormatterAlwaysShowDecimalSeparator)
 _NS_TRUTH(isLenient, Lenient, kCFNumberFormatterIsLenient)
 _NS_TRUTH(usesSignificantDigits, UsesSignificantDigits, kCFNumberFormatterUseSignificantDigits)
+
+- (void)encodeWithCoder:(NSCoder *)coder {
+    [super encodeWithCoder:coder];
+    _NSStateEncode(_state, coder);
+}
+- (instancetype)initWithCoder:(NSCoder *)coder {
+    if ((self = [super initWithCoder:coder])) _NSStateDecode(_state, coder);
+    return self;
+}
 @end

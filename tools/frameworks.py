@@ -26,7 +26,8 @@ PUBLIC = """CoreFoundation CFBase CFAvailability CFTargetConditionals CFArray CF
     CFByteOrder CFCalendar CFCharacterSet CFData CFDate CFDateFormatter CFDictionary CFError CFLocale CFNumber
     CFNumberFormatter CFPreferences CFPropertyList CFSet CFString CFStringEncodingExt CFTimeZone CFTree CFURL
     CFURLAccess CFUUID CFUtilities CFBundle CFMessagePort CFPlugIn CFPlugInCOM CFRunLoop CFStream CFSocket
-    CFMachPort CFAttributedString CFNotificationCenter CFUserNotification""".split()
+    CFMachPort CFAttributedString CFNotificationCenter CFUserNotification
+    CFCGTypes""".split()
 # Those of ICU's own Package.swift, for macOS.
 ICU_FLAGS = """-Os -std=c++17 -fvisibility=hidden -DU_ATTRIBUTE_DEPRECATED= -DU_SHOW_CPLUSPLUS_API=1
     -DU_SHOW_INTERNAL_API=1 -DU_TIMEZONE=timezone -DU_TIMEZONE_PACKAGE="icutz44l" -DSTD_INSPIRED
@@ -74,7 +75,7 @@ class Frameworks:
 
     def headers(self):
         into = framework(self.b.sdk, "CoreFoundation")
-        for path in self.cf.glob("include/*.h"):
+        for path in (*self.cf.glob("include/*.h"), *(self.here / "corefoundation/headers").glob("*.h")):
             if path.name == "ForSwiftFoundationOnly.h":
                 continue
             folder = into / ("Headers" if path.stem in PUBLIC else "PrivateHeaders")

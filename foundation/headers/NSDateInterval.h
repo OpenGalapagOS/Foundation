@@ -3,7 +3,7 @@
 #import <Foundation/NSObject.h>
 NS_ASSUME_NONNULL_BEGIN
 
-@interface NSDateInterval : NSObject <NSCopying> {
+@interface NSDateInterval : NSObject <NSCopying, NSSecureCoding> {
   @private
     NSDate *_start;
     NSTimeInterval _duration;

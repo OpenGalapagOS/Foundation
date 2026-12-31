@@ -59,7 +59,7 @@ typedef NS_OPTIONS(NSUInteger, NSCalendarOptions) {
 
 enum { NSWrapCalendarComponents = NSCalendarWrapComponents };
 
-@interface NSCalendar : NSObject <NSCopying>
+@interface NSCalendar : NSObject <NSCopying, NSSecureCoding>
 @property (class, readonly, copy) NSCalendar *currentCalendar;
 @property (class, readonly, strong) NSCalendar *autoupdatingCurrentCalendar;
 + (nullable NSCalendar *)calendarWithIdentifier:(NSCalendarIdentifier)identifier;
@@ -203,7 +203,7 @@ FOUNDATION_EXPORT NSNotificationName const NSCalendarDayChangedNotification;
 // The value of a unit that was not set.
 enum : NSInteger { NSDateComponentUndefined = NSIntegerMax, NSUndefinedDateComponent = NSDateComponentUndefined };
 
-@interface NSDateComponents : NSObject <NSCopying> {
+@interface NSDateComponents : NSObject <NSCopying, NSSecureCoding> {
   @private
     struct __CFDateComponents *_values;
 }

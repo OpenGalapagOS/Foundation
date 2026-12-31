@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The time from one date to another, as text.
-#import "common.h"
+#import "coder.h"
 #include <CoreFoundation/CFDateIntervalFormatter.h>
 
 @implementation NSDateIntervalFormatter
@@ -88,5 +88,26 @@
 }
 - (NSString *)stringForObjectValue:(id)object {
     return [object isKindOfClass:[NSDateInterval class]] ? [self stringFromDateInterval:object] : nil;
+}
+
+- (void)encodeWithCoder:(NSCoder *)coder {
+    [super encodeWithCoder:coder];
+    [coder encodeObject:[self locale] forKey:@"NS.locale"];
+    [coder encodeObject:[self calendar] forKey:@"NS.calendar"];
+    [coder encodeObject:[self timeZone] forKey:@"NS.timeZone"];
+    [coder encodeObject:[self dateTemplate] forKey:@"NS.dateTemplate"];
+    [coder encodeInteger:(NSInteger)[self dateStyle] forKey:@"NS.dateStyle"];
+    [coder encodeInteger:(NSInteger)[self timeStyle] forKey:@"NS.timeStyle"];
+}
+- (instancetype)initWithCoder:(NSCoder *)coder {
+    if (!(self = [super initWithCoder:coder])) return nil;
+    [self setLocale:[coder decodeObjectOfClass:[NSLocale class] forKey:@"NS.locale"]];
+    [self setCalendar:[coder decodeObjectOfClass:[NSCalendar class] forKey:@"NS.calendar"]];
+    [self setTimeZone:[coder decodeObjectOfClass:[NSTimeZone class] forKey:@"NS.timeZone"]];
+    [self setDateStyle:(NSDateIntervalFormatterStyle)[coder decodeIntegerForKey:@"NS.dateStyle"]];
+    [self setTimeStyle:(NSDateIntervalFormatterStyle)[coder decodeIntegerForKey:@"NS.timeStyle"]];
+    NSString *template = [coder decodeObjectOfClass:[NSString class] forKey:@"NS.dateTemplate"];
+    if (template && ![template isEqual:[self dateTemplate]]) [self setDateTemplate:template];
+    return self;
 }
 @end

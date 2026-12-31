@@ -3,7 +3,7 @@
 #import <Foundation/NSRange.h>
 NS_ASSUME_NONNULL_BEGIN
 
-@interface NSIndexSet : NSObject <NSCopying, NSMutableCopying> {
+@interface NSIndexSet : NSObject <NSCopying, NSMutableCopying, NSSecureCoding> {
 @protected
     NSRange *_ranges;
     NSUInteger _rangeCount;

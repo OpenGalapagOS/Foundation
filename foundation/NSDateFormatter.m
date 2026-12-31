@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Dates as text. CoreFoundation does the work, with ICU.
+#import "coder.h"
 #import "formatter.h"
 
 @implementation NSDateFormatter
@@ -180,4 +181,13 @@ _NS_OBJECT(NSArray *, shortQuarterSymbols, ShortQuarterSymbols, kCFDateFormatter
 _NS_OBJECT(NSArray *, standaloneQuarterSymbols, StandaloneQuarterSymbols, kCFDateFormatterStandaloneQuarterSymbols)
 _NS_OBJECT(NSArray *, shortStandaloneQuarterSymbols, ShortStandaloneQuarterSymbols,
            kCFDateFormatterShortStandaloneQuarterSymbols)
+
+- (void)encodeWithCoder:(NSCoder *)coder {
+    [super encodeWithCoder:coder];
+    _NSStateEncode(_state, coder);
+}
+- (instancetype)initWithCoder:(NSCoder *)coder {
+    if ((self = [super initWithCoder:coder])) _NSStateDecode(_state, coder);
+    return self;
+}
 @end

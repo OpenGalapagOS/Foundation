@@ -121,6 +121,13 @@ static id number_in(id value) {
 - (NSDictionary *)dictionaryForKey:(NSString *)key {
     return of_kind([self objectForKey:key], [NSDictionary class]);
 }
+- (NSURL *)URLForKey:(NSString *)key {
+    id value = [self objectForKey:key];
+    if ([value isKindOfClass:[NSData class]])
+        return [NSKeyedUnarchiver unarchivedObjectOfClass:[NSURL class] fromData:value error:NULL];
+    if (![value isKindOfClass:[NSString class]]) return nil;
+    return [NSURL fileURLWithPath:[value stringByExpandingTildeInPath]];
+}
 - (NSData *)dataForKey:(NSString *)key {
     return of_kind([self objectForKey:key], [NSData class]);
 }
@@ -187,6 +194,13 @@ static id number_in(id value) {
 }
 - (void)setDouble:(double)value forKey:(NSString *)key {
     [self setObject:@(value) forKey:key];
+}
+// A file as its path, so that it can be read by anyone, and what else there is as an archive.
+- (void)setURL:(NSURL *)url forKey:(NSString *)key {
+    if (!url) return [self removeObjectForKey:key];
+    [self setObject:[url isFileURL] ? [[[url path] stringByStandardizingPath] stringByAbbreviatingWithTildeInPath]
+                                    : (id)[NSKeyedArchiver archivedDataWithRootObject:url]
+             forKey:key];
 }
 - (void)setBool:(BOOL)value forKey:(NSString *)key {
     [self setObject:value ? @YES : @NO forKey:key];

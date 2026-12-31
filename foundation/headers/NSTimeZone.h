@@ -5,7 +5,7 @@
 @class NSArray<ObjectType>, NSData, NSDictionary<KeyType, ObjectType>, NSLocale, NSString;
 NS_ASSUME_NONNULL_BEGIN
 
-@interface NSTimeZone : NSObject <NSCopying>
+@interface NSTimeZone : NSObject <NSCopying, NSSecureCoding>
 @property (readonly, copy) NSString *name;
 @property (readonly, copy) NSData *data;
 - (NSInteger)secondsFromGMTForDate:(NSDate *)date;

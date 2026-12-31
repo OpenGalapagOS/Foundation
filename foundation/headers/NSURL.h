@@ -138,7 +138,7 @@ FOUNDATION_EXPORT NSURLUbiquitousItemDownloadingStatus const NSURLUbiquitousItem
 FOUNDATION_EXPORT NSURLUbiquitousItemDownloadingStatus const NSURLUbiquitousItemDownloadingStatusDownloaded;
 FOUNDATION_EXPORT NSURLUbiquitousItemDownloadingStatus const NSURLUbiquitousItemDownloadingStatusCurrent;
 
-@interface NSURL : NSObject <NSCopying> {
+@interface NSURL : NSObject <NSCopying, NSSecureCoding> {
   @private
     const struct __CFURL *_url;
 }
@@ -222,7 +222,7 @@ FOUNDATION_EXPORT NSURLUbiquitousItemDownloadingStatus const NSURLUbiquitousItem
 @property (nullable, readonly, copy) NSURL *URLByResolvingSymlinksInPath;
 @end
 
-@interface NSURLQueryItem : NSObject <NSCopying> {
+@interface NSURLQueryItem : NSObject <NSCopying, NSSecureCoding> {
   @private
     NSString *_name;
     NSString *_value;

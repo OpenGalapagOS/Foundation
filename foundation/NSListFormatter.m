@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Several things as one text, with the commas and the word a language puts between them.
-#import "common.h"
+#import "coder.h"
 #include <CoreFoundation/CFListFormatter.h>
 
 @implementation NSListFormatter
@@ -52,5 +52,17 @@
 }
 - (NSString *)stringForObjectValue:(id)object {
     return [object isKindOfClass:[NSArray class]] ? [self stringFromItems:object] : nil;
+}
+
+- (void)encodeWithCoder:(NSCoder *)coder {
+    [super encodeWithCoder:coder];
+    [coder encodeObject:_locale forKey:@"NS.locale"];
+    [coder encodeObject:_itemFormatter forKey:@"NS.itemFormatter"];
+}
+- (instancetype)initWithCoder:(NSCoder *)coder {
+    if (!(self = [super initWithCoder:coder])) return nil;
+    _locale = [[coder decodeObjectOfClass:[NSLocale class] forKey:@"NS.locale"] copy];
+    _itemFormatter = [[coder decodeObjectOfClass:[NSFormatter class] forKey:@"NS.itemFormatter"] copy];
+    return self;
 }
 @end

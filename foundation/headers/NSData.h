@@ -20,7 +20,7 @@ typedef NS_OPTIONS(NSUInteger, NSDataBase64DecodingOptions) {
     NSDataBase64DecodingIgnoreUnknownCharacters = 1UL << 0
 };
 
-@interface NSData : NSObject <NSCopying, NSMutableCopying>
+@interface NSData : NSObject <NSCopying, NSMutableCopying, NSSecureCoding>
 @property (readonly) NSUInteger length;
 @property (readonly) const void *bytes NS_RETURNS_INNER_POINTER;
 @end

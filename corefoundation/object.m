@@ -295,3 +295,21 @@ CF_PRIVATE void __CFBridgeClasses(void) {
     objc_setExceptionPreprocessor(thrown);
     objc_setUncaughtExceptionHandler(uncaught);
 }
+
+CF_PRIVATE Boolean __CFStringCanChange(CFStringRef value);
+CF_PRIVATE Boolean __CFDataCanChange(CFDataRef value);
+CF_PRIVATE Boolean __CFArrayCanChange(CFArrayRef value);
+CF_PRIVATE Boolean __CFCharacterSetIsMutable(CFCharacterSetRef set);
+CF_EXPORT Boolean _CFDictionaryIsMutable(CFDictionaryRef dictionary);
+CF_EXPORT Boolean _CFSetIsMutable(CFSetRef set);
+// Whether a value of CoreFoundation can change, whose class does not show it. Foundation asks.
+CF_EXPORT Boolean _CFValueCanChange(CFTypeRef value) {
+    CFTypeID type = CFGetTypeID(value);
+    if (type == CFStringGetTypeID()) return __CFStringCanChange(value);
+    if (type == CFDataGetTypeID()) return __CFDataCanChange(value);
+    if (type == CFArrayGetTypeID()) return __CFArrayCanChange(value);
+    if (type == CFCharacterSetGetTypeID()) return __CFCharacterSetIsMutable(value);
+    if (type == CFDictionaryGetTypeID()) return _CFDictionaryIsMutable(value);
+    if (type == CFSetGetTypeID()) return _CFSetIsMutable(value);
+    return type == CFAttributedStringGetTypeID() && !(((const CFRuntimeBase *)value)->_cfinfoa & 1);
+}

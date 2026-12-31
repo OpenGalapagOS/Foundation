@@ -50,6 +50,8 @@
 #define NS_FORMAT_ARGUMENT(number) __attribute__((format_arg(number)))
 #define NS_REQUIRES_NIL_TERMINATION __attribute__((sentinel(0, 1)))
 #define NS_RETURNS_RETAINED __attribute__((ns_returns_retained))
+#define NS_RELEASES_ARGUMENT __attribute__((ns_consumed))
+#define NS_REPLACES_RECEIVER __attribute__((ns_consumes_self)) NS_RETURNS_RETAINED
 #define NS_RETURNS_NOT_RETAINED __attribute__((ns_returns_not_retained))
 #define NS_RETURNS_INNER_POINTER __attribute__((objc_returns_inner_pointer))
 #define NS_AUTOMATED_REFCOUNT_UNAVAILABLE \

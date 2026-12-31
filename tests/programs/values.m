@@ -37,6 +37,9 @@ struct Island {
 
 static void numbers(void)
 {
+	// A number is what it is, however it is kept.
+	CHECK([@(-3.0) isEqual:@(-3)] && [@(-3) isEqual:@(-3.0)] && [@(-2.5) compare:@(-3)] == NSOrderedDescending);
+	CHECK([@(-9007199254740993) compare:@(-9007199254740992.0)] == NSOrderedAscending);
 	IS([[[NSNumber alloc] initWithInt:-7] stringValue], @"-7");
 	IS([[[NSNumber alloc] initWithDouble:0.1] stringValue], @"0.1");
 	IS([[[NSNumber alloc] initWithUnsignedLongLong:ULLONG_MAX] stringValue], @"18446744073709551615");

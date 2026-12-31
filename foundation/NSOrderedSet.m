@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Sets that keep an order: an array of the objects, and a set of them to find one by.
-#import "common.h"
+#import "coder.h"
 
 @implementation NSOrderedSet
 - (NSUInteger)count {
@@ -35,6 +35,17 @@
 }
 - (BOOL)isEqual:(id)object {
     return object == self || ([object isKindOfClass:[NSOrderedSet class]] && [self isEqualToOrderedSet:object]);
+}
+
++ (BOOL)supportsSecureCoding {
+    return YES;
+}
+- (void)encodeWithCoder:(NSCoder *)coder {
+    NSUInteger number = 0;
+    for (id one in self) [coder encodeObject:one forKey:[NSString stringWithFormat:@"NS.object.%lu", number++]];
+}
+- (instancetype)initWithCoder:(NSCoder *)coder {
+    return [self initWithArray:[coder _decodeArrayOfObjectsForKey:@"NS.objects"]];
 }
 @end
 

@@ -38,6 +38,9 @@ NS_ENUM(NSInteger) {
     NSPropertyListReadStreamError = 3842,
     NSPropertyListWriteStreamError = 3851,
     NSPropertyListWriteInvalidError = 3852,
+    NSCoderReadCorruptError = 4864,
+    NSCoderValueNotFoundError = 4865,
+    NSCoderInvalidValueError = 4866,
     NSXPCConnectionInterrupted = 4097,
     NSXPCConnectionInvalid = 4099,
     NSXPCConnectionReplyInvalid = 4101,
@@ -53,5 +56,7 @@ NS_ENUM(NSInteger) {
     NSPropertyListErrorMinimum = 3840,
     NSPropertyListErrorMaximum = 4095,
     NSXPCConnectionErrorMinimum = 4096,
-    NSXPCConnectionErrorMaximum = 4224
+    NSXPCConnectionErrorMaximum = 4224,
+    NSCoderErrorMinimum = 4864,
+    NSCoderErrorMaximum = 4991
 };

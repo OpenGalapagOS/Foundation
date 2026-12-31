@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Dates as computers write them to each other.
-#import "common.h"
+#import "coder.h"
 
 @implementation NSISO8601DateFormatter
 - (instancetype)init {
@@ -88,5 +88,19 @@
     if (error) *error = date ? nil : @"Formatting error.";
     if (object && date) *object = date;
     return date != nil;
+}
+
++ (BOOL)supportsSecureCoding {
+    return YES;
+}
+- (void)encodeWithCoder:(NSCoder *)coder {
+    [coder encodeObject:[self timeZone] forKey:@"NS.timeZone"];
+    [coder encodeInteger:(NSInteger)_formatOptions forKey:@"NS.formatOptions"];
+}
+- (instancetype)initWithCoder:(NSCoder *)coder {
+    if (!(self = [self init])) return nil;
+    [self setTimeZone:[coder decodeObjectOfClass:[NSTimeZone class] forKey:@"NS.timeZone"]];
+    [self setFormatOptions:(NSISO8601DateFormatOptions)[coder decodeIntegerForKey:@"NS.formatOptions"]];
+    return self;
 }
 @end

@@ -7,10 +7,8 @@
 #define ENCODING(encoding) CFStringConvertNSStringEncodingToEncoding(encoding)
 
 static CFStringCompareFlags flags(NSStringCompareOptions options) {
-    // A regular expression is asked for with the others, and is not CoreFoundation's to find.
-    if (options & NSRegularExpressionSearch)
-        [NSException raise:NSInvalidArgumentException format:@"regular expressions are not written yet"];
-    return (CFStringCompareFlags)((options & ~(NSUInteger)NSLiteralSearch) |
+    // That it is a regular expression is seen to before.
+    return (CFStringCompareFlags)((options & ~(NSUInteger)(NSLiteralSearch | NSRegularExpressionSearch)) |
                                   (options & NSLiteralSearch ? 0 : kCFCompareNonliteral));
 }
 
@@ -124,6 +122,15 @@ NSExceptionName const NSParseErrorException = @"NSParseErrorException";
     CFRange found;
     CHECK(string, "there is no string to look for");
     CHECK_RANGE(range, [self length]);
+    if (mask & NSRegularExpressionSearch) {
+        NSRegularExpressionOptions how = mask & NSCaseInsensitiveSearch ? NSRegularExpressionCaseInsensitive : 0;
+        NSRegularExpression *expression = [NSRegularExpression regularExpressionWithPattern:string
+                                                                                    options:how
+                                                                                      error:NULL];
+        NSMatchingOptions anchored = mask & NSAnchoredSearch ? NSMatchingAnchored : 0;
+        return expression ? [expression rangeOfFirstMatchInString:self options:anchored range:range]
+                          : NSMakeRange(NSNotFound, 0);
+    }
     if (!CFStringFindWithOptionsAndLocale(STRING(self), STRING(string), CF_RANGE(range),
                                           flags(mask) | (locale ? kCFCompareLocalized : 0), (CFLocaleRef)locale,
                                           &found))
@@ -271,6 +278,11 @@ NSExceptionName const NSParseErrorException = @"NSParseErrorException";
                                              range:(NSRange)range {
     CHECK(target && replacement, "a string is missing");
     CHECK_RANGE(range, [self length]);
+    if (options & NSRegularExpressionSearch) {
+        NSMutableString *copy = [NSMutableString stringWithString:self];
+        [copy replaceOccurrencesOfString:target withString:replacement options:options range:range];
+        return copy;
+    }
     COPIED(CFStringFindAndReplace(copy, STRING(target), STRING(replacement), CF_RANGE(range), flags(options)));
 }
 - (NSString *)stringByReplacingOccurrencesOfString:(NSString *)target withString:(NSString *)replacement {

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 #import <Foundation/NSNotification.h>
 #import <Foundation/NSObject.h>
-@class NSArray<ObjectType>, NSData, NSDictionary<KeyType, ObjectType>, NSString;
+@class NSArray<ObjectType>, NSData, NSDictionary<KeyType, ObjectType>, NSString, NSURL;
 NS_ASSUME_NONNULL_BEGIN
 
 FOUNDATION_EXPORT NSString *const NSGlobalDomain;
@@ -20,6 +20,7 @@ FOUNDATION_EXPORT NSString *const NSRegistrationDomain;
 - (nullable NSArray *)arrayForKey:(NSString *)key;
 - (nullable NSDictionary<NSString *, id> *)dictionaryForKey:(NSString *)key;
 - (nullable NSData *)dataForKey:(NSString *)key;
+- (nullable NSURL *)URLForKey:(NSString *)key;
 - (nullable NSArray<NSString *> *)stringArrayForKey:(NSString *)key;
 - (NSInteger)integerForKey:(NSString *)key;
 - (float)floatForKey:(NSString *)key;
@@ -29,6 +30,7 @@ FOUNDATION_EXPORT NSString *const NSRegistrationDomain;
 - (void)setFloat:(float)value forKey:(NSString *)key;
 - (void)setDouble:(double)value forKey:(NSString *)key;
 - (void)setBool:(BOOL)value forKey:(NSString *)key;
+- (void)setURL:(nullable NSURL *)url forKey:(NSString *)key;
 - (void)registerDefaults:(NSDictionary<NSString *, id> *)values;
 - (void)addSuiteNamed:(NSString *)name;
 - (void)removeSuiteNamed:(NSString *)name;

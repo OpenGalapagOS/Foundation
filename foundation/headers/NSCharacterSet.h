@@ -8,7 +8,7 @@ NS_ASSUME_NONNULL_BEGIN
 // Characters from here to the end of the private ones have meanings in OpenStep, like the arrow keys.
 enum { NSOpenStepUnicodeReservedBase = 0xF400 };
 
-@interface NSCharacterSet : NSObject <NSCopying, NSMutableCopying>
+@interface NSCharacterSet : NSObject <NSCopying, NSMutableCopying, NSSecureCoding>
 @property (readonly, class, copy) NSCharacterSet *controlCharacterSet;
 @property (readonly, class, copy) NSCharacterSet *whitespaceCharacterSet;
 @property (readonly, class, copy) NSCharacterSet *whitespaceAndNewlineCharacterSet;

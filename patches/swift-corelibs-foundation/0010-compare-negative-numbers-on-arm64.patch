@@ -1,0 +1,24 @@
+Compare negative numbers of two kinds on arm64
+
+Licence: Apache License 2.0 with the Runtime Library Exception, as the files it changes.
+
+diff --git a/Sources/CoreFoundation/CFNumber.c b/Sources/CoreFoundation/CFNumber.c
+index 5ec521b..bfef23a 100644
+--- a/Sources/CoreFoundation/CFNumber.c
++++ b/Sources/CoreFoundation/CFNumber.c
+@@ -366,9 +366,12 @@ static void cvtFloat64ToSInt128(CFSInt128Struct *out, const Float64 *in) {
+ 	*out = i;
+ 	return;
+     }
+-    Float64 t = floor(d / FLOAT_POSITIVE_2_TO_THE_64);
+-    i.high = (int64_t)t;
+-    i.low = (uint64_t)(d - t * FLOAT_POSITIVE_2_TO_THE_64);
++    // The size of a negative number is exact. What it is short of 2^64 is not, where long double is only a double.
++    Float64 size = fabs(floor(d));
++    Float64 t = floor(size / FLOAT_POSITIVE_2_TO_THE_64);
++    i.high = (int64_t)(uint64_t)t;
++    i.low = (uint64_t)(size - t * FLOAT_POSITIVE_2_TO_THE_64);
++    if (d < 0.0) neg128(&i, &i);
+     *out = i;
+ }
+ 

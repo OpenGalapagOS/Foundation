@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Sets of indexes, kept as ranges in order that neither touch nor overlap.
-#import "common.h"
+#import "coder.h"
 
 @implementation NSIndexSet
 + (instancetype)indexSet {
@@ -201,6 +201,39 @@ static NSUInteger from(NSIndexSet *set, NSUInteger index) {
 }
 - (void)enumerateRangesUsingBlock:(void (^)(NSRange, BOOL *))block {
     [self enumerateRangesWithOptions:0 usingBlock:block];
+}
+
++ (BOOL)supportsSecureCoding {
+    return YES;
+}
+- (void)encodeWithCoder:(NSCoder *)coder {
+    [coder encodeInteger:(NSInteger)_rangeCount forKey:@"NSRangeCount"];
+    if (_rangeCount == 1) {
+        [coder encodeInteger:(NSInteger)_ranges[0].location forKey:@"NSLocation"];
+        [coder encodeInteger:(NSInteger)_ranges[0].length forKey:@"NSLength"];
+    } else if (_rangeCount) {
+        NSMutableData *data = [NSMutableData data];
+        for (NSUInteger one = 0; one < _rangeCount; one++) {
+            _NSAppendNumber(data, _ranges[one].location);
+            _NSAppendNumber(data, _ranges[one].length);
+        }
+        [coder encodeObject:[[data copy] autorelease] forKey:@"NSRangeData"];
+    }
+}
+- (instancetype)initWithCoder:(NSCoder *)coder {
+    NSInteger count = [coder decodeIntegerForKey:@"NSRangeCount"];
+    NSMutableIndexSet *all = [NSMutableIndexSet indexSet];
+    if (count == 1) {
+        [all addIndexesInRange:NSMakeRange((NSUInteger)[coder decodeIntegerForKey:@"NSLocation"],
+                                           (NSUInteger)[coder decodeIntegerForKey:@"NSLength"])];
+    } else if (count) {
+        NSData *data = [coder decodeObjectOfClass:[NSData class] forKey:@"NSRangeData"];
+        const uint8_t *at = [data bytes], *end = at + [data length];
+        NSRange range;
+        while (_NSNextNumber(&at, end, &range.location) && _NSNextNumber(&at, end, &range.length))
+            [all addIndexesInRange:range];
+    }
+    return [self initWithIndexSet:all];
 }
 @end
 

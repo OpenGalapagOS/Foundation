@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Calendars, and the values a date has in one. CoreFoundation has the class of calendars and does the reckoning.
-#import "common.h"
+#import "coder.h"
 #include <CoreFoundation/CFCalendarPriv.h>
 
 NSCalendarIdentifier const NSCalendarIdentifierGregorian = @"gregorian";
@@ -114,6 +114,49 @@ VALUE(yearForWeekOfYear, setYearForWeekOfYear, NSCalendarUnitYearForWeekOfYear)
 }
 - (BOOL)isValidDateInCalendar:(NSCalendar *)calendar {
     return CFDateComponentsIsValidDateInCalendar(_values, (CFCalendarRef)calendar);
+}
+
++ (BOOL)supportsSecureCoding {
+    return YES;
+}
+// The names of the values, by their units.
+static const struct {
+    NSCalendarUnit unit;
+    NSString *key;
+} kept[] = {
+    {NSCalendarUnitEra, @"NS.era"},
+    {NSCalendarUnitYear, @"NS.year"},
+    {NSCalendarUnitMonth, @"NS.month"},
+    {NSCalendarUnitDay, @"NS.day"},
+    {NSCalendarUnitHour, @"NS.hour"},
+    {NSCalendarUnitMinute, @"NS.minute"},
+    {NSCalendarUnitSecond, @"NS.second"},
+    {NSCalendarUnitNanosecond, @"NS.nanosecond"},
+    {NSCalendarUnitWeekday, @"NS.weekday"},
+    {NSCalendarUnitWeekdayOrdinal, @"NS.weekdayordinal"},
+    {NSCalendarUnitQuarter, @"NS.quarter"},
+    {NSCalendarUnitWeekOfMonth, @"NS.weekofmonth"},
+    {NSCalendarUnitWeekOfYear, @"NS.weekofyear"},
+    {NSCalendarUnitYearForWeekOfYear, @"NS.yearforweekofyear"},
+};
+- (void)encodeWithCoder:(NSCoder *)coder {
+    for (size_t one = 0; one < sizeof(kept) / sizeof(*kept); one++) {
+        NSInteger value = [self valueForComponent:kept[one].unit];
+        if (value != NSDateComponentUndefined) [coder encodeInteger:value forKey:kept[one].key];
+    }
+    if ([self isLeapMonth]) [coder encodeBool:YES forKey:@"NS.leapmonth"];
+    if ([self calendar]) [coder encodeObject:[self calendar] forKey:@"NS.calendar"];
+    if ([self timeZone]) [coder encodeObject:[self timeZone] forKey:@"NS.timezone"];
+}
+- (instancetype)initWithCoder:(NSCoder *)coder {
+    if (!(self = [self init])) return nil;
+    for (size_t one = 0; one < sizeof(kept) / sizeof(*kept); one++)
+        if ([coder containsValueForKey:kept[one].key])
+            [self setValue:[coder decodeIntegerForKey:kept[one].key] forComponent:kept[one].unit];
+    if ([coder containsValueForKey:@"NS.leapmonth"]) [self setLeapMonth:[coder decodeBoolForKey:@"NS.leapmonth"]];
+    [self setCalendar:[coder decodeObjectOfClass:[NSCalendar class] forKey:@"NS.calendar"]];
+    [self setTimeZone:[coder decodeObjectOfClass:[NSTimeZone class] forKey:@"NS.timezone"]];
+    return self;
 }
 @end
 

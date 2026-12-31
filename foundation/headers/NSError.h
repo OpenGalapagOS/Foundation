@@ -25,7 +25,7 @@ FOUNDATION_EXPORT NSErrorUserInfoKey const NSStringEncodingErrorKey;
 FOUNDATION_EXPORT NSErrorUserInfoKey const NSURLErrorKey;
 FOUNDATION_EXPORT NSErrorUserInfoKey const NSFilePathErrorKey;
 
-@interface NSError : NSObject <NSCopying> {
+@interface NSError : NSObject <NSCopying, NSSecureCoding> {
   @private
     void *_reserved;
     NSInteger _code;

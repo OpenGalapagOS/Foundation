@@ -41,6 +41,10 @@ static inline void _NSStateSet(struct __NSFormatterState *state, NSString *key, 
     [value release];
 }
 
+// What was set, in an archive and out of it. Values that the formatter can not have are left out.
+__attribute__((visibility("hidden"))) void _NSStateEncode(struct __NSFormatterState *state, NSCoder *coder);
+__attribute__((visibility("hidden"))) void _NSStateDecode(struct __NSFormatterState *state, NSCoder *coder);
+
 // Properties of the formatter that CoreFoundation keeps: one that was not set is asked of its formatter.
 #define _NS_OBJECT(type, name, Name, key) \
     -(type)name { \

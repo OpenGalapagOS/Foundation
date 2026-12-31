@@ -27,7 +27,7 @@ FOUNDATION_EXPORT NSLocaleKey const NSLocaleQuotationEndDelimiterKey;
 FOUNDATION_EXPORT NSLocaleKey const NSLocaleAlternateQuotationBeginDelimiterKey;
 FOUNDATION_EXPORT NSLocaleKey const NSLocaleAlternateQuotationEndDelimiterKey;
 
-@interface NSLocale : NSObject <NSCopying>
+@interface NSLocale : NSObject <NSCopying, NSSecureCoding>
 - (nullable id)objectForKey:(NSLocaleKey)key;
 - (nullable NSString *)displayNameForKey:(NSLocaleKey)key value:(id)value;
 - (instancetype)initWithLocaleIdentifier:(NSString *)string NS_DESIGNATED_INITIALIZER;

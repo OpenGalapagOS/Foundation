@@ -5,7 +5,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 typedef NSString *NSNotificationName NS_TYPED_EXTENSIBLE_ENUM;
 
-@interface NSNotification : NSObject <NSCopying>
+@interface NSNotification : NSObject <NSCopying, NSCoding>
 @property (readonly, copy) NSNotificationName name;
 @property (nullable, readonly, retain) id object;
 @property (nullable, readonly, copy) NSDictionary *userInfo;

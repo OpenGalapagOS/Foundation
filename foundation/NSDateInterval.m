@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The time from one date to another.
-#import "common.h"
+#import "coder.h"
 
 @implementation NSDateInterval
 - (instancetype)init {
@@ -67,5 +67,20 @@
 - (NSString *)description {
     return [NSString stringWithFormat:@"<%@: %p> (Start Date) %@ + (Duration) %f seconds = (End Date) %@", [self class],
                                       self, [self startDate], [self duration], [self endDate]];
+}
+
++ (BOOL)supportsSecureCoding {
+    return YES;
+}
+- (void)encodeWithCoder:(NSCoder *)coder {
+    [coder encodeObject:_start forKey:@"NS.startDate"];
+    [coder encodeDouble:_duration forKey:@"NS.duration"];
+}
+- (instancetype)initWithCoder:(NSCoder *)coder {
+    NSDate *start = [coder decodeObjectOfClass:[NSDate class] forKey:@"NS.startDate"];
+    double duration = [coder decodeDoubleForKey:@"NS.duration"];
+    if (start && duration >= 0) return [self initWithStartDate:start duration:duration];
+    [self release];
+    return nil;
 }
 @end
