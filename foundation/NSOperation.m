@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Pieces of work, what each of them waits for, and the queues that give them threads.
 #import "threads.h"
-#include <objc/message.h>
 #include <pthread.h>
 
 NSExceptionName const NSInvocationOperationVoidResultException = @"NSInvocationOperationVoidResultException";

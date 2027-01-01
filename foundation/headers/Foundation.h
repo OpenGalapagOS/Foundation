@@ -52,6 +52,7 @@
 #import <Foundation/NSMeasurementFormatter.h>
 #import <Foundation/NSMethodSignature.h>
 #import <Foundation/NSNotification.h>
+#import <Foundation/NSNotificationQueue.h>
 #import <Foundation/NSNull.h>
 #import <Foundation/NSNumberFormatter.h>
 #import <Foundation/NSObjCRuntime.h>
@@ -83,6 +84,7 @@
 #import <Foundation/NSTimer.h>
 #import <Foundation/NSURL.h>
 #import <Foundation/NSUUID.h>
+#import <Foundation/NSUndoManager.h>
 #import <Foundation/NSUnit.h>
 #import <Foundation/NSUserDefaults.h>
 #import <Foundation/NSValue.h>

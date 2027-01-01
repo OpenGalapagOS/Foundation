@@ -3,7 +3,6 @@
 #import "threads.h"
 #include <errno.h>
 #include <execinfo.h>
-#include <objc/message.h>
 #include <pthread.h>
 #include <sched.h>
 #include <time.h>

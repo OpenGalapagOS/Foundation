@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Run loops: CoreFoundation's, and the messages that wait for a turn or for a time of one.
 #import "threads.h"
-#include <objc/message.h>
 
 // A message for later.
 @interface __NSLater : NSObject {

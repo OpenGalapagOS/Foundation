@@ -2,6 +2,7 @@
 // What the files about threads and run loops have in common.
 #pragma once
 #import "common.h"
+#include <objc/message.h>
 
 // Sends a message with one argument or none to whom the message means nothing more than that.
 #define SEND(target, message, argument) ((void (*)(id, SEL, id))objc_msgSend)(target, message, argument)
