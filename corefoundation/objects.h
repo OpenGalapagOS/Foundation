@@ -502,3 +502,34 @@ CF_EXPORT NSString *const NSInternalInconsistencyException;
 }
 + (NSNotificationCenter *)defaultCenter;
 @end
+
+@interface NSStream : NSObject
+- (void)open;
+- (void)close;
+- (id)delegate;
+- (void)setDelegate:(id)delegate;
+- (id)propertyForKey:(NSString *)key;
+- (BOOL)setProperty:(id)property forKey:(NSString *)key;
+- (void)scheduleInRunLoop:(id)loop forMode:(NSString *)mode;
+- (void)removeFromRunLoop:(id)loop forMode:(NSString *)mode;
+- (NSUInteger)streamStatus;
+- (NSError *)streamError;
+@end
+
+@interface NSInputStream : NSStream
+- (NSInteger)read:(uint8_t *)buffer maxLength:(NSUInteger)length;
+- (BOOL)getBuffer:(uint8_t **)buffer length:(NSUInteger *)length;
+- (BOOL)hasBytesAvailable;
+- (instancetype)initWithData:(NSData *)data;
+- (instancetype)initWithURL:(NSURL *)url;
+- (instancetype)initWithFileAtPath:(NSString *)path;
+@end
+
+@interface NSOutputStream : NSStream
+- (NSInteger)write:(const uint8_t *)buffer maxLength:(NSUInteger)length;
+- (BOOL)hasSpaceAvailable;
+- (instancetype)initToMemory;
+- (instancetype)initToBuffer:(uint8_t *)buffer capacity:(NSUInteger)capacity;
+- (instancetype)initWithURL:(NSURL *)url append:(BOOL)appends;
+- (instancetype)initToFileAtPath:(NSString *)path append:(BOOL)appends;
+@end
