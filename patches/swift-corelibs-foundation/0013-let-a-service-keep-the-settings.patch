@@ -1,0 +1,97 @@
+Let a service keep the settings
+
+Licence: Apache License 2.0 with the Runtime Library Exception, as the files it changes.
+
+diff --git a/Sources/CoreFoundation/CFApplicationPreferences.c b/Sources/CoreFoundation/CFApplicationPreferences.c
+index eb25958..aa6f7c8 100644
+--- a/Sources/CoreFoundation/CFApplicationPreferences.c
++++ b/Sources/CoreFoundation/CFApplicationPreferences.c
+@@ -258,6 +258,17 @@ static void updateDictRep(_CFApplicationPreferences *self) {
+     }
+ }
+ 
++// With a service, other programs may have changed something since.
++static void forgetOldDictRep(_CFApplicationPreferences *self) {
++#if TARGET_OS_OSX
++    uint64_t version = _CFPreferencesServiceVersion();
++    if (version != self->_serviceVersion) {
++        updateDictRep(self);
++        self->_serviceVersion = version;
++    }
++#endif
++}
++
+ static void __addKeysAndValues(const void *key, const void *value, void *context) {
+     CFDictionarySetValue((CFMutableDictionaryRef)context, key, value);
+ }
+@@ -311,6 +322,7 @@ CF_PRIVATE CFDictionaryRef __CFApplicationPreferencesCopyCurrentState(void) {
+ static CFTypeRef _CFApplicationPreferencesCreateValueForKey2(_CFApplicationPreferences *self, CFStringRef defaultName) {
+     CFTypeRef result;
+     __CFLock(&__CFApplicationPreferencesLock);
++    forgetOldDictRep(self);
+     if (!self->_dictRep) {
+         self->_dictRep = computeDictRep(self, true);
+     }
+@@ -373,6 +385,7 @@ _CFApplicationPreferences *_CFApplicationPreferencesCreateWithUser(CFStringRef u
+     _CFApplicationPreferences *self = (_CFApplicationPreferences*)CFAllocatorAllocate(alloc, sizeof(_CFApplicationPreferences), 0);
+     if (self) {
+         self->_dictRep = NULL;
++        self->_serviceVersion = 0;
+         self->_appName = (CFStringRef)CFRetain(appName);
+         self->_search = CFArrayCreateMutable(alloc, 0, &kCFTypeArrayCallBacks);
+         if (!self->_search) {
+@@ -500,6 +513,7 @@ CF_EXPORT
+ CFDictionaryRef _CFApplicationPreferencesCopyRepresentation(_CFApplicationPreferences *self) {
+     CFDictionaryRef dict;
+     __CFLock(&__CFApplicationPreferencesLock);
++    forgetOldDictRep(self);
+     if (!self->_dictRep) {
+         self->_dictRep = computeDictRep(self, true);
+     }
+diff --git a/Sources/CoreFoundation/CFPreferences.c b/Sources/CoreFoundation/CFPreferences.c
+index 053de44..6fc29f8 100644
+--- a/Sources/CoreFoundation/CFPreferences.c
++++ b/Sources/CoreFoundation/CFPreferences.c
+@@ -38,6 +38,10 @@ CF_PRIVATE Boolean _CFPreferencesDomainSynchronize(CFPreferencesDomainRef domain
+ CF_PRIVATE void _CFPreferencesDomainSetIsWorldReadable(CFPreferencesDomainRef domain, Boolean isWorldReadable);
+ CF_PRIVATE CFArrayRef _CFPreferencesCreateDomainList(CFStringRef  userName, CFStringRef  hostName);
+ CF_PRIVATE const _CFPreferencesDomainCallBacks __kCFXMLPropertyListDomainCallBacks;
++#if TARGET_OS_OSX
++// The service that keeps the settings at a URL, or NULL if this program has to do it itself.
++CF_PRIVATE const _CFPreferencesDomainCallBacks *__CFPreferencesServiceForURL(CFURLRef url);
++#endif
+ 
+ void _CFPreferencesDomainSet(CFPreferencesDomainRef domain, CFStringRef  key, CFTypeRef  value);
+ CFTypeRef  _CFPreferencesDomainCreateValueForKey(CFPreferencesDomainRef domain, CFStringRef key);
+@@ -494,7 +498,12 @@ CFPreferencesDomainRef _CFPreferencesStandardDomain(CFStringRef  domainName, CFS
+         // Domain's not in the cache; load from permanent storage
+ 		CFURLRef  theURL = _CFPreferencesURLForStandardDomain(domainName, userName, hostName);
+         if (theURL) {
++#if TARGET_OS_OSX
++			const _CFPreferencesDomainCallBacks *service = __CFPreferencesServiceForURL(theURL);
++			domain = _CFPreferencesDomainCreate(theURL, service ? service : &__kCFXMLPropertyListDomainCallBacks);
++#else
+ 			domain = _CFPreferencesDomainCreate(theURL, &__kCFXMLPropertyListDomainCallBacks);
++#endif
+ 
+             if (userName == kCFPreferencesAnyUser) {
+                 _CFPreferencesDomainSetIsWorldReadable(domain, true);
+diff --git a/Sources/CoreFoundation/include/ForFoundationOnly.h b/Sources/CoreFoundation/include/ForFoundationOnly.h
+index 0074dc6..cd95364 100644
+--- a/Sources/CoreFoundation/include/ForFoundationOnly.h
++++ b/Sources/CoreFoundation/include/ForFoundationOnly.h
+@@ -172,8 +172,14 @@ typedef struct {
+     CFMutableArrayRef _search;  // the search list; an array of _CFPreferencesDomains
+     CFMutableDictionaryRef _dictRep; // Mutable; a collapsed view of the search list, expressed as a single dictionary
+     CFStringRef _appName;
++    uint64_t _serviceVersion; // of the settings that _dictRep was made from
+ } _CFApplicationPreferences;
+ 
++#if TARGET_OS_OSX
++// Another number each time the service that keeps settings may have others. 0 where there is no service.
++CF_EXPORT uint64_t _CFPreferencesServiceVersion(void);
++#endif
++
+ CF_EXPORT Boolean _CFPreferencesGetBooleanValueWithValue(CFPropertyListRef _Nullable value, Boolean * _Nullable keyExistsAndHasValidFormat);
+ 
+ _CF_EXPORT_SCOPE_END

@@ -1,7 +1,7 @@
 # The commits this repository builds from. Read by build.py. To take other versions of a source, change them
 # in GalapagOS's systems/versions.toml and then the commit here.
 galapagos_url=https://github.com/OpenGalapagOS/GalapagOS
-galapagos_revision=df5a029a584262db9bdb021f656794247a5d16d0
+galapagos_revision=3b04a2d33c53a9c9316183506a1c495aafa02194
 # The base everything here is compiled against and linked with.
 libsystem_url=https://github.com/OpenGalapagOS/Libsystem
-libsystem_revision=b2453950ade1b2f2dde9abeb94703129bd3790ff
+libsystem_revision=6b0683cae93d1fe3fa5f737d0d93be84b2d4cd32
