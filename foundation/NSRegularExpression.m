@@ -8,11 +8,20 @@ extern CFStringRef _CFMatchCreateReplacement(CFStringRef string, const CFRange *
 
 #pragma mark Results
 
-@interface __NSMadeResult : NSTextCheckingResult {
+#define NAME(name) NSTextCheckingKey const NSTextChecking##name##Key = @ #name;
+// clang-format off
+NAME(Name) NAME(JobTitle) NAME(Organization) NAME(Street) NAME(City) NAME(State) NAME(ZIP) NAME(Country)
+NAME(Phone) NAME(Airline) NAME(Flight)
+    // clang-format on
+
+    @interface __NSMadeResult : NSTextCheckingResult {
   @public
     NSTextCheckingType _type;
     NSRegularExpression *_expression;
     NSString *_replacement;
+    id _found; // the date, the link, the number, or the parts of an address
+    NSTimeZone *_zone;
+    NSTimeInterval _duration;
     NSUInteger _count;
     NSRange _ranges[];
 }
@@ -51,6 +60,9 @@ static __NSMadeResult *make(NSTextCheckingType type, const NSRange *ranges, NSUI
     [coder _encodeValue:ranges forKey:@"NSRanges"];
     [coder encodeObject:[self regularExpression] forKey:@"NSRegularExpression"];
     [coder encodeObject:[self replacementString] forKey:@"NSReplacementString"];
+    [coder encodeObject:self.date ?: self.URL ?: self.phoneNumber ?: (id)self.components forKey:@"NSFound"];
+    [coder encodeObject:self.timeZone forKey:@"NSTimeZone"];
+    [coder encodeDouble:self.duration forKey:@"NSDuration"];
 }
 - (instancetype)initWithCoder:(NSCoder *)coder {
     [self release];
@@ -68,6 +80,10 @@ static __NSMadeResult *make(NSTextCheckingType type, const NSRange *ranges, NSUI
     result->_expression = [[coder decodeObjectOfClass:[NSRegularExpression class]
                                                forKey:@"NSRegularExpression"] retain];
     result->_replacement = [[coder decodeObjectOfClass:[NSString class] forKey:@"NSReplacementString"] copy];
+    NSSet *classes = [NSSet setWithObjects:[NSDate class], [NSURL class], [NSString class], [NSDictionary class], nil];
+    result->_found = [[coder decodeObjectOfClasses:classes forKey:@"NSFound"] retain];
+    result->_zone = [[coder decodeObjectOfClass:[NSTimeZone class] forKey:@"NSTimeZone"] retain];
+    result->_duration = [coder decodeDoubleForKey:@"NSDuration"];
     return (id)result;
 }
 @end
@@ -77,6 +93,21 @@ static __NSMadeResult *make(NSTextCheckingType type, const NSRange *ranges, NSUI
 }
 - (NSRegularExpression *)regularExpression {
     return nil;
+}
+#define NONE(type, name) \
+    -(type)name { \
+        return 0; \
+    }
+// clang-format off
+NONE(NSDate *, date)
+NONE(NSTimeZone *, timeZone)
+NONE(NSTimeInterval, duration)
+NONE(NSURL *, URL)
+NONE(NSString *, phoneNumber)
+NONE(NSDictionary *, components)
+// clang-format on
+- (NSDictionary *)addressComponents {
+    return self.resultType == NSTextCheckingTypeAddress ? self.components : nil;
 }
 - (NSUInteger)numberOfRanges {
     return 1;
@@ -114,12 +145,44 @@ static __NSMadeResult *make(NSTextCheckingType type, const NSRange *ranges, NSUI
 + (NSTextCheckingResult *)spellCheckingResultWithRange:(NSRange)range {
     return make(NSTextCheckingTypeSpelling, &range, 1);
 }
+static __NSMadeResult *found(NSTextCheckingType type, NSRange range, id what) {
+    __NSMadeResult *result = make(type, &range, 1);
+    result->_found = [what copy];
+    return result;
+}
++ (NSTextCheckingResult *)dateCheckingResultWithRange:(NSRange)range date:(NSDate *)date {
+    return found(NSTextCheckingTypeDate, range, date);
+}
++ (NSTextCheckingResult *)dateCheckingResultWithRange:(NSRange)range
+                                                 date:(NSDate *)date
+                                             timeZone:(NSTimeZone *)zone
+                                             duration:(NSTimeInterval)duration {
+    __NSMadeResult *result = found(NSTextCheckingTypeDate, range, date);
+    result->_zone = [zone copy];
+    result->_duration = duration;
+    return result;
+}
++ (NSTextCheckingResult *)linkCheckingResultWithRange:(NSRange)range URL:(NSURL *)url {
+    return found(NSTextCheckingTypeLink, range, url);
+}
++ (NSTextCheckingResult *)phoneNumberCheckingResultWithRange:(NSRange)range phoneNumber:(NSString *)number {
+    return found(NSTextCheckingTypePhoneNumber, range, number);
+}
++ (NSTextCheckingResult *)addressCheckingResultWithRange:(NSRange)range components:(NSDictionary *)components {
+    return found(NSTextCheckingTypeAddress, range, components);
+}
++ (NSTextCheckingResult *)transitInformationCheckingResultWithRange:(NSRange)range
+                                                         components:(NSDictionary *)components {
+    return found(NSTextCheckingTypeTransitInformation, range, components);
+}
 @end
 
 @implementation __NSMadeResult
 - (void)dealloc {
     [_expression release];
     [_replacement release];
+    [_found release];
+    [_zone release];
     [super dealloc];
 }
 - (NSTextCheckingType)resultType {
@@ -140,6 +203,24 @@ static __NSMadeResult *make(NSTextCheckingType type, const NSRange *ranges, NSUI
 }
 - (NSString *)replacementString {
     return _replacement;
+}
+- (NSDate *)date {
+    return _type == NSTextCheckingTypeDate ? _found : nil;
+}
+- (NSTimeZone *)timeZone {
+    return _zone;
+}
+- (NSTimeInterval)duration {
+    return _duration;
+}
+- (NSURL *)URL {
+    return _type == NSTextCheckingTypeLink ? _found : nil;
+}
+- (NSString *)phoneNumber {
+    return _type == NSTextCheckingTypePhoneNumber ? _found : nil;
+}
+- (NSDictionary *)components {
+    return _type & (NSTextCheckingTypeAddress | NSTextCheckingTypeTransitInformation) ? _found : nil;
 }
 - (NSRange)rangeWithName:(NSString *)name {
     CHECK(name, "there is no name");
@@ -163,6 +244,9 @@ static __NSMadeResult *make(NSTextCheckingType type, const NSRange *ranges, NSUI
     __NSMadeResult *result = make(_type, moved, _count);
     result->_expression = [_expression retain];
     result->_replacement = [_replacement retain];
+    result->_found = [_found retain];
+    result->_zone = [_zone retain];
+    result->_duration = _duration;
     return result;
 }
 - (NSUInteger)hash {
@@ -174,12 +258,14 @@ static __NSMadeResult *make(NSTextCheckingType type, const NSRange *ranges, NSUI
     __NSMadeResult *its = other;
     return _type == its->_type && _count == its->_count && !memcmp(_ranges, its->_ranges, _count * sizeof(NSRange)) &&
            (_expression == its->_expression || [_expression isEqual:its->_expression]) &&
-           (_replacement == its->_replacement || [_replacement isEqual:its->_replacement]);
+           (_replacement == its->_replacement || [_replacement isEqual:its->_replacement]) &&
+           (_found == its->_found || [_found isEqual:its->_found]) && _duration == its->_duration;
 }
 - (NSString *)description {
     NSMutableString *text = [NSMutableString
         stringWithFormat:@"<%@: %p>{%lu, %lu}", [self class], self, _ranges[0].location, _ranges[0].length];
     if (_expression) [text appendFormat:@"{%@}", _expression];
+    if (_found) [text appendFormat:@"{%@}", _found];
     return text;
 }
 @end

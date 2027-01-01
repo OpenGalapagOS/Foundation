@@ -77,4 +77,12 @@ typedef NS_OPTIONS(NSUInteger, NSMatchingFlags) {
 + (NSString *)escapedTemplateForString:(NSString *)string;
 @end
 
+// Finds links with and without their scheme, addresses of mail, phone numbers, and dates and times in English and
+// Korean. Postal addresses and flights are not found.
+@interface NSDataDetector : NSRegularExpression
++ (nullable NSDataDetector *)dataDetectorWithTypes:(NSTextCheckingTypes)types error:(NSError **)error;
+- (nullable instancetype)initWithTypes:(NSTextCheckingTypes)types error:(NSError **)error NS_DESIGNATED_INITIALIZER;
+@property (readonly) NSTextCheckingTypes checkingTypes;
+@end
+
 NS_ASSUME_NONNULL_END
