@@ -25,8 +25,8 @@ version of each is pinned.
   Libsystem's bench on Linux (`tests/`). Run loops, timers and streams run there too, on a part of the kernel
   that the bench plays. `missing.txt` has the 56 names its headers have and nothing defines yet.
 - Its **strings, collections, numbers, data, dates, character sets, errors, locales, time zones, calendars,
-  URLs, attributed strings, timers, streams and null are objects of Objective-C too**, and an object of a program's own class
-  can be given to CoreFoundation's functions. A `CFString` takes `NSString`'s messages, and so do `@"text"`,
+  URLs, attributed strings, timers, streams and null are objects of Objective-C too**, and an object of a
+  program's own class can be given to CoreFoundation's functions. A `CFString` takes `NSString`'s messages, and so do `@"text"`,
   `@[ ]`, `@{ }` and `@1`. The classes have the messages that CoreFoundation sends and the most common ones.
   Bundles and the rest are still values without a class of their own.
 - **Foundation** has strings, arrays, dictionaries, sets, ordered sets, sets of indexes, numbers, values,
