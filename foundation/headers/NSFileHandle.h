@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 #import <Foundation/NSObject.h>
-@class NSData, NSError, NSString, NSURL;
+#import <Foundation/NSNotification.h>
+#import <Foundation/NSRunLoop.h>
+@class NSArray<ObjectType>, NSData, NSError, NSString, NSURL;
 NS_ASSUME_NONNULL_BEGIN
 
 @interface NSFileHandle : NSObject
@@ -32,6 +34,24 @@ NS_ASSUME_NONNULL_BEGIN
 @end
 
 FOUNDATION_EXPORT NSString *const NSFileHandleOperationException;
+FOUNDATION_EXPORT NSNotificationName const NSFileHandleReadCompletionNotification;
+FOUNDATION_EXPORT NSNotificationName const NSFileHandleReadToEndOfFileCompletionNotification;
+FOUNDATION_EXPORT NSNotificationName const NSFileHandleConnectionAcceptedNotification;
+FOUNDATION_EXPORT NSNotificationName const NSFileHandleDataAvailableNotification;
+FOUNDATION_EXPORT NSString *const NSFileHandleNotificationDataItem;
+FOUNDATION_EXPORT NSString *const NSFileHandleNotificationFileHandleItem;
+
+// Each works once, and tells of it from the run loop of the thread that asked, in the default mode or in those given.
+@interface NSFileHandle (NSFileHandleAsynchronousAccess)
+- (void)readInBackgroundAndNotifyForModes:(nullable NSArray<NSRunLoopMode> *)modes;
+- (void)readInBackgroundAndNotify;
+- (void)readToEndOfFileInBackgroundAndNotifyForModes:(nullable NSArray<NSRunLoopMode> *)modes;
+- (void)readToEndOfFileInBackgroundAndNotify;
+- (void)acceptConnectionInBackgroundAndNotifyForModes:(nullable NSArray<NSRunLoopMode> *)modes;
+- (void)acceptConnectionInBackgroundAndNotify;
+- (void)waitForDataInBackgroundAndNotifyForModes:(nullable NSArray<NSRunLoopMode> *)modes;
+- (void)waitForDataInBackgroundAndNotify;
+@end
 
 @interface NSFileHandle (NSFileHandlePlatformSpecific)
 - (instancetype)initWithFileDescriptor:(int)file;

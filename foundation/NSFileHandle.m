@@ -3,7 +3,9 @@
 #import "files.h"
 #include <fcntl.h>
 #include <limits.h>
+#include <poll.h>
 #include <pthread.h>
+#include <sys/socket.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -12,6 +14,15 @@ extern id objc_loadWeakRetained(id *place);
 extern void objc_destroyWeak(id *place);
 
 NSString *const NSFileHandleOperationException = @"NSFileHandleOperationException";
+#define NAME(type, name) type const NSFileHandle##name = @"NSFileHandle" #name;
+// clang-format off
+NAME(NSNotificationName, ReadCompletionNotification)
+NAME(NSNotificationName, ReadToEndOfFileCompletionNotification)
+NAME(NSNotificationName, ConnectionAcceptedNotification)
+NAME(NSNotificationName, DataAvailableNotification)
+NAME(NSString *, NotificationDataItem)
+NAME(NSString *, NotificationFileHandleItem)
+// clang-format on
 
 @interface NSFileHandle () {
     int _file;
@@ -211,6 +222,73 @@ static void complain(id self, SEL message, NSError *error) {
 }
 
 #pragma mark Being told
+
+// Works away from the thread that asks, and tells of it there. `work` gives what the notification has in it.
+- (void)_modes:(NSArray *)modes tell:(NSNotificationName)name of:(NSDictionary * (^)(void))work {
+    CFRunLoopRef loop = (CFRunLoopRef)CFRetain(CFRunLoopGetCurrent());
+    modes = [modes ?: @[ NSDefaultRunLoopMode ] copy];
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
+        @autoreleasepool {
+            NSDictionary *info = work();
+            CFRunLoopPerformBlock(loop, modes, ^{
+                [[NSNotificationCenter defaultCenter] postNotificationName:name object:self userInfo:info];
+            });
+            CFRunLoopWakeUp(loop);
+        }
+        [modes release];
+        CFRelease(loop);
+    });
+}
+- (void)_modes:(NSArray *)modes read:(BOOL)whole {
+    (void)self.fileDescriptor;
+    [self
+        _modes:modes
+          tell:whole ? NSFileHandleReadToEndOfFileCompletionNotification : NSFileHandleReadCompletionNotification
+            of:^{
+                NSError *error = nil;
+                NSData *data = [self _read:whole ? NSUIntegerMax : 65536 once:!whole error:&error];
+                NSError *reason = error.userInfo[NSUnderlyingErrorKey];
+                return error
+                           ? @{NSFileHandleNotificationDataItem : [NSData data],
+                               @"NSFileHandleError" : @(reason.code)}
+                           : @{NSFileHandleNotificationDataItem : data};
+            }];
+}
+- (void)readInBackgroundAndNotifyForModes:(NSArray *)modes {
+    [self _modes:modes read:NO];
+}
+- (void)readToEndOfFileInBackgroundAndNotifyForModes:(NSArray *)modes {
+    [self _modes:modes read:YES];
+}
+- (void)acceptConnectionInBackgroundAndNotifyForModes:(NSArray *)modes {
+    int file = self.fileDescriptor;
+    [self _modes:modes
+            tell:NSFileHandleConnectionAcceptedNotification
+              of:^{
+                  int other = accept(file, NULL, NULL);
+                  if (other < 0) return @{@"NSFileHandleError" : @(errno)};
+                  NSFileHandle *its = [[NSFileHandle alloc] initWithFileDescriptor:other closeOnDealloc:YES];
+                  return @{NSFileHandleNotificationFileHandleItem : [its autorelease]};
+              }];
+}
+- (void)waitForDataInBackgroundAndNotifyForModes:(NSArray *)modes {
+    struct pollfd asked = {.fd = self.fileDescriptor, .events = POLLIN};
+    [self _modes:modes
+            tell:NSFileHandleDataAvailableNotification
+              of:^{
+                  struct pollfd answered = asked;
+                  while (poll(&answered, 1, -1) < 0 && errno == EINTR) continue;
+                  return (NSDictionary *)nil;
+              }];
+}
+#define WITHOUT_MODES(message) \
+    -(void)message { \
+        [self message##ForModes:nil]; \
+    }
+WITHOUT_MODES(readInBackgroundAndNotify)
+WITHOUT_MODES(readToEndOfFileInBackgroundAndNotify)
+WITHOUT_MODES(acceptConnectionInBackgroundAndNotify)
+WITHOUT_MODES(waitForDataInBackgroundAndNotify)
 
 - (id)_handler:(int)which {
     @synchronized(self) {
