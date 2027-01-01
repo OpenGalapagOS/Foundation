@@ -8,6 +8,10 @@ CF_ASSUME_NONNULL_BEGIN
 CF_EXTERN_C_BEGIN
 
 typedef double CGFloat;
+// What CoreGraphics then does not declare again
+#define CF_DEFINES_CG_TYPES 1
+#define CF_DEFINES_CGAFFINETRANSFORM 1
+
 #define CGFLOAT_DEFINED 1
 #define CGFLOAT_TYPE double
 #define CGFLOAT_IS_DOUBLE 1

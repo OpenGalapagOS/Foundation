@@ -54,8 +54,12 @@
 #define NS_REPLACES_RECEIVER __attribute__((ns_consumes_self)) NS_RETURNS_RETAINED
 #define NS_RETURNS_NOT_RETAINED __attribute__((ns_returns_not_retained))
 #define NS_RETURNS_INNER_POINTER __attribute__((objc_returns_inner_pointer))
+#if __has_feature(objc_arc)
 #define NS_AUTOMATED_REFCOUNT_UNAVAILABLE \
     __attribute__((unavailable("not available in automatic reference counting mode")))
+#else
+#define NS_AUTOMATED_REFCOUNT_UNAVAILABLE
+#endif
 #define NS_CONSUMED __attribute__((ns_consumed))
 #define NS_CONSUMES_SELF __attribute__((ns_consumes_self))
 #define NS_NOESCAPE __attribute__((noescape))
