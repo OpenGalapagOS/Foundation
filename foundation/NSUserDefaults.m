@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// The settings of a program. CoreFoundation keeps them in files; what counts for this run alone is kept here.
+// The settings of a program. CoreFoundation keeps them; what counts for this run alone is kept here.
 //
-// There is no service yet that writes the files for all programs, so each change is written at once.
+// cfprefsd writes the files for all programs. Where it is not there, each change is written at once.
 #import "keys.h"
+#include <CoreFoundation/ForFoundationOnly.h>
 #include <pthread.h>
 
 NSString *const NSGlobalDomain = @"NSGlobalDomain";
@@ -176,7 +177,8 @@ static id number_in(id value) {
     value = [[value copy] autorelease];
     _NSSay(self, key, NSKeyValueChangeSetting, nil, ^{
         CFPreferencesSetAppValue((CFStringRef)key, value, _app);
-        CFPreferencesAppSynchronize(_app);
+        // The service writes the file in the background. Without it nobody else would.
+        if (!_CFPreferencesServiceVersion()) CFPreferencesAppSynchronize(_app);
     });
     [[NSNotificationCenter defaultCenter] postNotificationName:NSUserDefaultsDidChangeNotification object:self];
 }

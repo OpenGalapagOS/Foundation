@@ -114,7 +114,8 @@ def main():
     if stage == "check":
         for test in sorted((HERE / "tests").glob("*_test.py")):
             done = subprocess.run([sys.executable, str(test)], env={
-                **os.environ, "LIBSYSTEM_WORK": str(work), "FOUNDATION_BENCH": str(libsystem / "tests/built")})
+                **os.environ, "LIBSYSTEM_WORK": str(work), "LIBSYSTEM_BASE": str(built),
+                "FOUNDATION_BENCH": str(libsystem / "tests/built")})
             if done.returncode:
                 wrong.append(f"{test.name} failed")
     print("\n".join(wrong) or "the licences and the tests are as they should be")
