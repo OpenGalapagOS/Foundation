@@ -14,8 +14,8 @@ sys.path.insert(0, os.environ["FOUNDATION_BENCH"])
 
 import bench  # noqa: E402
 
-# The test that has notifyd and cfprefsd in it.
-bench.SERVICES["settings_service.c"] = bench.NOTIFYD
+# The tests that have services of the system in them.
+bench.SERVICES["settings_service.c"] = bench.SERVICES["log_objects.m"] = bench.NOTIFYD
 
 
 def run(processor, source):
