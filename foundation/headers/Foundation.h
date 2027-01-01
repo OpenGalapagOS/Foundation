@@ -69,6 +69,7 @@
 #import <Foundation/NSPortMessage.h>
 #import <Foundation/NSPredicate.h>
 #import <Foundation/NSProcessInfo.h>
+#import <Foundation/NSProgress.h>
 #import <Foundation/NSPropertyList.h>
 #import <Foundation/NSProxy.h>
 #import <Foundation/NSRange.h>
