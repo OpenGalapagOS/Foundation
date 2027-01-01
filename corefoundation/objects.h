@@ -414,6 +414,25 @@ CF_EXPORT NSString *const NSInternalInconsistencyException;
 @end
 
 @interface NSTimer : NSObject
++ (NSTimer *)timerWithTimeInterval:(NSTimeInterval)interval
+                            target:(id)target
+                          selector:(SEL)message
+                          userInfo:(id)info
+                           repeats:(BOOL)repeats;
+- (instancetype)initWithFireDate:(NSDate *)date
+                        interval:(NSTimeInterval)interval
+                          target:(id)target
+                        selector:(SEL)message
+                        userInfo:(id)info
+                         repeats:(BOOL)repeats;
+- (instancetype)initWithFireDate:(NSDate *)date
+                        interval:(NSTimeInterval)interval
+                         repeats:(BOOL)repeats
+                           block:(void (^)(NSTimer *timer))block;
+- (void)fire;
+- (NSDate *)fireDate;
+- (void)setFireDate:(NSDate *)date;
+- (id)userInfo;
 - (BOOL)isValid;
 - (void)invalidate;
 - (NSTimeInterval)timeInterval;

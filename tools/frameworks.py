@@ -172,6 +172,9 @@ class Frameworks:
         again = [line.split() for line in (self.cf / "SymbolAliases").read_text().splitlines()]
         # The compiler gives its strings a class by the second name.
         again.append(["_OBJC_CLASS_$___NSCFConstantString", "___CFConstantStringClassReference"])
+        # A mode of a run loop is known by its place, so the names of Foundation are the same constants.
+        again += [[f"_kCFRunLoop{name}", f"_NS{other}"] for name, other in (
+            ("DefaultMode", "DefaultRunLoopMode"), ("CommonModes", "RunLoopCommonModes"))]
         self.b.dylib("CoreFoundation", objects, self.b.root,
                      installed("CoreFoundation"), [
                          "-Wl,-undefined,error",

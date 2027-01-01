@@ -283,6 +283,7 @@ CF_PRIVATE void __CFBridgeClasses(void) {
         {_kCFRuntimeIDCFLocale, "__NSCFLocale"},
         {_kCFRuntimeIDCFTimeZone, "__NSCFTimeZone"},
         {_kCFRuntimeIDCFURL, "__NSCFURL"},
+        {_kCFRuntimeIDCFRunLoopTimer, "__NSCFTimer"},
     };
     for (CFTypeID type = 1; type < __CFRuntimeClassTableSize; type++)
         _CFRuntimeBridgeTypeToClass(type, [__NSCFType class]);

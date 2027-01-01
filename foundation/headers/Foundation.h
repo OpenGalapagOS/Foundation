@@ -3,7 +3,6 @@
 #include <CoreFoundation/CoreFoundation.h>
 #include <dispatch/dispatch.h>
 
-#import <Foundation/NSObjCRuntime.h>
 #import <Foundation/FoundationErrors.h>
 #import <Foundation/NSArray.h>
 #import <Foundation/NSAttributedString.h>
@@ -46,6 +45,7 @@
 #import <Foundation/NSLengthFormatter.h>
 #import <Foundation/NSListFormatter.h>
 #import <Foundation/NSLocale.h>
+#import <Foundation/NSLock.h>
 #import <Foundation/NSMapTable.h>
 #import <Foundation/NSMassFormatter.h>
 #import <Foundation/NSMeasurement.h>
@@ -54,6 +54,7 @@
 #import <Foundation/NSNotification.h>
 #import <Foundation/NSNull.h>
 #import <Foundation/NSNumberFormatter.h>
+#import <Foundation/NSObjCRuntime.h>
 #import <Foundation/NSObject.h>
 #import <Foundation/NSOrderedSet.h>
 #import <Foundation/NSPathUtilities.h>
@@ -61,6 +62,8 @@
 #import <Foundation/NSPersonNameComponentsFormatter.h>
 #import <Foundation/NSPointerArray.h>
 #import <Foundation/NSPointerFunctions.h>
+#import <Foundation/NSPort.h>
+#import <Foundation/NSPortMessage.h>
 #import <Foundation/NSPredicate.h>
 #import <Foundation/NSProcessInfo.h>
 #import <Foundation/NSPropertyList.h>
@@ -68,12 +71,15 @@
 #import <Foundation/NSRange.h>
 #import <Foundation/NSRegularExpression.h>
 #import <Foundation/NSRelativeDateTimeFormatter.h>
+#import <Foundation/NSRunLoop.h>
 #import <Foundation/NSScanner.h>
 #import <Foundation/NSSet.h>
 #import <Foundation/NSSortDescriptor.h>
 #import <Foundation/NSString.h>
 #import <Foundation/NSTextCheckingResult.h>
+#import <Foundation/NSThread.h>
 #import <Foundation/NSTimeZone.h>
+#import <Foundation/NSTimer.h>
 #import <Foundation/NSURL.h>
 #import <Foundation/NSUUID.h>
 #import <Foundation/NSUnit.h>
