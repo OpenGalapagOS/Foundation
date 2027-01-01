@@ -79,6 +79,7 @@
 #import <Foundation/NSSortDescriptor.h>
 #import <Foundation/NSStream.h>
 #import <Foundation/NSString.h>
+#import <Foundation/NSTask.h>
 #import <Foundation/NSTextCheckingResult.h>
 #import <Foundation/NSThread.h>
 #import <Foundation/NSTimeZone.h>
