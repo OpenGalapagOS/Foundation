@@ -1,0 +1,129 @@
+Send to streams of other classes who listens
+
+Licence: Apache License 2.0 with the Runtime Library Exception, as the files it changes.
+
+diff --git a/Sources/CoreFoundation/CFStream.c b/Sources/CoreFoundation/CFStream.c
+index 9079192..8d2e3c1 100644
+--- a/Sources/CoreFoundation/CFStream.c
++++ b/Sources/CoreFoundation/CFStream.c
+@@ -1319,50 +1319,14 @@ CF_EXPORT void _CFWriteStreamDeallocate(CFWriteStreamRef writeStream) {
+ }
+ 
+ CF_EXPORT Boolean CFReadStreamSetClient(CFReadStreamRef readStream, CFOptionFlags streamEvents, CFReadStreamClientCallBack clientCB, CFStreamClientContext *clientContext) {
+-#if defined(CFSTREAM_SUPPORTS_BRIDGING)
+-    if (CF_IS_OBJC(_kCFRuntimeIDCFReadStream, (const void *)(NSInputStream *)readStream)) {
+-        NSInputStream* is = (NSInputStream*) readStream;
+-
+-        if ([is respondsToSelector:@selector(_setCFClientFlags:callback:context:)])
+-            return [is _setCFClientFlags:streamEvents callback:clientCB context:clientContext];
+-        else {
+-            if (clientCB == NULL)
+-                [is setDelegate:nil];
+-            else {
+-                _CFStreamDelegate* d = [[_CFStreamDelegate alloc] initWithStreamEvents:streamEvents callback:(void*) clientCB context:clientContext];
+-                [is setDelegate:d];
+-                objc_setAssociatedObject(is, (void *)[_CFStreamDelegate class], d, OBJC_ASSOCIATION_RETAIN);
+-                [d release];
+-            }
+-            return true;
+-        }
+-    }
+-#endif
++    CF_OBJC_FUNCDISPATCHV(_kCFRuntimeIDCFReadStream, Boolean, (NSInputStream *)readStream, _setCFClientFlags:streamEvents callback:(void *)clientCB context:clientContext);
+     
+     streamEvents &= ~kCFStreamEventCanAcceptBytes;
+     return _CFStreamSetClient((struct _CFStream *)readStream, streamEvents, (void (*)(struct _CFStream *, CFStreamEventType, void *))clientCB, clientContext);
+ }
+ 
+ CF_EXPORT Boolean CFWriteStreamSetClient(CFWriteStreamRef writeStream, CFOptionFlags streamEvents, CFWriteStreamClientCallBack clientCB, CFStreamClientContext *clientContext) {
+-#if defined(CFSTREAM_SUPPORTS_BRIDGING)
+-    if (CF_IS_OBJC(_kCFRuntimeIDCFWriteStream, (const void *)(NSOutputStream *)writeStream)) {
+-        NSOutputStream* os = (NSOutputStream*) writeStream;
+-
+-        if ([os respondsToSelector:@selector(_setCFClientFlags:callback:context:)])
+-            return [os _setCFClientFlags:streamEvents callback:clientCB context:clientContext];
+-        else {
+-            if (clientCB == NULL)
+-                [os setDelegate:nil];
+-            else {
+-                _CFStreamDelegate* d = [[_CFStreamDelegate alloc] initWithStreamEvents:streamEvents callback:(void*) clientCB context:clientContext];
+-                [os setDelegate:d];
+-                objc_setAssociatedObject(os, (void *)[_CFStreamDelegate class], d, OBJC_ASSOCIATION_RETAIN);
+-                [d release];
+-            }
+-            return true;
+-        }
+-    }
+-#endif
++    CF_OBJC_FUNCDISPATCHV(_kCFRuntimeIDCFWriteStream, Boolean, (NSOutputStream *)writeStream, _setCFClientFlags:streamEvents callback:(void *)clientCB context:clientContext);
+ 
+     streamEvents &= ~kCFStreamEventHasBytesAvailable;
+     return _CFStreamSetClient((struct _CFStream *)writeStream, streamEvents, (void (*)(struct _CFStream *, CFStreamEventType, void *))clientCB, clientContext);
+@@ -1546,31 +1510,13 @@ CF_PRIVATE void _CFStreamScheduleWithRunLoop(struct _CFStream *stream, CFRunLoop
+ }
+ 
+ CF_EXPORT void CFReadStreamScheduleWithRunLoop(CFReadStreamRef stream, CFRunLoopRef runLoop, CFStringRef runLoopMode) {
+-#if defined(CFSTREAM_SUPPORTS_BRIDGING)
+-    if (CF_IS_OBJC(_kCFRuntimeIDCFReadStream, (const void *)(NSInputStream *)stream)) {
+-        NSInputStream* is  = (NSInputStream*) stream;
+-        if ([is respondsToSelector:@selector(_scheduleInCFRunLoop:forMode:)])
+-            [is _scheduleInCFRunLoop:runLoop forMode:runLoopMode];
+-        else
+-            [is scheduleInRunLoop:cfToNSRL(runLoop) forMode:(id) runLoopMode];
+-        return;
+-    }
+-#endif
++    CF_OBJC_FUNCDISPATCHV(_kCFRuntimeIDCFReadStream, void, (NSInputStream *)stream, _scheduleInCFRunLoop:runLoop forMode:runLoopMode);
+     
+     _CFStreamScheduleWithRunLoop((struct _CFStream *)stream, runLoop, runLoopMode);
+ }
+ 
+ CF_EXPORT void CFWriteStreamScheduleWithRunLoop(CFWriteStreamRef stream, CFRunLoopRef runLoop, CFStringRef runLoopMode) {
+-#if defined(CFSTREAM_SUPPORTS_BRIDGING)
+-    if (CF_IS_OBJC(_kCFRuntimeIDCFWriteStream, (const void *)(NSOutputStream *)stream)) {
+-        NSOutputStream* os  = (NSOutputStream*) stream;
+-        if ([os respondsToSelector:@selector(_scheduleInCFRunLoop:forMode:)])
+-            [os _scheduleInCFRunLoop:runLoop forMode:runLoopMode];
+-        else
+-            [os scheduleInRunLoop:cfToNSRL(runLoop) forMode:(id) runLoopMode];
+-        return;
+-    }
+-#endif
++    CF_OBJC_FUNCDISPATCHV(_kCFRuntimeIDCFWriteStream, void, (NSOutputStream *)stream, _scheduleInCFRunLoop:runLoop forMode:runLoopMode);
+ 
+     _CFStreamScheduleWithRunLoop((struct _CFStream *)stream, runLoop, runLoopMode);
+ }
+@@ -1637,31 +1583,13 @@ CF_PRIVATE void _CFStreamUnscheduleFromRunLoop(struct _CFStream *stream, CFRunLo
+ }
+ 
+ CF_EXPORT void CFReadStreamUnscheduleFromRunLoop(CFReadStreamRef stream, CFRunLoopRef runLoop, CFStringRef runLoopMode) {
+-#if defined(CFSTREAM_SUPPORTS_BRIDGING)
+-    if (CF_IS_OBJC(_kCFRuntimeIDCFReadStream, (const void *)(NSInputStream *)stream)) {
+-        NSInputStream* is  = (NSInputStream*) stream;
+-        if ([is respondsToSelector:@selector(_unscheduleFromCFRunLoop:forMode:)])
+-            [is _unscheduleFromCFRunLoop:runLoop forMode:runLoopMode];
+-        else
+-            [is removeFromRunLoop:cfToNSRL(runLoop) forMode:(id) runLoopMode];
+-        return;
+-    }
+-#endif
++    CF_OBJC_FUNCDISPATCHV(_kCFRuntimeIDCFReadStream, void, (NSInputStream *)stream, _unscheduleFromCFRunLoop:runLoop forMode:runLoopMode);
+ 
+     _CFStreamUnscheduleFromRunLoop((struct _CFStream *)stream, runLoop, runLoopMode);
+ }
+ 
+ void CFWriteStreamUnscheduleFromRunLoop(CFWriteStreamRef stream, CFRunLoopRef runLoop, CFStringRef runLoopMode) {
+-#if defined(CFSTREAM_SUPPORTS_BRIDGING)
+-    if (CF_IS_OBJC(_kCFRuntimeIDCFWriteStream, (const void *)(NSOutputStream *)stream)) {
+-        NSOutputStream* os  = (NSOutputStream*) stream;
+-        if ([os respondsToSelector:@selector(_unscheduleFromCFRunLoop:forMode:)])
+-            [os _unscheduleFromCFRunLoop:runLoop forMode:runLoopMode];
+-        else
+-            [os removeFromRunLoop:cfToNSRL(runLoop) forMode:(id) runLoopMode];
+-        return;
+-    }
+-#endif
++    CF_OBJC_FUNCDISPATCHV(_kCFRuntimeIDCFWriteStream, void, (NSOutputStream *)stream, _unscheduleFromCFRunLoop:runLoop forMode:runLoopMode);
+ 
+     _CFStreamUnscheduleFromRunLoop((struct _CFStream *)stream, runLoop, runLoopMode);
+ }

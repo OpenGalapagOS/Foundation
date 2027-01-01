@@ -66,6 +66,5 @@ CFURLCreateResourcePropertyForKeyFromBookmarkData
 CFURLWriteBookmarkDataToFile
 
 # The rest
-CFStreamCreateBoundPair
 CFStringGetHyphenationLocationBeforeIndex
 CFStringIsHyphenationAvailableForLocale

@@ -477,6 +477,16 @@ static void write_value(struct writing *its, id value) {
     CHECK(!its.why, its.why);
     return its.data;
 }
++ (NSInteger)writeJSONObject:(id)object
+                    toStream:(NSOutputStream *)stream
+                     options:(NSJSONWritingOptions)options
+                       error:(NSError **)error {
+    return _NSDataToStream([self dataWithJSONObject:object options:options error:error], stream, error);
+}
++ (id)JSONObjectWithStream:(NSInputStream *)stream options:(NSJSONReadingOptions)options error:(NSError **)error {
+    NSData *data = _NSDataOfStream(stream, error);
+    return data ? [self JSONObjectWithData:data options:options error:error] : nil;
+}
 + (id)JSONObjectWithData:(NSData *)data options:(NSJSONReadingOptions)options error:(NSError **)error {
     CHECK(data, "there is no data");
     NSUInteger mark, length = [data length];

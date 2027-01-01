@@ -17,6 +17,7 @@ NSErrorDomain const NSXMLParserErrorDomain = @"NSXMLParserErrorDomain";
     id<NSXMLParserDelegate> _delegate;
     NSURL *_url;
     NSData *_data;
+    NSInputStream *_stream;
     NSSet *_allowed;
     NSError *_error;
     NSMutableArray *_prefixes;
@@ -349,6 +350,10 @@ static void happened(void *of, xmlErrorPtr what) {
 - (instancetype)init {
     return [self initWithData:[NSData data]];
 }
+- (instancetype)initWithStream:(NSInputStream *)stream {
+    if ((self = [self initWithData:[NSData data]])) _stream = [stream retain];
+    return self;
+}
 - (instancetype)initWithData:(NSData *)data {
     if ((self = [super init])) {
         _data = [data copy];
@@ -368,6 +373,7 @@ static void happened(void *of, xmlErrorPtr what) {
     [self _close];
     [_url release];
     [_data release];
+    [_stream release];
     [_allowed release];
     [_error release];
     [_prefixes release];
@@ -449,6 +455,18 @@ static void happened(void *of, xmlErrorPtr what) {
 }
 - (void)_read {
     int answer = 0;
+    // What a stream gives is read as it comes.
+    if (_stream.streamStatus == NSStreamStatusNotOpen) [_stream open];
+    while (_stream && !_wasAborted && !_isWrong) {
+        uint8_t buffer[4096];
+        NSInteger count = [_stream read:buffer maxLength:sizeof(buffer)];
+        if (count < 0) {
+            _error = [_stream.streamError retain];
+            return;
+        }
+        if (!count) break;
+        answer = xmlParseChunk(_context, (const char *)buffer, (int)count, 0);
+    }
     const char *bytes = _data.bytes;
     for (NSUInteger rest = _data.length; rest && !_wasAborted && !_isWrong;) {
         int part = (int)MIN(rest, (NSUInteger)1 << 30);
