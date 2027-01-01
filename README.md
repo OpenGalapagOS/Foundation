@@ -22,13 +22,13 @@ version of each is pinned.
 
 - **CoreFoundation** is built for x86_64 and arm64, with ICU 76 as `libicucore`. Its functions for strings,
   collections, numbers, dates, languages and property lists give the right answers on both, called in
-  Libsystem's bench on Linux (`tests/`). Run loops and streams are built and have not been tried: they need a
-  kernel. `missing.txt` has the 56 names its headers have and nothing defines yet.
+  Libsystem's bench on Linux (`tests/`). Run loops, timers and streams run there too, on a part of the kernel
+  that the bench plays. `missing.txt` has the 56 names its headers have and nothing defines yet.
 - Its **strings, collections, numbers, data, dates, character sets, errors, locales, time zones, calendars,
-  URLs, attributed strings and null are objects of Objective-C too**, and an object of a program's own class
+  URLs, attributed strings, timers, streams and null are objects of Objective-C too**, and an object of a program's own class
   can be given to CoreFoundation's functions. A `CFString` takes `NSString`'s messages, and so do `@"text"`,
   `@[ ]`, `@{ }` and `@1`. The classes have the messages that CoreFoundation sends and the most common ones.
-  Streams, bundles and the rest are still values without a class of their own.
+  Bundles and the rest are still values without a class of their own.
 - **Foundation** has strings, arrays, dictionaries, sets, ordered sets, sets of indexes, numbers, values,
   data, dates, calendars, time zones, locales, character sets, errors, URLs, paths, attributed strings, the
   formatters of numbers, dates and lists, exceptions, assertions and `NSLog`, with their headers. Messages can
@@ -38,8 +38,10 @@ version of each is pinned.
   lists and JSON and made again from them, texts searched with regular expressions, and objects chosen by
   conditions (`NSPredicate`). There are decimal numbers, tables that say whose their objects are, and measures,
   sizes, lengths of time and names of people as text. XML is read by libxml2 and told to a delegate
-  (`NSXMLParser`). A test asks the classes for every message the headers name. What needs a class that is not
-  written yet is not in the headers: threads, run loops, streams.
+  (`NSXMLParser`). There are threads, locks, run loops, timers, ports, queues of operations, streams and undo.
+  Other programs can be started (`NSTask`), which has not been tried: the bench starts none. A test asks the classes
+  for every message the headers name. What needs a class that is not written yet is not in the headers, as what
+  loads from the network, connections to other programs, and `NSProgress`.
 - **libxml2 and libz** are the versions Apple published, for Foundation and for the programs that call them
   themselves.
 - **CFNetwork and Combine** are not written yet. CFNetwork comes last, with the first apps that have
