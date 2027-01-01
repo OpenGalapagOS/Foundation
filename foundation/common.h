@@ -72,3 +72,7 @@ __attribute__((visibility("hidden"))) void _NSIndent(NSMutableString *text, NSUI
 @interface NSURL (CoreFoundation)
 - (instancetype)_initWithURL:(CFURLRef)url;
 @end
+
+// What is left of a stream, and all of this into one. The length, or 0 where it failed.
+extern NSData *_NSDataOfStream(NSInputStream *stream, NSError **error);
+extern NSInteger _NSDataToStream(NSData *data, NSOutputStream *stream, NSError **error);

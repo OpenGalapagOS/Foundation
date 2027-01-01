@@ -1,4 +1,4 @@
-Tell a stream of another class who listens, and on which run loop: the messages were there but never built.
+Send to streams of other classes who listens
 
 Licence: Apache License 2.0 with the Runtime Library Exception, as the files it changes.
 

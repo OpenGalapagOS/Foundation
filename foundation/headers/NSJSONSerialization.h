@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 #import <Foundation/NSObject.h>
-@class NSData, NSError, NSString;
+@class NSData, NSError, NSInputStream, NSOutputStream, NSString;
 NS_ASSUME_NONNULL_BEGIN
 
 typedef NS_OPTIONS(NSUInteger, NSJSONReadingOptions) {
@@ -22,6 +22,13 @@ typedef NS_OPTIONS(NSUInteger, NSJSONWritingOptions) {
 + (BOOL)isValidJSONObject:(id)object;
 + (nullable NSData *)dataWithJSONObject:(id)object options:(NSJSONWritingOptions)options error:(NSError **)error;
 + (nullable id)JSONObjectWithData:(NSData *)data options:(NSJSONReadingOptions)options error:(NSError **)error;
++ (NSInteger)writeJSONObject:(id)object
+                    toStream:(NSOutputStream *)stream
+                     options:(NSJSONWritingOptions)options
+                       error:(NSError **)error;
++ (nullable id)JSONObjectWithStream:(NSInputStream *)stream
+                            options:(NSJSONReadingOptions)options
+                              error:(NSError **)error;
 @end
 
 NS_ASSUME_NONNULL_END

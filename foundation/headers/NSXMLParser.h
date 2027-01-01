@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 #import <Foundation/NSObject.h>
-@class NSData, NSDictionary<KeyType, ObjectType>, NSError, NSSet<ObjectType>, NSString, NSURL;
+@class NSData, NSDictionary<KeyType, ObjectType>, NSError, NSInputStream, NSSet<ObjectType>, NSString, NSURL;
 @protocol NSXMLParserDelegate;
 NS_ASSUME_NONNULL_BEGIN
 
@@ -16,6 +16,7 @@ typedef NS_ENUM(NSUInteger, NSXMLParserExternalEntityResolvingPolicy) {
 @interface NSXMLParser : NSObject
 - (nullable instancetype)initWithContentsOfURL:(NSURL *)url;
 - (instancetype)initWithData:(NSData *)data NS_DESIGNATED_INITIALIZER;
+- (instancetype)initWithStream:(NSInputStream *)stream;
 @property (nullable, assign) id<NSXMLParserDelegate> delegate;
 @property BOOL shouldProcessNamespaces;
 @property BOOL shouldReportNamespacePrefixes;

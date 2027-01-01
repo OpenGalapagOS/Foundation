@@ -175,6 +175,8 @@ class Frameworks:
         # A mode of a run loop is known by its place, so the names of Foundation are the same constants.
         again += [[f"_kCFRunLoop{name}", f"_NS{other}"] for name, other in (
             ("DefaultMode", "DefaultRunLoopMode"), ("CommonModes", "RunLoopCommonModes"))]
+        again += [[f"_kCFStreamProperty{name}", f"_NSStream{other}"] for name, other in (
+            ("DataWritten", "DataWrittenToMemoryStreamKey"), ("FileCurrentOffset", "FileCurrentOffsetKey"))]
         self.b.dylib("CoreFoundation", objects, self.b.root,
                      installed("CoreFoundation"), [
                          "-Wl,-undefined,error",

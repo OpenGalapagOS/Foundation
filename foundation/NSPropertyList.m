@@ -2,7 +2,43 @@
 // Property lists as data. CoreFoundation reads and writes them.
 #import "common.h"
 
+NSData *_NSDataOfStream(NSInputStream *stream, NSError **error) {
+    NSMutableData *data = [NSMutableData data];
+    uint8_t buffer[4096];
+    NSInteger count;
+    while ((count = [stream read:buffer maxLength:sizeof(buffer)]) > 0)
+        [data appendBytes:buffer length:(NSUInteger)count];
+    if (count < 0 && error) *error = stream.streamError;
+    return count < 0 ? nil : data;
+}
+NSInteger _NSDataToStream(NSData *data, NSOutputStream *stream, NSError **error) {
+    const uint8_t *bytes = data.bytes;
+    for (NSUInteger sent = 0; data && sent < data.length;) {
+        NSInteger count = [stream write:bytes + sent maxLength:data.length - sent];
+        if (count <= 0) {
+            if (error) *error = stream.streamError;
+            return 0;
+        }
+        sent += (NSUInteger)count;
+    }
+    return (NSInteger)data.length;
+}
+
 @implementation NSPropertyListSerialization
++ (NSInteger)writePropertyList:(id)list
+                      toStream:(NSOutputStream *)stream
+                        format:(NSPropertyListFormat)format
+                       options:(NSPropertyListWriteOptions)options
+                         error:(NSError **)error {
+    return _NSDataToStream([self dataWithPropertyList:list format:format options:options error:error], stream, error);
+}
++ (id)propertyListWithStream:(NSInputStream *)stream
+                     options:(NSPropertyListReadOptions)options
+                      format:(NSPropertyListFormat *)format
+                       error:(NSError **)error {
+    NSData *data = _NSDataOfStream(stream, error);
+    return data ? [self propertyListWithData:data options:options format:format error:error] : nil;
+}
 + (BOOL)propertyList:(id)list isValidForFormat:(NSPropertyListFormat)format {
     return list && CFPropertyListIsValid(list, (CFPropertyListFormat)format);
 }

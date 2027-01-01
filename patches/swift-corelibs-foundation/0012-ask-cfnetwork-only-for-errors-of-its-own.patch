@@ -1,0 +1,31 @@
+Ask CFNetwork only for errors of its own
+
+Licence: Apache License 2.0 with the Runtime Library Exception, as the files it changes.
+
+diff --git a/Sources/CoreFoundation/CFSocketStream.c b/Sources/CoreFoundation/CFSocketStream.c
+index 37c64e0..5d4914e 100644
+--- a/Sources/CoreFoundation/CFSocketStream.c
++++ b/Sources/CoreFoundation/CFSocketStream.c
+@@ -194,6 +194,11 @@ CF_PRIVATE CFStreamError _CFStreamErrorFromError(CFErrorRef error) {
+     CFStreamError result;
+     Boolean canUpCall;
+     
++    // An error of the system needs no CFNetwork.
++    CFStringRef domain = CFErrorGetDomain(error);
++    if (CFEqual(domain, kCFErrorDomainPOSIX)) return (CFStreamError){kCFStreamErrorDomainPOSIX, (SInt32)CFErrorGetCode(error)};
++    if (CFEqual(domain, kCFErrorDomainOSStatus)) return (CFStreamError){kCFStreamErrorDomainMacOSStatus, (SInt32)CFErrorGetCode(error)};
++
+     __CFLock(&(CFNetworkSupport.lock));
+     if (!__CFBitIsSet(CFNetworkSupport.flags, kTriedToLoad)) initializeCFNetworkSupport();
+     canUpCall = (CFNetworkSupport._CFStreamErrorFromCFError != NULL);
+@@ -221,6 +226,10 @@ CF_PRIVATE CFErrorRef _CFStreamCreateErrorFromStreamError(CFAllocatorRef alloc,
+     CFErrorRef result;
+     Boolean canUpCall;
+     
++    // An error of the system needs no CFNetwork.
++    if (streamError->domain == kCFStreamErrorDomainPOSIX) return CFErrorCreate(alloc, kCFErrorDomainPOSIX, streamError->error, NULL);
++    if (streamError->domain == kCFStreamErrorDomainMacOSStatus) return CFErrorCreate(alloc, kCFErrorDomainOSStatus, streamError->error, NULL);
++
+     __CFLock(&(CFNetworkSupport.lock));
+     if (!__CFBitIsSet(CFNetworkSupport.flags, kTriedToLoad)) initializeCFNetworkSupport();
+     canUpCall = (CFNetworkSupport._CFErrorCreateWithStreamError != NULL);

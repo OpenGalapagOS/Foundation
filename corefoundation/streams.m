@@ -14,7 +14,7 @@ typedef struct {
     pthread_cond_t changed;
     int uses;
     CFIndex size, first, count;
-    CFReadStreamRef reader;  // While it is open. Neither keeps the other.
+    CFReadStreamRef reader; // While it is open. Neither keeps the other.
     CFWriteStreamRef writer;
     Boolean readerIsGone, writerIsGone;
     UInt8 bytes[];
@@ -38,8 +38,8 @@ static void tellWriter(Pair *pair) {
     if (pair->writer && (pair->count < pair->size || pair->readerIsGone))
         _CFWriteStreamSignalEventDelayed(pair->writer, kCFStreamEventCanAcceptBytes, NULL);
 }
-static void *begin(Pair *pair) {
-    LOCKED(pair);
+static void *begin(void *info) {
+    LOCKED(info);
     pair->uses++;
     return pair;
 }
@@ -91,7 +91,8 @@ static void endWrite(CFWriteStreamRef stream, void *info) {
     closeWrite(stream, info);
     end(info);
 }
-static CFIndex give(CFReadStreamRef stream, UInt8 *buffer, CFIndex length, CFErrorRef *error, Boolean *isAtEnd, void *info) {
+static CFIndex give(CFReadStreamRef stream, UInt8 *buffer, CFIndex length, CFErrorRef *error, Boolean *isAtEnd,
+                    void *info) {
     LOCKED(info);
     while (!pair->count && !pair->writerIsGone) pthread_cond_wait(&pair->changed, &pair->lock);
     CFIndex given = length < pair->count ? length : pair->count;
@@ -208,7 +209,9 @@ CF_EXPORT void CFStreamCreateBoundPair(CFAllocatorRef allocator, CFReadStreamRef
 CF_INLINE CFStringRef named(NSString *mode) {
     return [mode isEqual:(id)kCFRunLoopCommonModes] ? kCFRunLoopCommonModes : (CFStringRef)mode;
 }
-CF_INLINE CFRunLoopRef looped(id loop) { return (CFRunLoopRef)((id(*)(id, SEL))objc_msgSend)(loop, sel_getUid("getCFRunLoop")); }
+CF_INLINE CFRunLoopRef looped(id loop) {
+    return (CFRunLoopRef)((id(*)(id, SEL))objc_msgSend)(loop, sel_getUid("getCFRunLoop"));
+}
 
 @implementation NSStream
 + (void)getBoundStreamsWithBufferSize:(NSUInteger)size
@@ -295,7 +298,8 @@ static id loopOf(CFRunLoopRef loop) {
     return (id)by
 
 CF_INLINE CFURLRef fileOf(NSString *path) {
-    return (CFURLRef)[(id)CFURLCreateWithFileSystemPath(NULL, (CFStringRef)path, kCFURLPOSIXPathStyle, FALSE) autorelease];
+    return (
+        CFURLRef)[(id)CFURLCreateWithFileSystemPath(NULL, (CFStringRef)path, kCFURLPOSIXPathStyle, FALSE) autorelease];
 }
 
 @implementation NSInputStream
@@ -395,30 +399,45 @@ static const CFOptionFlags every = kCFStreamEventOpenCompleted | kCFStreamEventH
     KNOWN_BY_COREFOUNDATION \
     COMPARED_BY_COREFOUNDATION \
     DESCRIBED_BY_COREFOUNDATION \
-    -(NSString *)description { return [(id)CFCopyDescription((CFTypeRef)self) autorelease]; } \
-    -(void)open { Kind##Open((Kind##Ref)self); } \
-    -(void)close { Kind##Close((Kind##Ref)self); } \
-    -(id)delegate { return (id)_##Kind##GetClient((Kind##Ref)self) ?: self; } \
-    -(void)setDelegate:(id)delegate { \
+    -(NSString *)description { \
+        return [(id)CFCopyDescription((CFTypeRef)self) autorelease]; \
+    } \
+    -(void)open { \
+        Kind##Open((Kind##Ref)self); \
+    } \
+    -(void)close { \
+        Kind##Close((Kind##Ref)self); \
+    } \
+    -(id)delegate { \
+        return (id)_##Kind##GetClient((Kind##Ref)self) ?: self; \
+    } \
+    -(void)setDelegate : (id)delegate { \
         CFStreamClientContext context = {.info = delegate == self ? nil : delegate}; \
         BOOL is = context.info != nil; \
-        Kind##SetClient((Kind##Ref)self, is ? every : 0, is ? (Kind##ClientCallBack)told : NULL, is ? &context : NULL); \
+        Kind##SetClient((Kind##Ref)self, is ? every : 0, is ? (Kind##ClientCallBack)told : NULL, \
+                        is ? &context : NULL); \
     } \
-    -(id)propertyForKey:(NSString *)key { \
+    -(id)propertyForKey : (NSString *)key { \
         return [(id)Kind##CopyProperty((Kind##Ref)self, (CFStringRef)key) autorelease]; \
     } \
-    -(BOOL)setProperty:(id)property forKey:(NSString *)key { \
+    -(BOOL)setProperty : (id)property forKey : (NSString *)key { \
         return Kind##SetProperty((Kind##Ref)self, (CFStringRef)key, (CFTypeRef)property); \
     } \
-    -(void)scheduleInRunLoop:(id)loop forMode:(NSString *)mode { \
+    -(void)scheduleInRunLoop : (id)loop forMode : (NSString *)mode { \
         Kind##ScheduleWithRunLoop((Kind##Ref)self, looped(loop), named(mode)); \
     } \
-    -(void)removeFromRunLoop:(id)loop forMode:(NSString *)mode { \
+    -(void)removeFromRunLoop : (id)loop forMode : (NSString *)mode { \
         Kind##UnscheduleFromRunLoop((Kind##Ref)self, looped(loop), named(mode)); \
     } \
-    -(NSUInteger)streamStatus { return (NSUInteger)Kind##GetStatus((Kind##Ref)self); } \
-    -(NSError *)streamError { return [(id)Kind##CopyError((Kind##Ref)self) autorelease]; } \
-    -(CFStreamError)_cfStreamError { return Kind##GetError((Kind##Ref)self); }
+    -(NSUInteger)streamStatus { \
+        return (NSUInteger)Kind##GetStatus((Kind##Ref)self); \
+    } \
+    -(NSError *)streamError { \
+        return [(id)Kind##CopyError((Kind##Ref)self) autorelease]; \
+    } \
+    -(CFStreamError)_cfStreamError { \
+        return Kind##GetError((Kind##Ref)self); \
+    }
 
 @interface __NSCFInputStream : NSInputStream
 @end
@@ -429,7 +448,7 @@ STREAM(CFReadStream)
 }
 - (BOOL)getBuffer:(uint8_t **)buffer length:(NSUInteger *)length {
     CFIndex count = 0;
-    *buffer = (uint8_t *)CFReadStreamGetBuffer((CFReadStreamRef)self, 0, &count);
+    *buffer = (uint8_t *)CFReadStreamGetBuffer((CFReadStreamRef)self, LONG_MAX, &count);
     *length = *buffer && count > 0 ? (NSUInteger)count : 0;
     return *buffer != NULL;
 }

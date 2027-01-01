@@ -77,6 +77,7 @@
 #import <Foundation/NSScanner.h>
 #import <Foundation/NSSet.h>
 #import <Foundation/NSSortDescriptor.h>
+#import <Foundation/NSStream.h>
 #import <Foundation/NSString.h>
 #import <Foundation/NSTextCheckingResult.h>
 #import <Foundation/NSThread.h>

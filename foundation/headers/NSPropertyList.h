@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 #import <Foundation/NSObject.h>
-@class NSData, NSError, NSString;
+@class NSData, NSError, NSInputStream, NSOutputStream, NSString;
 NS_ASSUME_NONNULL_BEGIN
 
 typedef NS_OPTIONS(NSUInteger, NSPropertyListMutabilityOptions) {
@@ -26,6 +26,15 @@ typedef NSUInteger NSPropertyListWriteOptions;
                             options:(NSPropertyListReadOptions)options
                              format:(nullable NSPropertyListFormat *)format
                               error:(out NSError **)error;
++ (NSInteger)writePropertyList:(id)list
+                      toStream:(NSOutputStream *)stream
+                        format:(NSPropertyListFormat)format
+                       options:(NSPropertyListWriteOptions)options
+                         error:(out NSError **)error;
++ (nullable id)propertyListWithStream:(NSInputStream *)stream
+                              options:(NSPropertyListReadOptions)options
+                               format:(nullable NSPropertyListFormat *)format
+                                error:(out NSError **)error;
 @end
 
 NS_ASSUME_NONNULL_END

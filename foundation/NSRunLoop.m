@@ -88,6 +88,9 @@ static void performed(void *of) {
 + (NSRunLoop *)currentRunLoop {
     return loopOf(CFRunLoopGetCurrent());
 }
++ (NSRunLoop *)_runLoopOf:(CFRunLoopRef)loop {
+    return loopOf(loop);
+}
 + (NSRunLoop *)mainRunLoop {
     return loopOf(CFRunLoopGetMain());
 }

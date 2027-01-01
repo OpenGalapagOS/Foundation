@@ -23,7 +23,7 @@ version of each is pinned.
 - **CoreFoundation** is built for x86_64 and arm64, with ICU 76 as `libicucore`. Its functions for strings,
   collections, numbers, dates, languages and property lists give the right answers on both, called in
   Libsystem's bench on Linux (`tests/`). Run loops and streams are built and have not been tried: they need a
-  kernel. `missing.txt` has the 57 names its headers have and nothing defines yet.
+  kernel. `missing.txt` has the 56 names its headers have and nothing defines yet.
 - Its **strings, collections, numbers, data, dates, character sets, errors, locales, time zones, calendars,
   URLs, attributed strings and null are objects of Objective-C too**, and an object of a program's own class
   can be given to CoreFoundation's functions. A `CFString` takes `NSString`'s messages, and so do `@"text"`,
