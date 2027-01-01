@@ -56,6 +56,7 @@
 #import <Foundation/NSNumberFormatter.h>
 #import <Foundation/NSObjCRuntime.h>
 #import <Foundation/NSObject.h>
+#import <Foundation/NSOperation.h>
 #import <Foundation/NSOrderedSet.h>
 #import <Foundation/NSPathUtilities.h>
 #import <Foundation/NSPersonNameComponents.h>
