@@ -44,10 +44,6 @@ kCFUserNotificationSoundURLKey
 kCFUserNotificationTextFieldTitlesKey
 kCFUserNotificationTextFieldValuesKey
 
-# Notifications between parts of a program and between programs
-CFNotificationCenterGetDarwinNotifyCenter
-CFNotificationCenterGetDistributedCenter
-
 # Old formats of resources, and whether a program can be loaded
 CFBundleCloseBundleResourceMap
 CFBundleIsArchitectureLoadable

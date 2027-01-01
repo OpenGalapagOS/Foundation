@@ -73,7 +73,7 @@ Libsystem을 받아 먼저 짓습니다. 단계마다 하는 일과, 이미 지�
 - **CFNetwork는 여기에 있습니다.** `URLSession` 의 클래스가 CFNetwork의 일부이고 Foundation이 그것을 넘겨주기 때문입니다. Foundation의 소스에도 함께 들어 있습니다.
 - **Swift와 Objective-C의 런타임은 Libsystem에 있습니다.** `dyld` 의 비공개 함수와 서로의 비공개 함수를 씁니다.
 - **CoreData와 CoreAutoLayout은 AppKit 레포에 있습니다.** 그 레포가 fork한 원본에 들어 있기 때문입니다. Foundation은 macOS에서처럼 CoreAutoLayout의 이름을 넘겨주기만 합니다.
-- **설정 서비스**(`cfprefsd`)와 거기에 말하는 라이브러리는 launchd 레포에 있습니다. CoreFoundation은 그 라이브러리를 부르고(`corefoundation/preferences.c`), 서비스가 없으면 파일을 직접 씁니다.
+- **설정 서비스**(`cfprefsd`)와 거기에 말하는 라이브러리는 launchd 레포에 있습니다. CoreFoundation은 그 라이브러리를 부르고(`corefoundation/preferences.c`), 서비스가 없으면 파일을 직접 씁니다. 다른 프로그램에 내용이 있는 알림을 보내는 `distnoted` 도 launchd 레포에 있고, `corefoundation/broadcasts.m` 이 그것을 부릅니다.
 
 ## 기여
 

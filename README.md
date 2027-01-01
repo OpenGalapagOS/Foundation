@@ -93,7 +93,7 @@ files go, and how to use a Libsystem that is there already.
 - **CFNetwork is here** because the classes of `URLSession` are part of it, and Foundation hands them on. Foundation's source has them too.
 - **The Swift and Objective-C runtimes are in Libsystem.** They use private functions of `dyld` and of each other.
 - **CoreData and CoreAutoLayout are in AppKit's repository**, because the project it is a fork of has them. Foundation only passes on the names of CoreAutoLayout, as on macOS.
-- **The settings service** (`cfprefsd`) and the library that talks to it are in launchd's repository. CoreFoundation calls the library (`corefoundation/preferences.c`). Where the service does not run, it writes the files itself.
+- **The settings service** (`cfprefsd`) and the library that talks to it are in launchd's repository. CoreFoundation calls the library (`corefoundation/preferences.c`). Where the service does not run, it writes the files itself. The same goes for `distnoted` and the distributed center of notifications (`corefoundation/broadcasts.m`), which tells nobody without its service.
 
 ## Contributing
 

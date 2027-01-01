@@ -15,7 +15,8 @@ sys.path.insert(0, os.environ["FOUNDATION_BENCH"])
 import bench  # noqa: E402
 
 # The tests that have services of the system in them.
-bench.SERVICES["settings_service.c"] = bench.SERVICES["log_objects.m"] = bench.NOTIFYD
+for name in ("settings_service.c", "log_objects.m", "distributed.m"):
+    bench.SERVICES[name] = bench.NOTIFYD
 
 
 def run(processor, source):
