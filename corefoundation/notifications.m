@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Notifications within a program: what one part tells any others that asked for it, without knowing them.
 // CoreFoundation's local center and the default one of NSNotificationCenter are one and the same.
-#include "classes.h"
+#include "center.h"
 #include <objc/message.h>
 #include <objc/runtime.h>
-#include <os/lock.h>
 
 extern id objc_storeWeakOrNil(id *place, id object);
 extern id objc_loadWeakRetained(id *place);
@@ -91,21 +90,6 @@ extern void objc_destroyWeak(id *place);
 
 #pragma mark Those who asked
 
-// One that asked for notifications. It is what `addObserverForName:` gives, and then its own observer.
-@interface __NSObserver : NSObject {
-  @public
-    const void *observer; // Only to compare, except for CoreFoundation, whose functions are given it.
-    id weak;
-    BOOL is_plain, is_over;
-    NSString *name;
-    const void *object; // Only to compare.
-    SEL message;
-    CFNotificationCallback function;
-    void (^block)(NSNotification *);
-    id queue;
-    uint64_t number; // Its place among all that asked.
-}
-@end
 @implementation __NSObserver
 - (void)dealloc {
     if (message && !is_plain) objc_destroyWeak(&weak);
@@ -115,13 +99,6 @@ extern void objc_destroyWeak(id *place);
     [super dealloc];
 }
 @end
-
-struct center {
-    os_unfair_lock lock;
-    CFMutableDictionaryRef by_name;     // Arrays of those that asked. Those that asked for any name are at a null.
-    CFMutableDictionaryRef by_observer; // The same ones once more, by who they are.
-    uint64_t number;
-};
 
 static struct center *new_center(void) {
     struct center *center = calloc(1, sizeof(*center));
@@ -196,7 +173,7 @@ static CFComparisonResult ordered(const void *one, const void *other, void *cont
     uint64_t a = ((__NSObserver *)one)->number, b = ((__NSObserver *)other)->number;
     return a < b ? kCFCompareLessThan : a > b ? kCFCompareGreaterThan : kCFCompareEqualTo;
 }
-static void tell(NSNotificationCenter *center, __NSObserver *one, NSNotification *notification) {
+void _CFCenterTell(NSNotificationCenter *center, __NSObserver *one, NSNotification *notification) {
     if (one->function) {
         one->function((CFNotificationCenterRef)center, (void *)one->observer, (CFStringRef)[notification name],
                       [notification object], (CFDictionaryRef)[notification userInfo]);
@@ -213,21 +190,29 @@ static void tell(NSNotificationCenter *center, __NSObserver *one, NSNotification
         [observer release];
     }
 }
-static void post(NSNotificationCenter *center, struct center *its, NSNotification *notification) {
-    NSString *name = [notification name];
-    const void *object = [notification object];
+CFArrayRef _CFCenterCopyObservers(struct center *center, NSString *name, const void *object) {
     CFMutableArrayRef all = CFArrayCreateMutable(NULL, 0, &kCFTypeArrayCallBacks);
-    os_unfair_lock_lock(&its->lock);
-    CFArrayRef any = CFDictionaryGetValue(its->by_name, kCFNull);
-    collect(all, CFDictionaryGetValue(its->by_name, name), object);
+    os_unfair_lock_lock(&center->lock);
+    CFArrayRef any = CFDictionaryGetValue(center->by_name, kCFNull);
+    collect(all, CFDictionaryGetValue(center->by_name, name), object);
     collect(all, any, object);
-    os_unfair_lock_unlock(&its->lock);
+    os_unfair_lock_unlock(&center->lock);
     CFIndex count = CFArrayGetCount(all);
     if (any && count > 1) CFArraySortValues(all, CFRangeMake(0, count), ordered, NULL);
+    return all;
+}
+bool _CFCenterHasName(struct center *center, NSString *name) {
+    os_unfair_lock_lock(&center->lock);
+    bool has = CFDictionaryContainsKey(center->by_name, named(name));
+    os_unfair_lock_unlock(&center->lock);
+    return has;
+}
+static void post(NSNotificationCenter *center, struct center *its, NSNotification *notification) {
+    CFArrayRef all = _CFCenterCopyObservers(its, [notification name], [notification object]);
     @try {
-        for (CFIndex at = 0; at < count; at++) {
+        for (CFIndex at = 0, count = CFArrayGetCount(all); at < count; at++) {
             __NSObserver *one = (__NSObserver *)CFArrayGetValueAtIndex(all, at);
-            if (!one->is_over) tell(center, one, notification);
+            if (!one->is_over) _CFCenterTell(center, one, notification);
         }
     } @finally { CFRelease(all); }
 }
@@ -263,6 +248,13 @@ static CFTypeID center_type(void) {
     return center_type();
 }
 
+- (void)_add:(__NSObserver *)one {
+    add(_center, one);
+}
+- (void)_discard:(const void *)observer name:(NSString *)name object:(const void *)object {
+    discard(_center, observer, name, object);
+}
+
 - (void)addObserver:(id)observer selector:(SEL)message name:(NSString *)name object:(id)object {
     CHECK(observer, "there is no observer");
     CHECK(message, "there is no message");
@@ -272,7 +264,7 @@ static CFTypeID center_type(void) {
     one->is_plain = objc_storeWeakOrNil(&one->weak, observer) == nil;
     one->name = [name copy];
     one->object = object;
-    add(_center, one);
+    [self _add:one];
     [one release];
 }
 - (id)addObserverForName:(NSString *)name
@@ -286,14 +278,17 @@ static CFTypeID center_type(void) {
     one->queue = [queue retain];
     one->name = [name copy];
     one->object = object;
-    add(_center, one);
+    [self _add:one];
     return [one autorelease];
 }
 - (void)removeObserver:(id)observer {
-    if (observer) discard(_center, observer, nil, NULL);
+    if (observer) [self _discard:observer name:nil object:NULL];
 }
 - (void)removeObserver:(id)observer name:(NSString *)name object:(id)object {
-    if (observer) discard(_center, observer, name, object);
+    if (observer) [self _discard:observer name:name object:object];
+}
+- (void)_post:(NSString *)name object:(id)object info:(NSDictionary *)info options:(CFOptionFlags)options {
+    [self postNotificationName:name object:object userInfo:info];
 }
 - (void)postNotification:(NSNotification *)notification {
     CHECK(notification, "there is no notification");
@@ -323,21 +318,20 @@ void CFNotificationCenterAddObserver(CFNotificationCenterRef center, const void 
     one->function = function;
     one->name = [(NSString *)name copy];
     one->object = object;
-    add(((NSNotificationCenter *)center)->_center, one);
+    one->behavior = behavior;
+    [(NSNotificationCenter *)center _add:one];
     [one release];
 }
 void CFNotificationCenterRemoveObserver(CFNotificationCenterRef center, const void *observer, CFStringRef name,
                                         const void *object) {
-    discard(((NSNotificationCenter *)center)->_center, observer, (NSString *)name, object);
+    [(NSNotificationCenter *)center _discard:observer name:(NSString *)name object:object];
 }
 void CFNotificationCenterRemoveEveryObserver(CFNotificationCenterRef center, const void *observer) {
-    discard(((NSNotificationCenter *)center)->_center, observer, nil, NULL);
+    [(NSNotificationCenter *)center _discard:observer name:nil object:NULL];
 }
 void CFNotificationCenterPostNotificationWithOptions(CFNotificationCenterRef center, CFStringRef name,
                                                      const void *object, CFDictionaryRef info, CFOptionFlags options) {
-    [(NSNotificationCenter *)center postNotificationName:(NSString *)name
-                                                  object:(id)object
-                                                userInfo:(NSDictionary *)info];
+    [(NSNotificationCenter *)center _post:(NSString *)name object:(id)object info:(NSDictionary *)info options:options];
 }
 void CFNotificationCenterPostNotification(CFNotificationCenterRef center, CFStringRef name, const void *object,
                                           CFDictionaryRef info, Boolean immediately) {

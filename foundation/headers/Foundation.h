@@ -24,6 +24,7 @@
 #import <Foundation/NSDecimal.h>
 #import <Foundation/NSDecimalNumber.h>
 #import <Foundation/NSDictionary.h>
+#import <Foundation/NSDistributedNotificationCenter.h>
 #import <Foundation/NSEnergyFormatter.h>
 #import <Foundation/NSEnumerator.h>
 #import <Foundation/NSError.h>
