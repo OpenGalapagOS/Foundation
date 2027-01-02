@@ -228,6 +228,27 @@ typedef NSString *NSStringTransform NS_TYPED_EXTENSIBLE_ENUM;
 + (nullable instancetype)stringWithCString:(const char *)text encoding:(NSStringEncoding)encoding;
 @end
 
+/** From before a text in C said which encoding it is in: it is in defaultCStringEncoding. */
+@interface NSString (NSStringDeprecated)
+- (const char *)cString NS_RETURNS_INNER_POINTER;
+- (const char *)lossyCString NS_RETURNS_INNER_POINTER;
+- (NSUInteger)cStringLength;
+- (void)getCString:(char *)buffer;
+- (void)getCString:(char *)buffer maxLength:(NSUInteger)length;
+- (nullable instancetype)initWithCString:(const char *)text;
+- (nullable instancetype)initWithCString:(const char *)text length:(NSUInteger)length;
+- (nullable instancetype)initWithCStringNoCopy:(char *)text length:(NSUInteger)length freeWhenDone:(BOOL)free;
++ (nullable instancetype)stringWithCString:(const char *)text;
++ (nullable instancetype)stringWithCString:(const char *)text length:(NSUInteger)length;
+- (nullable instancetype)initWithContentsOfFile:(NSString *)path;
+- (nullable instancetype)initWithContentsOfURL:(NSURL *)url;
++ (nullable instancetype)stringWithContentsOfFile:(NSString *)path;
++ (nullable instancetype)stringWithContentsOfURL:(NSURL *)url;
+- (BOOL)writeToFile:(NSString *)path atomically:(BOOL)whole;
+- (BOOL)writeToURL:(NSURL *)url atomically:(BOOL)whole;
+- (void)getCharacters:(unichar *)buffer;
+@end
+
 FOUNDATION_EXPORT NSStringTransform const NSStringTransformLatinToKatakana;
 FOUNDATION_EXPORT NSStringTransform const NSStringTransformLatinToHiragana;
 FOUNDATION_EXPORT NSStringTransform const NSStringTransformLatinToHangul;
