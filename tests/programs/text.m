@@ -172,6 +172,24 @@ static void bytes(void)
 	CHECK([NSString availableStringEncodings][0] != 0);
 }
 
+/* The calls that do not say which encoding a text in C is in */
+static void old_c_strings(void)
+{
+	char room[8];
+	CHECK(strcmp([@"plain" cString], "plain") == 0 && strcmp([@"plain" lossyCString], "plain") == 0);
+	SAME([@"plain" cStringLength], 5);
+	[@"plain" getCString:room maxLength:3];
+	CHECK(strcmp(room, "pla") == 0);
+	IS([NSString stringWithCString:"plain" length:2], @"pl");
+	IS([[NSString alloc] initWithCString:"plain"], @"plain");
+	NSString *path = [NSTemporaryDirectory() stringByAppendingPathComponent:@"old"];
+	CHECK([@"가 and more" writeToFile:path atomically:YES]);
+	IS([NSString stringWithContentsOfFile:path], @"가 and more");
+	unichar all[2];
+	[@"가A" getCharacters:all];
+	CHECK(all[0] == 0xAC00 && all[1] == 'A');
+}
+
 int bench_main(void)
 {
 	@autoreleasepool {
@@ -180,6 +198,7 @@ int bench_main(void)
 		parts();
 		forms();
 		bytes();
+		old_c_strings();
 		IS(NSStringFromSelector(@selector(initWithString:)), @"initWithString:");
 		CHECK(NSClassFromString(@"NSString") == [NSString class] && NSClassFromString(@"NoSuchClass") == Nil);
 		IS(NSStringFromRange(NSRangeFromString(@"{3, 14}")), @"{3, 14}");
